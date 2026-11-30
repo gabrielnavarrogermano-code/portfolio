@@ -3,9 +3,8 @@ import Secao from './Secao.astro';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
 
-// Prazer, Gabriel: a história em três passos lado a lado (Origem, Descoberta, Agora). O fio desce do título e, ao
-// chegar na trilha, se abre para os dois lados: vira a linha do tempo, com um ponto por passo que acende quando o fio
-// passa. Embaixo, uma ficha plana: a experiência de um lado, a formação e os estudos do outro.
+// Prazer, Gabriel: a história em três passos lado a lado (Origem, Descoberta, Agora). A linha do tempo se abre
+// do centro para os dois lados, com um ponto por passo que acende conforme a rolagem. Embaixo, uma ficha plana: a experiência de um lado, a formação do outro.
 // No celular, os passos ficam um embaixo do outro, com a linha do tempo na lateral esquerda. Textos em src/i18n.ts.
 const tx = textos[idiomaDe(Astro.url)].prazer;
 const tools = ['Microsoft 365 Admin', 'Entra ID', 'SharePoint', 'Kanban'];
@@ -21,8 +20,8 @@ const passos = [
 ---
 
 <Secao id="apresentacao" titulo={tx.titulo}>
-  <div class="historia" data-fio-fim>
-    <!-- a trilha: o fio termina no meio dela (o topo da .historia) e ela se desenha do centro para as pontas -->
+  <div class="historia">
+    <!-- a trilha: se desenha do centro para as pontas quando a seção abre -->
     <span class="trilha" data-abre aria-hidden="true"></span>
     <ol class="passos">
       {
@@ -60,10 +59,6 @@ const passos = [
           <span>{tx.semestreCurto(semester, totalSemesters)}</span>
         </div>
       </div>
-      <div>
-        <p class="ficha-tipo">{tx.estudando}</p>
-        <h4 class="ficha-titulo ficha-titulo-menor">{tx.estudos}</h4>
-      </div>
     </div>
   </div>
 </Secao>
@@ -76,7 +71,7 @@ const passos = [
     padding-top: 0.5rem;
   }
 
-  /* a linha do tempo deitada; abre do centro (onde o fio chega) para as pontas */
+  /* a linha do tempo deitada; abre do centro para as pontas */
   .trilha {
     position: absolute;
     top: 1rem;
@@ -88,7 +83,7 @@ const passos = [
     transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1) !important;
   }
 
-  :global(html.fio-js) .trilha:not(:global(.aberto)) {
+  :global(html.abre-js) .trilha:not(:global(.aberto)) {
     opacity: 1;
     transform: scaleX(0);
   }
@@ -106,7 +101,7 @@ const passos = [
     text-align: center;
   }
 
-  /* o ponto na trilha: acende em latão quando o fio passa por ele */
+  /* o ponto na trilha: acende em latão conforme a rolagem */
   .no {
     position: relative;
     z-index: 2;
@@ -122,7 +117,7 @@ const passos = [
   }
 
   .no:global(.aceso),
-  :global(html:not(.fio-js)) .no {
+  :global(html:not(.abre-js)) .no {
     border-color: var(--color-accent);
     background: var(--color-accent);
   }
@@ -157,8 +152,8 @@ const passos = [
   /* ---------- A ficha: experiência | formação e estudos ---------- */
   .ficha {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6rem;
     margin-top: 5.5rem;
     padding-top: 2.5rem;
     border-top: 1px solid rgb(20 25 55 / 0.2);
@@ -198,9 +193,6 @@ const passos = [
     text-wrap: balance;
   }
 
-  .ficha-titulo-menor {
-    font-size: clamp(1.35rem, 1.9vw, 1.7rem);
-  }
 
   .ficha-texto {
     max-width: 32rem;
@@ -262,7 +254,7 @@ const passos = [
       transform-origin: top;
     }
 
-    :global(html.fio-js) .trilha:not(:global(.aberto)) {
+    :global(html.abre-js) .trilha:not(:global(.aberto)) {
       transform: scaleY(0);
     }
 

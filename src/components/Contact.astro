@@ -4,8 +4,8 @@ import { temCurriculo } from '../lib/curriculo';
 import Secao from './Secao.astro';
 import { idiomaDe, textos } from '../i18n';
 
-// Contato: o fim do fio. O fio desce até o e-mail, grande e centralizado, e a linha embaixo dele se desenha
-// quando o fio chega; clicar copia o e-mail. Embaixo, os outros canais numa linha simples.
+// Contato: o e-mail, grande e centralizado, com a linha embaixo que se desenha quando ele aparece; clicar copia
+// o e-mail. Embaixo, os outros canais numa linha simples.
 const tx = textos[idiomaDe(Astro.url)].contato;
 const [usuario, dominio] = site.email.split('@');
 const canais = [
@@ -24,7 +24,6 @@ const canais = [
       data-txt-copiado={tx.copiado}
       data-txt-erro={tx.erro}
       data-abre
-      data-fio-fim
       aria-label={`${tx.copiarRotulo}: ${site.email}`}
     >
       {usuario}@<wbr />{dominio}
@@ -53,11 +52,11 @@ const canais = [
   .ct-corpo {
     position: relative;
     z-index: 2;
-    margin-top: 3rem;
+    margin-top: 4.5rem;
     text-align: center;
   }
 
-  /* O e-mail grande; a linha embaixo é o fim do fio e se desenha do começo ao fim quando ele chega */
+  /* O e-mail grande; a linha embaixo se desenha do começo ao fim quando ele aparece */
   .ct-email {
     position: relative;
     display: inline-block;
@@ -87,12 +86,12 @@ const canais = [
       background-color 0.25s ease;
   }
 
-  :global(html.fio-js) .ct-email:not(:global(.aberto))::after {
+  :global(html.abre-js) .ct-email:not(:global(.aberto))::after {
     transform: scaleX(0);
   }
 
   /* O e-mail aparece com a linha, sem subir */
-  :global(html.fio-js) .ct-email:not(:global(.aberto)) {
+  :global(html.abre-js) .ct-email:not(:global(.aberto)) {
     transform: none;
   }
 

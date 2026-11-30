@@ -3,13 +3,13 @@ import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Hero from '../../components/Hero.astro';
 import Presentation from '../../components/Presentation.astro';
-import Skills from '../../components/Skills.astro';
+import Estudos from '../../components/Estudos.astro';
 import Projects from '../../components/Projects.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
 
 // A home em inglês (/en/): os mesmos componentes; cada um pega os textos do idioma pelo endereço (src/i18n.ts).
-// Todas as seções seguem o molde da capa e são ligadas pelo fio (lib/fio.ts).
+// Todas as seções seguem o molde da capa e são abrem conforme a rolagem (lib/abre.ts).
 ---
 
 <Layout>
@@ -18,9 +18,8 @@ import Footer from '../../components/Footer.astro';
     <Hero />
     <Presentation />
     <Projects />
-    <Skills />
+    <Estudos />
     <Contact />
   </main>
   <Footer comLinks={false} />
-  <span class="fio-caneta" data-fio-caneta aria-hidden="true"></span>
 </Layout>

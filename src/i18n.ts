@@ -42,7 +42,7 @@ export const textos = {
       links: [
         { id: 'apresentacao', label: 'Apresentação' },
         { id: 'projetos', label: 'Projetos' },
-        { id: 'habilidades', label: 'Como eu trabalho' },
+        { id: 'estudos', label: 'Em andamento' },
         { id: 'contato', label: 'Contato' },
       ],
     },
@@ -74,8 +74,6 @@ export const textos = {
       curso: 'Engenharia de Software',
       semestres: (s: number, t: number) => `${s}º de ${t} semestres`,
       semestreCurto: (s: number, t: number) => `UniCesumar, ${s}º de ${t}`,
-      estudando: 'Estudando agora',
-      estudos: 'SQL, DAX no Power BI e data storytelling',
     },
     projetos: {
       antes: 'Antes',
@@ -87,59 +85,18 @@ export const textos = {
       ficha: (contexto: string | undefined, etapa: string, ferramentas: readonly string[]) =>
         `Feito no ${contexto ? contexto.split(' · ')[0].replace(/^E/, 'e') : 'estágio'}: ${etapa.toLowerCase()} com ${lista(ferramentas, 'e')}.`,
     },
-    trabalho: {
-      titulo: 'Como eu trabalho',
-      exemplo: 'Exemplo',
-      lista: 'Princípios',
-      principios: [
-        { short: 'Problema', title: 'Primeiro o problema, depois o dado', text: 'Um pedido de relatório quase sempre esconde uma decisão. Descobrir qual é define o que vale medir.' },
-        { short: 'Contexto', title: 'Número sozinho não decide nada', text: 'Um total só diz algo quando tem com o que ser comparado: o mês passado, a meta, o que é normal.' },
-        { short: 'Linguagem', title: 'Falo a língua de quem decide', text: 'Quem decide não precisa saber o que é taxa de vacância. Precisa saber quantas lojas estão vazias.' },
-        { short: 'Prioridade', title: 'Impacto e esforço definem a prioridade', text: 'Nem toda análise vale o tempo que leva. Começo pelo que mais ajuda a decisão com menos trabalho.' },
+    estudos: {
+      titulo: 'Em andamento',
+      sub: 'O que estou estudando e o que vem depois, em novembro de 2026.',
+      agora: 'Estudando agora',
+      proximo: 'Próximo',
+      agoraItens: [
+        { titulo: 'SQL', texto: 'Para buscar os dados direto no banco, sem depender de exportar planilha.' },
+        { titulo: 'DAX no Power BI', texto: 'Para medidas que comparam períodos, como este mês contra o anterior.' },
+        { titulo: 'Data storytelling', texto: 'Para o painel mostrar primeiro o que importa para quem decide.' },
       ],
-      d1: {
-        pedidoTag: 'O pedido',
-        pedido: '“Quero um relatório dos aluguéis.”',
-        perguntaTag: 'A pergunta de negócio',
-        perguntaAntes: 'Quais lojistas estão ',
-        perguntaDestaque: 'atrasando o pagamento',
-        perguntaDepois: ', e desde quando?',
-        medidas: ['Dias de atraso', 'Valor em aberto', 'Histórico de pagamento'],
-      },
-      d2: {
-        tag: 'Faturamento do restaurante no mês',
-        moeda: 'R$',
-        valor: '48 mil',
-        vsMes: 'Em relação ao mês passado',
-        meta: 'Meta do mês',
-        atencao: 'Atenção',
-        falta: 'faltam R$ 4 mil para a meta',
-      },
-      d3: {
-        tecnicoTag: 'O relatório técnico',
-        tecnico: 'taxa_vacancia = 0,083',
-        quemDecideTag: 'Para quem decide',
-        destaque: '1 em cada 12',
-        frase: ' lojas está vazia.',
-      },
-      d4: {
-        tag: 'Impacto e esforço',
-        impacto: 'Mais impacto',
-        esforco: 'Mais esforço',
-        quadrantes: [
-          { task: 'Cobrar quem está atrasado', tag: 'Faz primeiro', win: true },
-          { task: 'Prever a ocupação do ano', tag: 'Planeja', win: false },
-          { task: 'Trocar as cores do relatório', tag: 'Se sobrar tempo', win: false },
-          { task: 'Refazer todo o histórico', tag: 'Evita', win: false },
-        ],
-      },
-      // O bastidor de cada cena: a ferramenta e o trecho que fazem o princípio virar entrega
-      bastidorRotulo: 'Na prática',
-      bastidor: [
-        { ferramenta: 'Excel', codigo: '=HOJE()-[@Vencimento]', nota: 'os dias de atraso de cada lojista' },
-        { ferramenta: 'Power BI', codigo: '% da meta = DIVIDE([Faturamento], [Meta])', nota: 'medida DAX com a comparação' },
-        { ferramenta: 'Power BI', codigo: 'taxa_vacancia → "Lojas vazias"', nota: 'o nome da medida no modelo' },
-        { ferramenta: 'Excel', codigo: '=SE(E([@Impacto]="Alto"; [@Esforço]="Baixo"); "Faz primeiro"; …)', nota: 'a regra da matriz numa fórmula' },
+      proximoItens: [
+        { titulo: 'Python para dados', texto: 'pandas e gráficos, para análises maiores do que o Excel aguenta.' },
       ],
     },
     contato: {
@@ -180,7 +137,7 @@ export const textos = {
       links: [
         { id: 'apresentacao', label: 'About' },
         { id: 'projetos', label: 'Projects' },
-        { id: 'habilidades', label: 'How I work' },
+        { id: 'estudos', label: 'In progress' },
         { id: 'contato', label: 'Contact' },
       ],
     },
@@ -212,8 +169,6 @@ export const textos = {
       curso: 'Software Engineering',
       semestres: (s: number, t: number) => `Semester ${s} of ${t}`,
       semestreCurto: (s: number, t: number) => `UniCesumar, semester ${s} of ${t}`,
-      estudando: 'Studying now',
-      estudos: 'SQL, DAX in Power BI and data storytelling',
     },
     projetos: {
       antes: 'Before',
@@ -224,58 +179,18 @@ export const textos = {
       ficha: (contexto: string | undefined, etapa: string, ferramentas: readonly string[]) =>
         `Built during my ${contexto ? contexto.split(' · ')[0] : 'internship'}: ${etapa.toLowerCase()} with ${lista(ferramentas, 'and')}.`,
     },
-    trabalho: {
-      titulo: 'How I work',
-      exemplo: 'Example',
-      lista: 'Principles',
-      principios: [
-        { short: 'Problem', title: 'The problem first, then the data', text: 'A report request almost always hides a decision. Finding out which one defines what is worth measuring.' },
-        { short: 'Context', title: 'A number alone decides nothing', text: 'A total only says something when it has something to be compared with: last month, the target, what is normal.' },
-        { short: 'Language', title: 'I speak the language of whoever decides', text: "Decision makers don't need to know what a vacancy rate is. They need to know how many stores are empty." },
-        { short: 'Priority', title: 'Impact and effort set the priority', text: 'Not every analysis is worth the time it takes. I start with what helps the decision most for the least work.' },
+    estudos: {
+      titulo: 'In progress',
+      sub: "What I'm studying and what comes next, as of November 2026.",
+      agora: 'Studying now',
+      proximo: 'Next',
+      agoraItens: [
+        { titulo: 'SQL', texto: 'To pull data straight from the database instead of relying on spreadsheet exports.' },
+        { titulo: 'DAX in Power BI', texto: 'For measures that compare periods, like this month against the last.' },
+        { titulo: 'Data storytelling', texto: 'So a dashboard shows what matters to the decision-maker first.' },
       ],
-      d1: {
-        pedidoTag: 'The request',
-        pedido: '“I want a report on the rents.”',
-        perguntaTag: 'The business question',
-        perguntaAntes: 'Which tenants are ',
-        perguntaDestaque: 'paying late',
-        perguntaDepois: ', and since when?',
-        medidas: ['Days late', 'Amount due', 'Payment history'],
-      },
-      d2: {
-        tag: 'Restaurant revenue this month',
-        moeda: 'R$',
-        valor: '48k',
-        vsMes: 'Compared with last month',
-        meta: 'Monthly target',
-        atencao: 'Warning',
-        falta: 'R$ 4k short of the target',
-      },
-      d3: {
-        tecnicoTag: 'The technical report',
-        tecnico: 'vacancy_rate = 0.083',
-        quemDecideTag: 'For the decision maker',
-        destaque: '1 in every 12',
-        frase: ' stores is empty.',
-      },
-      d4: {
-        tag: 'Impact and effort',
-        impacto: 'More impact',
-        esforco: 'More effort',
-        quadrantes: [
-          { task: 'Chase late payments', tag: 'Do first', win: true },
-          { task: 'Forecast the year\'s occupancy', tag: 'Plan', win: false },
-          { task: 'Change the report colors', tag: 'If time allows', win: false },
-          { task: 'Rebuild the whole history', tag: 'Avoid', win: false },
-        ],
-      },
-      bastidorRotulo: 'In practice',
-      bastidor: [
-        { ferramenta: 'Excel', codigo: '=TODAY()-[@DueDate]', nota: 'days late for each tenant' },
-        { ferramenta: 'Power BI', codigo: '% of target = DIVIDE([Revenue], [Target])', nota: 'a DAX measure with the comparison' },
-        { ferramenta: 'Power BI', codigo: 'vacancy_rate → "Empty stores"', nota: 'the measure name in the model' },
-        { ferramenta: 'Excel', codigo: '=IF(AND([@Impact]="High", [@Effort]="Low"), "Do first", …)', nota: 'the matrix rule as a formula' },
+      proximoItens: [
+        { titulo: 'Python for data', texto: 'pandas and charts, for analyses bigger than Excel can handle.' },
       ],
     },
     contato: {

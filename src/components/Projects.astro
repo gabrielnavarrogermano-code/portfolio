@@ -5,7 +5,7 @@ import Secao from './Secao.astro';
 import { idiomaDe, caminho, textos } from '../i18n';
 
 // Projetos: uma seção por projeto. O título e o resumo, o print largo (no hover troca para a outra página do
-// dashboard) e, embaixo, o fio deita e vira a seta que vai do "antes" ao "depois"; o fio da seção termina nela.
+// dashboard) e, embaixo, a seta que vai do "antes" ao "depois".
 // No fim, o contexto numa frase e o botão do estudo de caso. Os números ficam no estudo de caso.
 const idioma = idiomaDe(Astro.url);
 const tx = textos[idioma].projetos;
@@ -17,7 +17,7 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
   {
     projetos.map((p) => (
       <Secao titulo={p.data.title} sub={p.data.summary}>
-        <a href={caminho(idioma, `projeto:${p.id}`)} data-active data-abre data-fio-desvia class="pj-prancha" aria-label={tx.abrir(p.data.title)}>
+        <a href={caminho(idioma, `projeto:${p.id}`)} data-active data-abre class="pj-prancha" aria-label={tx.abrir(p.data.title)}>
           {p.data.cover && (
             <Image src={p.data.cover} alt="" widths={[768, 1280, 1920]} sizes="(min-width: 72rem) 67rem, 100vw" format="webp" class="pj-img" />
           )}
@@ -28,7 +28,7 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
         </a>
 
         {p.data.before && p.data.after && (
-          <div class="pj-seta" data-abre data-fio-fim>
+          <div class="pj-seta" data-abre>
             <div class="pj-antes">
               <h3>{tx.antes}</h3>
               <p>{p.data.before}</p>
@@ -64,7 +64,7 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
     background: #0d1330;
   }
 
-  :global(html.fio-js) .pj-prancha:not(:global(.aberto)) {
+  :global(html.abre-js) .pj-prancha:not(:global(.aberto)) {
     transform: scale(0.96);
   }
 
@@ -151,16 +151,16 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
     transition: opacity 0.3s ease 1s;
   }
 
-  :global(html.fio-js) .pj-seta:not(:global(.aberto))::before {
+  :global(html.abre-js) .pj-seta:not(:global(.aberto))::before {
     transform: scaleX(0);
   }
 
-  :global(html.fio-js) .pj-seta:not(:global(.aberto))::after {
+  :global(html.abre-js) .pj-seta:not(:global(.aberto))::after {
     opacity: 0;
   }
 
   /* A seta aparece com a linha, não subindo: tira o deslocamento padrão do [data-abre] */
-  :global(html.fio-js) .pj-seta:not(:global(.aberto)) {
+  :global(html.abre-js) .pj-seta:not(:global(.aberto)) {
     opacity: 1;
     transform: none;
   }
@@ -178,7 +178,7 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
     transition-delay: 0.9s !important;
   }
 
-  :global(html.fio-js) .pj-seta:not(:global(.aberto)) > div {
+  :global(html.abre-js) .pj-seta:not(:global(.aberto)) > div {
     opacity: 0;
   }
 

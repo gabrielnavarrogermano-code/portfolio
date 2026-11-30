@@ -1,21 +1,19 @@
 ---
 import Letras from './Letras.astro';
 
-// O molde de toda seção (estilos no global.css, "O molde das seções"): o título em Tektur centralizado no eixo do
-// fio, a frase de apoio (opcional) e, no slot, a forma própria da seção. O fio da seção (lib/fio.ts) vai do topo
-// dela até o elemento marcado com data-fio-fim (ou até o fim da seção, se não houver).
+// O molde de toda seção (estilos no global.css, "O molde das seções"): o título centralizado, a frase de apoio
+// (opcional) e, no slot, a forma própria da seção. As peças abrem conforme a rolagem (lib/abre.ts).
 interface Props {
   id?: string;
   titulo: string;
   sub?: string;
-  escura?: boolean; // faixa em azul-marinho de ponta a ponta, com o texto e o fio claros
+  escura?: boolean; // faixa em azul-marinho de ponta a ponta, com o texto e as linhas claros
 }
 
 const { id, titulo, sub, escura = false } = Astro.props;
 ---
 
 <section id={id} class:list={['secao', escura && 'secao-escura on-navy']} data-secao>
-  <span class="fio" data-fio aria-hidden="true"></span>
   <div class="secao-largura">
     <h2 class="secao-titulo"><Letras texto={titulo} /></h2>
     {sub && <p class="secao-sub">{sub}</p>}

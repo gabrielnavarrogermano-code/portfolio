@@ -1,0 +1,206 @@
+---
+import Secao from './Secao.astro';
+import { idiomaDe, textos } from '../i18n';
+
+// Em andamento: um cronograma (um Gantt sem datas) com uma linha vertical que marca hoje.
+// - À esquerda da linha, o que estou estudando agora: a barra vem de antes (o começo esmaecido, sem data inventada),
+//   cruza a linha e continua tracejada, porque ainda não acabou.
+// - À direita, o próximo passo: só tracejado, começando depois de hoje.
+// - O único movimento: quando uma linha do cronograma aparece na rolagem, a barra se desenha até hoje.
+// - No celular, a linha de hoje vai mais para a direita e o texto fica à esquerda dela.
+// Textos em src/i18n.ts (estudos). Quando houver um segundo projeto, ele pode tomar este lugar.
+const tx = textos[idiomaDe(Astro.url)].estudos;
+const grupos = [
+  { chave: 'agora', nome: tx.agora, itens: tx.agoraItens },
+  { chave: 'depois', nome: tx.proximo, itens: tx.proximoItens },
+];
+---
+
+<Secao id="estudos" titulo={tx.titulo} sub={tx.sub} escura>
+  <div class="crono">
+    <span class="hoje" aria-hidden="true"></span>
+    {
+      grupos.map((g) => (
+        <section class:list={['grupo', `grupo-${g.chave}`]}>
+          <h3 class="grupo-nome">{g.nome}</h3>
+          <ul>
+            {g.itens.map((it) => (
+              <li class="faixa" data-abre>
+                <div class="faixa-texto">
+                  <h4 class="faixa-titulo">{it.titulo}</h4>
+                  <p class="faixa-nota">{it.texto}</p>
+                </div>
+                <span class="barra" aria-hidden="true">
+                  <span class="barra-feita" />
+                  <span class="barra-resto" />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Secao>
+
+<style>
+  /* --hoje: onde fica a linha de hoje (no computador, no centro) */
+  .crono {
+    --hoje: 50%;
+    --resto: 5rem; /* o tracejado de quem ainda não terminou, depois da linha */
+    position: relative;
+    margin-top: 4.5rem;
+    padding-bottom: 1rem;
+  }
+
+  /* a linha de hoje */
+  .hoje {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--hoje);
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--color-fio);
+  }
+
+  .grupo + .grupo {
+    margin-top: 3.5rem;
+  }
+
+  .grupo-nome {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-latao);
+  }
+
+  /* o próximo passo começa depois de hoje: nome, texto e barra ficam do lado direito da linha */
+  .grupo-depois {
+    padding-left: calc(var(--hoje) + 3rem);
+  }
+
+  .grupo ul {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .faixa-texto {
+    max-width: calc(var(--hoje) - 3rem);
+  }
+
+  .grupo-depois .faixa-texto {
+    max-width: 26rem;
+  }
+
+  .faixa-titulo {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.3vw, 2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--color-heading);
+  }
+
+  .faixa-nota {
+    margin-top: 0.4rem;
+    max-width: 34ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-muted);
+    text-wrap: pretty;
+  }
+
+  /* A barra: a parte feita vai da borda até a linha de hoje; o resto é o tracejado depois dela */
+  .barra {
+    display: flex;
+    width: calc(var(--hoje) + var(--resto));
+    height: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  .barra-feita {
+    flex: none;
+    width: calc(100% - var(--resto));
+    background: linear-gradient(to right, transparent, var(--color-latao) 45%);
+    transform-origin: left;
+    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1);
+  }
+
+  .barra-resto {
+    flex: 1;
+    border: 1.5px dashed var(--color-latao);
+    border-left: 0;
+    transition: opacity 0.5s ease 0.9s;
+  }
+
+  /* o próximo passo não começou: só o contorno tracejado, sem parte feita */
+  .grupo-depois .barra {
+    width: min(100%, 20rem);
+  }
+
+  .grupo-depois .barra-feita {
+    display: none;
+  }
+
+  .grupo-depois .barra-resto {
+    border-left: 1.5px dashed var(--color-muted);
+    border-color: var(--color-muted);
+  }
+
+  /* Fechado (antes de aparecer na rolagem): o texto espera e a barra ainda não foi desenhada. Troca a subida padrão do
+     [data-abre] pelo desenho da barra, o único movimento da seção */
+  :global(html.abre-js) .faixa:not(:global(.aberto)) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .faixa-texto {
+    transition: opacity 0.6s ease;
+  }
+
+  :global(html.abre-js) .faixa:not(:global(.aberto)) .faixa-texto,
+  :global(html.abre-js) .faixa:not(:global(.aberto)) .barra-resto {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  :global(html.abre-js) .faixa:not(:global(.aberto)) .barra-feita {
+    transform: scaleX(0);
+  }
+
+  /* Celular: a linha de hoje vai mais para a direita e o texto usa a largura toda */
+  @media (max-width: 767px) {
+    .crono {
+      --hoje: 72%;
+      --resto: 2.5rem;
+      margin-top: 3rem;
+    }
+
+    .faixa-texto,
+    .grupo-depois .faixa-texto {
+      max-width: none;
+    }
+
+    .faixa-texto {
+      padding-right: calc(100% - var(--hoje) + 0.75rem);
+    }
+
+    .grupo-depois {
+      padding-left: 0;
+    }
+
+    .grupo-depois .barra {
+      width: calc(100% - var(--hoje) - 1rem);
+      margin-left: calc(var(--hoje) + 1rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barra-feita,
+    .barra-resto,
+    .faixa-texto {
+      transition: none;
+    }
+  }
+</style>
