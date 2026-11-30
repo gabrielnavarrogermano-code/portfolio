@@ -34,6 +34,13 @@ const grupos = [
                   <span class="barra-feita" />
                   <span class="barra-resto" />
                 </span>
+                <div class="negocio">
+                  <p class="negocio-rotulo">{tx.onde[it.onde as keyof typeof tx.onde]}</p>
+                  <p class="negocio-texto">{it.negocio}</p>
+                  <p class="negocio-regra">
+                    <b>{tx.regra}:</b> {it.regra}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
@@ -148,6 +155,81 @@ const grupos = [
     border-color: var(--color-muted);
   }
 
+  /* Onde o estudo entra no negócio. Em "agora", fica do outro lado da linha de hoje, na ponta do tracejado:
+     a barra leva do estudo até a aplicação. Em "próximo", vem logo abaixo da barra. */
+  .negocio {
+    max-width: 30rem;
+    padding-left: 1rem;
+    border-left: 1.5px solid var(--color-latao);
+  }
+
+  .grupo-agora .faixa {
+    display: grid;
+    grid-template-columns: var(--hoje) 1fr;
+    column-gap: calc(var(--resto) + 1.5rem);
+  }
+
+  .grupo-agora .faixa-texto {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .grupo-agora .barra {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .grupo-agora .negocio {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+
+  .grupo-depois .negocio {
+    margin-top: 1.25rem;
+    border-left-style: dashed;
+    border-left-color: var(--color-muted);
+  }
+
+  .negocio-rotulo {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-latao);
+  }
+
+  .negocio-texto {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--color-heading);
+    text-wrap: pretty;
+  }
+
+  .negocio-regra {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+    text-wrap: pretty;
+  }
+
+  .negocio-regra b {
+    font-weight: 600;
+    color: var(--color-latao);
+  }
+
+  /* a aplicação aparece depois que a barra chega nela */
+  .negocio {
+    transition: opacity 0.6s ease 1s;
+  }
+
+  :global(html.abre-js) .faixa:not(:global(.aberto)) .negocio {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
   /* Fechado (antes de aparecer na rolagem): o texto espera e a barra ainda não foi desenhada. Troca a subida padrão do
      [data-abre] pelo desenho da barra, o único movimento da seção */
   :global(html.abre-js) .faixa:not(:global(.aberto)) {
@@ -188,6 +270,16 @@ const grupos = [
 
     .grupo-depois {
       padding-left: 0;
+    }
+
+    /* sem espaço do outro lado da linha: a aplicação no negócio vem embaixo da barra */
+    .grupo-agora .faixa {
+      display: block;
+    }
+
+    .negocio {
+      margin-top: 1.25rem;
+      margin-right: calc(100% - var(--hoje) + 0.75rem);
     }
 
     .grupo-depois .barra {
