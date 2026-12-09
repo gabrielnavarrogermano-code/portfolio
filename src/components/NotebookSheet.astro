@@ -1,6 +1,7 @@
 ---
-// Simulação do painel "Usuários Office 365 e Equipamentos" no Power BI (dados fictícios), com as quatro abas do painel
-// real (Licenças, Segurança, Custos e Evolução), a barra lateral de filtros e, embaixo, a planilha que alimenta o painel.
+// Simulação do painel "Usuários Office 365 e Equipamentos" no Power BI (dados fictícios), com as cinco abas do painel
+// real (Licenças, Custos, Equipamentos, Segurança e Evolução), a barra lateral de filtros e, embaixo, a planilha que
+// alimenta o painel.
 // A cada colaborador novo que chega do Microsoft 365, a linha entra na planilha e o painel é recalculado.
 // Sem JS, o painel aparece calculado e as abas funcionam (radio + CSS); os filtros precisam do script.
 import {
@@ -25,9 +26,16 @@ import {
   brl2,
   MESES,
   SERIES_EVO,
-  TIPOS_MOV,
-  fotoAnterior,
-  movimentacao,
+  LICS_EVO,
+  PARTES_DIF,
+  MODELOS,
+  RAMS,
+  ordemModelos,
+  ordemEquip,
+  listaModelos,
+  FILTRO_EQ_TIPO,
+  FILTRO_EQ_VALOR,
+  FILTRO_EQ_SIT,
   type Rec,
 } from '../lib/notebooks';
 
@@ -35,33 +43,28 @@ import {
 const inicial = registros.filter((x) => x.n < 0);
 const { t, w } = calcular(inicial, SEL_VAZIA);
 const pend = listaPendencias(inicial, SEL_VAZIA);
+const modelos = listaModelos(inicial, SEL_VAZIA);
 
 const ABAS = [
   ['lic', 'Licenças'],
-  ['seg', 'Segurança'],
   ['cus', 'Custos'],
+  ['equ', 'Equipamentos'],
+  ['seg', 'Segurança'],
   ['evo', 'Evolução'],
 ] as const;
 
-// ===== Evolução: a planilha de hoje × a última foto mensal, empresa toda =====
-const mov = movimentacao(fotoAnterior, inicial);
+// ===== Evolução: a planilha de hoje × as fotos mensais, empresa toda =====
 const KPIS_EVO = [
   ['pend', 'Equipamentos com pendência'],
   ['av', 'Cobertura do antivírus'],
-  ['eq', 'Equipamentos'],
+  ['eq', 'Equipamentos em uso'],
   ['custo', 'Custo anual de licenças'],
 ] as const;
-const CASCATA = [
-  ['ini', 'out'],
-  ['std', 'Standard'],
-  ['basic', 'Basic'],
-  ['adobe', 'Adobe'],
-  ['av', 'Antivírus'],
-  ['fim', 'nov'],
-] as const;
+// Posição horizontal de cada mês no gráfico de linhas (%)
+const xMes = (i: number) => 5 + (i * 90) / (MESES.length - 1);
 
 type Kpi = { rotulo: string; sub?: string; subKey?: string; key: string; st?: boolean };
-const kpis: Record<'lic' | 'seg' | 'cus', Kpi[]> = {
+const kpis: Record<'lic' | 'seg' | 'cus' | 'equ', Kpi[]> = {
   lic: [
     { rotulo: 'Contas ativas', subKey: 'lic:contas:sub', key: 'lic:contas' },
     { rotulo: 'M365 Empresas (Standard)', key: 'lic:std' },
@@ -78,10 +81,16 @@ const kpis: Record<'lic' | 'seg' | 'cus', Kpi[]> = {
     { rotulo: 'Contas em computador particular', sub: 'usam computador próprio · sem antivírus nem LAPS da empresa', key: 'seg:part', st: true },
   ],
   cus: [
-    { rotulo: 'Custo anual total de licenças', sub: 'M365 + Adobe + antivírus (÷ 3 anos)', key: 'cus:total' },
+    { rotulo: 'Custo anual total de licenças', sub: 'M365 + Adobe + AnyDesk + antivírus (valor cheio)', key: 'cus:total' },
     { rotulo: 'Custo por mês', sub: 'custo anual ÷ 12', key: 'cus:mes' },
     { rotulo: 'Custo por conta ativa', sub: 'custo anual de licenças ÷ contas ativas', key: 'cus:conta' },
     { rotulo: 'Antivírus (contrato de 3 anos)', subKey: 'cus:avc:sub', key: 'cus:avc' },
+  ],
+  equ: [
+    { rotulo: 'Valor do parque de equipamentos', subKey: 'equ:valor:sub', key: 'equ:valor' },
+    { rotulo: 'Equipamentos sem valor', subKey: 'equ:sem:sub', key: 'equ:sem', st: true },
+    { rotulo: 'Valor médio por equipamento', subKey: 'equ:medio:sub', key: 'equ:medio' },
+    { rotulo: 'Em estoque', subKey: 'equ:est:sub', key: 'equ:est' },
   ],
 };
 
@@ -94,6 +103,7 @@ const PARTES_LIC = [
 const PARTES_CUS = [
   ['m365', 'Custo M365 (ano)', 'nb-ouro'],
   ['adobe', 'Custo Adobe (ano)', 'nb-roxo'],
+  ['anydesk', 'Custo AnyDesk (ano)', 'nb-coral'],
   ['av', 'Custo antivírus (ano)', 'nb-ciano'],
 ] as const;
 const FATIAS = [
@@ -101,15 +111,19 @@ const FATIAS = [
   ['adobe', 'Adobe', 'nb-roxo'],
   ['av', 'Antivírus', 'nb-ciano'],
   ['basic', 'M365 Basic', 'nb-prata'],
+  ['anydesk', 'AnyDesk', 'nb-coral'],
 ] as const;
 const arcos = rosca(FATIAS.map(([k]) => w[`cus:don:${k}`]));
 
-const precos = `Standard ${brl2(PRECO.Standard)} · Basic ${brl2(PRECO.Basic)} · Adobe ${brl2(PRECO.Adobe)} por conta por ano · antivírus ${brl2(AV_PRECO)} por equipamento a cada 3 anos`;
+const precos = `Standard ${brl2(PRECO.Standard)} · Basic ${brl2(PRECO.Basic)} · Adobe ${brl2(PRECO.Adobe)} por conta por ano · AnyDesk ${brl2(PRECO.AnyDesk)} por licença por ano · antivírus ${brl2(AV_PRECO)} por equipamento (contrato de 3 anos)`;
+
+const RAM_NOMES = RAMS.map((r) => (r === null ? 'Não informada' : `${r} GB`));
+const valorModelo = (v: number | null) => (v === null ? '—' : brl2(v));
 
 // A planilha: as últimas linhas, onde entram os colaboradores novos
-const COLS = ['Nome dos usuários', 'E-mail', 'Centro de custo', 'Função', 'Licenças', 'Nome PC', 'Com antivírus', 'Com LAPS', 'Motivo sem equipamento', 'Selo de patrimônio', 'Versão Windows'];
+const COLS = ['Nome dos usuários', 'E-mail', 'Centro de custo', 'Função', 'Licenças', 'Nome PC', 'Modelo', 'Com antivírus', 'Com LAPS', 'Motivo sem equipamento', 'Selo de patrimônio', 'Versão Windows'];
 // No celular só cabem as colunas principais
-const SO_TELA_LARGA = new Set([1, 3, 4, 8, 9, 10]);
+const SO_TELA_LARGA = new Set([1, 3, 4, 6, 9, 10, 11]);
 const celula = (x: Rec, c: number): [string, string?] => {
   const sem = !x.pc;
   switch (c) {
@@ -117,12 +131,13 @@ const celula = (x: Rec, c: number): [string, string?] => {
     case 1: return [x.email];
     case 2: return [x.setor];
     case 3: return [x.funcao || '—', x.funcao ? undefined : 'nb-apagado'];
-    case 4: return [`Microsoft 365 Empresas${x.lic === 'Basic' ? ' Basic' : ''}${x.adobe ? '; Adobe Acrobat Pro' : ''}`];
+    case 4: return [`Microsoft 365 Empresas${x.lic === 'Basic' ? ' Basic' : ''}${x.adobe ? '; Adobe Acrobat Pro' : ''}${x.anydesk ? '; AnyDesk Standard' : ''}`];
     case 5: return sem ? ['—', 'nb-apagado'] : [x.pc];
-    case 6: return sem ? ['—', 'nb-apagado'] : x.av ? ['SIM', 'nb-ok'] : ['NÃO', 'nb-ruim'];
-    case 7: return sem ? ['—', 'nb-apagado'] : x.laps ? ['SIM', 'nb-ok'] : ['NÃO', 'nb-ruim'];
-    case 8: return sem ? [MOTIVOS.find(([k]) => k === x.motivo)![1]] : ['—', 'nb-apagado'];
-    case 9: return sem ? ['—', 'nb-apagado'] : [x.selo];
+    case 6: return sem ? ['—', 'nb-apagado'] : [MODELOS[x.modelo].nome];
+    case 7: return sem ? ['—', 'nb-apagado'] : x.av ? ['SIM', 'nb-ok'] : ['NÃO', 'nb-ruim'];
+    case 8: return sem ? ['—', 'nb-apagado'] : x.laps ? ['SIM', 'nb-ok'] : ['NÃO', 'nb-ruim'];
+    case 9: return sem ? [MOTIVOS.find(([k]) => k === x.motivo)![1]] : ['—', 'nb-apagado'];
+    case 10: return sem ? ['—', 'nb-apagado'] : [x.selo];
     default: return sem ? ['—', 'nb-apagado'] : [x.win!];
   }
 };
@@ -180,8 +195,20 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
           {AV_SIMULACAO.map((v) => <option value={v}>{brl(v)}</option>)}
         </select>
       </label>
+      <fieldset class="nb-filtro" data-para="equ">
+        <legend class="nb-filtro-nome">Tipo</legend>
+        {FILTRO_EQ_TIPO.map((v) => <label class="nb-check"><input type="checkbox" data-f="eqTipo" value={v} />{v}</label>)}
+      </fieldset>
+      <fieldset class="nb-filtro" data-para="equ">
+        <legend class="nb-filtro-nome">Valor do modelo</legend>
+        {FILTRO_EQ_VALOR.map(([v, rotulo]) => <label class="nb-check"><input type="checkbox" data-f="eqValor" value={v} />{rotulo}</label>)}
+      </fieldset>
+      <fieldset class="nb-filtro" data-para="equ">
+        <legend class="nb-filtro-nome">Situação</legend>
+        {FILTRO_EQ_SIT.map(([v, rotulo]) => <label class="nb-check"><input type="checkbox" data-f="eqSit" value={v} />{rotulo}</label>)}
+      </fieldset>
 
-      <p class="nb-filtro nb-filtro-nota" data-para="evo">A Evolução compara a planilha de hoje com a última foto mensal, sempre da empresa toda, por isso não tem filtros.</p>
+      <p class="nb-filtro nb-filtro-nota" data-para="evo">A Evolução compara a planilha de hoje com as fotos mensais, sempre da empresa toda, por isso não tem filtros.</p>
 
       <div class="nb-aviso" data-sem-evo>
         <p data-aviso aria-live="polite">Sem filtros ativos – os números referem-se ao total</p>
@@ -340,10 +367,10 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
         </div>
 
         <div class="nb-grade-cus">
-          <!-- Custo anual por setor: M365, Adobe e antivírus (÷ 3 anos), com o valor escrito na barra -->
+          <!-- Custo anual por setor: M365, Adobe, AnyDesk e antivírus, com o valor escrito na barra -->
           <div class="nb-card">
             <p class="nb-card-titulo">Custo anual de licenças por setor</p>
-            <p class="nb-card-sub">M365 + Adobe + antivírus (÷ 3 anos) · valores em milhares de reais</p>
+            <p class="nb-card-sub">M365 + Adobe + AnyDesk (em TI) + antivírus (valor cheio) · valores em milhares de reais</p>
             <p class="nb-legenda">{PARTES_CUS.map(([, rotulo, cor]) => <span><i class={cor} />{rotulo}</span>)}</p>
             <ul class="nb-barras">
               {ordemSetores.map((s) => (
@@ -406,7 +433,105 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
         </div>
       </div>
 
-      <!-- ===== Evolução: o que mudou desde a última foto mensal, sem filtros ===== -->
+      <!-- ===== Equipamentos: valor do parque, pelo preço de cada modelo na aba Custos da planilha ===== -->
+      <div data-pg="equ" class="nb-pagina">
+        <div class="nb-kpis nb-kpis-4">
+          {kpis.equ.map((k) => (
+            <div class="nb-card nb-kpi">
+              <p class="nb-kpi-rotulo">{k.rotulo}</p>
+              <p class="nb-kpi-sub" data-m={k.subKey}>{k.subKey ? t[k.subKey] : k.sub}</p>
+              <p
+                data-m={k.key}
+                data-st={k.st ? `${k.key}:st` : undefined}
+                data-estado={k.st ? t[`${k.key}:st`] : undefined}
+                class:list={['nb-kpi-valor', k.st ? 'nb-estado' : 'nb-kpi-dinheiro']}
+              >
+                {t[k.key]}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div class="nb-grade-equ">
+          <!-- Valor por modelo: só os modelos com preço, do maior valor no parque para o menor -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Valor por modelo</p>
+            <p class="nb-card-sub">Soma do valor dos equipamentos de cada modelo · modelos sem valor não aparecem aqui (veja a lista abaixo)</p>
+            <ul class="nb-barras nb-barras-modelo">
+              {ordemModelos.map((i) => (
+                <li data-tip={`equ:mod:${i}:tip`} title={t[`equ:mod:${i}:tip`]}>
+                  <span class="nb-barra-nome">{MODELOS[i].nome}</span>
+                  <span class="nb-barra-trilho">
+                    <span data-w={`equ:mod:${i}`} class="nb-barra nb-ouro" style={`width: ${w[`equ:mod:${i}`]}%`} />
+                    <span data-m={`equ:mod:${i}`} class="nb-barra-valor">{t[`equ:mod:${i}`]}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Memória RAM: quantos equipamentos têm cada tamanho -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Memória RAM</p>
+            <p class="nb-card-sub">Quantos equipamentos têm 8, 16 ou 32 GB de memória</p>
+            <ul class="nb-mes nb-mes-ram">
+              {RAM_NOMES.map((nome, i) => (
+                <li data-tip={`equ:ram:${i}:tip`} title={t[`equ:ram:${i}:tip`]}>
+                  <span class="nb-mes-trilho">
+                    <span data-h={`equ:ram:${i}`} class="nb-mes-barra nb-ouro" style={`bottom: 0; height: ${w[`equ:ram:${i}`]}%`}>
+                      <b data-m={`equ:ram:${i}`} class="nb-mes-topo">{t[`equ:ram:${i}`]}</b>
+                    </span>
+                  </span>
+                  <span class="nb-mes-nome">{nome}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Modelos cadastrados: a lista que mostra quais modelos ainda não têm preço na aba Custos -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Modelos cadastrados</p>
+            <p class="nb-card-sub">Sem valor = falta lançar o preço do modelo na aba Custos da planilha</p>
+            <div class="nb-tabela-rolagem">
+              <table class="nb-tabela">
+                <thead>
+                  <tr><th>Modelo</th><th>Tipo</th><th class="nb-dir">Equipamentos</th><th class="nb-dir">Valor unitário</th><th>Situação</th></tr>
+                </thead>
+                <tbody data-modelos>
+                  {modelos.map((m) => (
+                    <tr>
+                      <td>{m.nome}</td><td>{m.tipo}</td><td class="nb-dir">{m.qtd}</td><td class="nb-dir">{valorModelo(m.valor)}</td>
+                      <td class={m.valor === null ? 'nb-alerta' : 'nb-ok'}>{m.valor === null ? 'Sem valor' : 'Com valor'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr><td>Total</td><td></td><td class="nb-dir" data-m="equ:tab:total">{t['equ:tab:total']}</td><td></td><td></td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Valor do parque por setor; o estoque numa barra própria, no fim -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Valor do parque por setor</p>
+            <p class="nb-card-sub">Em milhares de reais · equipamento sem valor conta R$ 0</p>
+            <ul class="nb-barras nb-barras-compactas">
+              {ordemEquip.map((s) => (
+                <li data-tip={`equ:set:${s}:tip`} title={t[`equ:set:${s}:tip`]}>
+                  <span class="nb-barra-nome">{s}</span>
+                  <span class="nb-barra-trilho">
+                    <span data-w={`equ:set:${s}`} class="nb-barra nb-ouro" style={`width: ${w[`equ:set:${s}`]}%`} />
+                    <span data-m={`equ:set:${s}`} class="nb-barra-valor">{t[`equ:set:${s}`]}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Evolução: o que mudou mês a mês, sem filtros ===== -->
       <div data-pg="evo" class="nb-pagina">
         <!-- Cards: o número grande é a variação, para não repetir os valores das outras abas -->
         <div class="nb-kpis nb-kpis-4">
@@ -420,15 +545,18 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
         </div>
 
         <div class="nb-grade-evo">
-          <!-- Segurança mês a mês: % dos equipamentos; mês sem a coluna na planilha fica sem ponto -->
+          <!-- Cobertura de segurança: % dos equipamentos e a meta de 100%; mês sem a coluna na planilha fica sem ponto -->
           <div class="nb-card">
-            <p class="nb-card-titulo">Segurança mês a mês</p>
-            <p class="nb-card-sub">% dos equipamentos · em jun a planilha ainda não tinha a coluna de antivírus (sem dado)</p>
-            <p class="nb-legenda">{SERIES_EVO.map(([, rotulo, cor]) => <span><i style={`background: var(--nb-${cor})`} />{rotulo}</span>)}</p>
+            <p class="nb-card-titulo">Cobertura de segurança (% dos equipamentos)</p>
+            <p class="nb-card-sub">Empresa toda · mês corrente = planilha de hoje, meses anteriores = foto do dia 1 · em jul e ago a planilha ainda não tinha a coluna de antivírus (sem dado)</p>
+            <p class="nb-legenda">
+              {SERIES_EVO.map(([, rotulo, cor]) => <span><i style={`background: var(--nb-${cor})`} />{rotulo}</span>)}
+              <span><i class="nb-meta-cor" />Meta 100%</span>
+            </p>
             <div class="nb-lg" role="img" aria-label={t['evo:lg:aria']} data-aria="evo:lg:aria">
               <div class="nb-lg-area">
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="nb-lg-svg" aria-hidden="true">
-                  {[0, 50, 100].map((y) => <line x1="0" x2="100" y1={y} y2={y} class="nb-lg-guia" vector-effect="non-scaling-stroke" />)}
+                  <path data-d="evo:lg:meta:d" d={t['evo:lg:meta:d']} class="nb-lg-meta" vector-effect="non-scaling-stroke" />
                   {SERIES_EVO.map(([k, , cor]) => <path data-d={`evo:lg:${k}:d`} d={t[`evo:lg:${k}:d`]} fill="none" class="nb-lg-traco" style={`stroke: var(--nb-${cor})`} vector-effect="non-scaling-stroke" />)}
                 </svg>
                 {SERIES_EVO.map(([k, , cor]) =>
@@ -437,7 +565,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
                       <span
                         data-top={`evo:lg:${k}:${i}`}
                         class:list={['nb-lg-ponto', 'is-abaixo', i === MESES.length - 1 && 'is-ultimo']}
-                        style={`left: ${5 + (i * 90) / (MESES.length - 1)}%; top: ${w[`evo:lg:${k}:${i}`]}%; --cor: var(--nb-${cor})`}
+                        style={`left: ${xMes(i)}%; top: ${w[`evo:lg:${k}:${i}`]}%; --cor: var(--nb-${cor})`}
                       >
                         {k === 'ok' && <b data-m={`evo:lg:${k}:${i}`}>{t[`evo:lg:${k}:${i}`]}</b>}
                       </span>
@@ -446,58 +574,81 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
                 )}
               </div>
               <div class="nb-lg-meses" aria-hidden="true">
-                {MESES.map((m, i) => <span style={`left: ${5 + (i * 90) / (MESES.length - 1)}%`}>{m}</span>)}
+                {MESES.map((m, i) => <span style={`left: ${xMes(i)}%`}>{m}</span>)}
               </div>
             </div>
           </div>
 
-          <!-- Cascata do custo anual: de onde veio a diferença; licença que não mudou some -->
+          <!-- Por que o custo anual mudou: o que cada parte somou (para cima) ou tirou (para baixo) no mês -->
           <div class="nb-card">
-            <p class="nb-card-titulo">De onde veio a mudança no custo anual</p>
-            <p class="nb-card-sub">out × nov, por licença · aumento em laranja, queda em verde</p>
-            <ul class="nb-cascata">
-              {CASCATA.map(([k, rotulo]) => {
-                const total = k === 'ini' || k === 'fim';
-                return (
-                  <li data-oculto={total ? undefined : `evo:cas:${k}:oculto`} hidden={!total && !!t[`evo:cas:${k}:oculto`]}>
-                    <span class="nb-cascata-trilho">
+            <p class="nb-card-titulo">Por que o custo anual mudou, mês a mês (R$ mil)</p>
+            <p class="nb-card-sub">Quanto cada licença somou ou tirou em relação ao mês anterior · quando a planilha ganha a coluna de uma licença, o valor dela entra inteiro naquele mês</p>
+            <p class="nb-legenda">{PARTES_DIF.map(([, rotulo, cor]) => <span><i class={cor} />{rotulo}</span>)}</p>
+            <ul class="nb-mes" role="img" aria-label={t['evo:dif:aria']} data-aria="evo:dif:aria">
+              {MESES.slice(1).map((m, j) => (
+                <li data-tip={`evo:dif:${j}:tip`} title={t[`evo:dif:${j}:tip`]}>
+                  <span class="nb-mes-trilho">
+                    <i data-b="evo:dif:zero" class="nb-mes-zero" style={`bottom: ${w['evo:dif:zero']}%`} />
+                    {PARTES_DIF.map(([k, , cor]) => (
                       <span
-                        data-b={`evo:cas:${k}:b`}
-                        data-h={`evo:cas:${k}:h`}
-                        data-st={total ? undefined : `evo:cas:${k}:st`}
-                        data-estado={total ? 'total' : t[`evo:cas:${k}:st`]}
-                        class="nb-cascata-barra"
-                        style={`bottom: ${w[`evo:cas:${k}:b`]}%; height: ${w[`evo:cas:${k}:h`]}%`}
+                        data-b={`evo:dif:${j}:${k}:b`}
+                        data-h={`evo:dif:${j}:${k}:h`}
+                        class:list={['nb-mes-barra nb-mes-parte', cor]}
+                        style={`bottom: ${w[`evo:dif:${j}:${k}:b`]}%; height: ${w[`evo:dif:${j}:${k}:h`]}%`}
                       >
-                        <b data-m={`evo:cas:${k}`}>{t[`evo:cas:${k}`]}</b>
+                        <span data-m={`evo:dif:${j}:${k}`}>{t[`evo:dif:${j}:${k}`]}</span>
                       </span>
-                    </span>
-                    <span class="nb-cascata-nome">{rotulo}</span>
-                  </li>
-                );
-              })}
+                    ))}
+                    <b data-b={`evo:dif:${j}:tot`} data-m={`evo:dif:${j}`} class="nb-mes-total" style={`bottom: ${w[`evo:dif:${j}:tot`]}%`}>{t[`evo:dif:${j}`]}</b>
+                  </span>
+                  <span class="nb-mes-nome">{m}</span>
+                </li>
+              ))}
             </ul>
           </div>
-        </div>
 
-        <!-- O que mudou no mês: a planilha de hoje × a última foto, item por item -->
-        <div class="nb-card mt-2">
-          <p class="nb-card-titulo">O que mudou no mês</p>
-          <p class="nb-card-sub" data-m="evo:mov:sub">{t['evo:mov:sub']}</p>
-          <div class="nb-tabela-rolagem">
-            <table class="nb-tabela">
-              <thead>
-                <tr><th>Tipo</th><th>Equipamento</th><th>Pessoa</th><th>Centro de custo</th><th>Detalhe</th></tr>
-              </thead>
-              <tbody data-mov>
-                {mov.map((m) => (
-                  <tr>
-                    <td class="nb-mov" style={`color: var(--nb-${TIPOS_MOV[m.tipo][1]})`}>{TIPOS_MOV[m.tipo][0]}</td>
-                    <td>{m.equip}</td><td>{m.pessoa}</td><td>{m.setor}</td><td>{m.detalhe}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <!-- Contas por licença, mês a mês: colunas empilhadas -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Contas por licença</p>
+            <p class="nb-card-sub">Contas Standard, Basic, Adobe e AnyDesk em cada mês · passe o mouse para ver os números</p>
+            <p class="nb-legenda">{LICS_EVO.map(([, rotulo, cor]) => <span><i class={cor} />{rotulo}</span>)}</p>
+            <ul class="nb-mes" role="img" aria-label={t['evo:cpl:aria']} data-aria="evo:cpl:aria">
+              {MESES.map((m, i) => (
+                <li data-tip={`evo:cpl:${i}:tip`} title={t[`evo:cpl:${i}:tip`]}>
+                  <span class="nb-mes-trilho">
+                    {LICS_EVO.map(([k, , cor]) => (
+                      <span
+                        data-b={`evo:cpl:${i}:${k}:b`}
+                        data-h={`evo:cpl:${i}:${k}:h`}
+                        class:list={['nb-mes-barra nb-mes-parte', cor]}
+                        style={`bottom: ${w[`evo:cpl:${i}:${k}:b`]}%; height: ${w[`evo:cpl:${i}:${k}:h`]}%`}
+                      >
+                        <span data-m={`evo:cpl:${i}:${k}`}>{t[`evo:cpl:${i}:${k}`]}</span>
+                      </span>
+                    ))}
+                  </span>
+                  <span class="nb-mes-nome">{m}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Custo anual de licenças, mês a mês -->
+          <div class="nb-card">
+            <p class="nb-card-titulo">Custo anual de licenças (R$ mil)</p>
+            <p class="nb-card-sub">M365 + Adobe + AnyDesk + antivírus (valor cheio), com os preços da aba Custos</p>
+            <ul class="nb-mes" role="img" aria-label={t['evo:ca:aria']} data-aria="evo:ca:aria">
+              {MESES.map((m, i) => (
+                <li data-tip={`evo:ca:${i}:tip`} title={t[`evo:ca:${i}:tip`]}>
+                  <span class="nb-mes-trilho">
+                    <span data-h={`evo:ca:${i}:h`} class="nb-mes-barra nb-ouro" style={`bottom: 0; height: ${w[`evo:ca:${i}:h`]}%`}>
+                      <b data-m={`evo:ca:${i}`} class="nb-mes-topo">{t[`evo:ca:${i}`]}</b>
+                    </span>
+                  </span>
+                  <span class="nb-mes-nome">{m}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
@@ -566,6 +717,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     --nb-vermelho: #ff6170;
     --nb-verde: #4cc38a;
     --nb-laranja: #f28c28;
+    --nb-coral: #ff8a70;
     position: relative;
     overflow: hidden;
     border-radius: 1rem;
@@ -579,6 +731,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   .nb-roxo { background: var(--nb-roxo); stroke: var(--nb-roxo); }
   .nb-ciano { background: var(--nb-ciano); stroke: var(--nb-ciano); }
   .nb-vermelho { background: var(--nb-vermelho); }
+  .nb-coral { background: var(--nb-coral); stroke: var(--nb-coral); }
 
   /* Barra de título da janela (o arquivo do Power BI e o da planilha) */
   .nb-janela {
@@ -616,14 +769,16 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   }
 
   /* Só a aba escolhida aparece (sem suporte a :has, todas ficam à vista) */
-  .nb-relatorio:has(#nb-pg-seg:checked) [data-pg]:not([data-pg='seg']),
   .nb-relatorio:has(#nb-pg-cus:checked) [data-pg]:not([data-pg='cus']),
+  .nb-relatorio:has(#nb-pg-equ:checked) [data-pg]:not([data-pg='equ']),
+  .nb-relatorio:has(#nb-pg-seg:checked) [data-pg]:not([data-pg='seg']),
   .nb-relatorio:has(#nb-pg-evo:checked) [data-pg]:not([data-pg='evo']),
-  .nb-relatorio:not(:has(#nb-pg-seg:checked, #nb-pg-cus:checked, #nb-pg-evo:checked)) [data-pg]:not([data-pg='lic']),
-  .nb-relatorio:has(#nb-pg-seg:checked) [data-para]:not([data-para='seg']),
+  .nb-relatorio:not(:has(#nb-pg-cus:checked, #nb-pg-equ:checked, #nb-pg-seg:checked, #nb-pg-evo:checked)) [data-pg]:not([data-pg='lic']),
   .nb-relatorio:has(#nb-pg-cus:checked) [data-para]:not([data-para='cus']),
+  .nb-relatorio:has(#nb-pg-equ:checked) [data-para]:not([data-para='equ']),
+  .nb-relatorio:has(#nb-pg-seg:checked) [data-para]:not([data-para='seg']),
   .nb-relatorio:has(#nb-pg-evo:checked) [data-para]:not([data-para='evo']),
-  .nb-relatorio:not(:has(#nb-pg-seg:checked, #nb-pg-cus:checked, #nb-pg-evo:checked)) [data-para]:not([data-para='lic']),
+  .nb-relatorio:not(:has(#nb-pg-cus:checked, #nb-pg-equ:checked, #nb-pg-seg:checked, #nb-pg-evo:checked)) [data-para]:not([data-para='lic']),
   /* Na Evolução não há filtros: some também o de setor e o aviso de filtros ativos */
   .nb-relatorio:has(#nb-pg-evo:checked) .nb-filtro:not([data-para]),
   .nb-relatorio:has(#nb-pg-evo:checked) [data-sem-evo] {
@@ -901,6 +1056,11 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     color: var(--nb-verde);
   }
 
+  /* Equipamento sem valor: laranja (falta lançar o preço, não é risco de segurança) */
+  .nb-estado[data-estado='alerta'] {
+    color: var(--nb-laranja);
+  }
+
   .nb-estado[data-estado='bom']::after {
     content: ' ✓';
     font-size: 0.6em;
@@ -966,6 +1126,17 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 
   .nb-barras-compactas {
     gap: 0.2rem;
+  }
+
+  /* Nome do modelo é mais comprido que o de setor */
+  .nb-barras-modelo li {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+  }
+
+  @media (max-width: 30rem) {
+    .nb-barras-modelo li {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
   }
 
   .nb-barra-nome {
@@ -1117,6 +1288,23 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     color: var(--nb-vermelho);
   }
 
+  .nb-tabela :global(.nb-alerta) {
+    color: var(--nb-laranja);
+  }
+
+  .nb-tabela :global(.nb-dir) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nb-tabela tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #1d2754;
+    font-weight: 700;
+    color: white;
+  }
+
   .nb-ok {
     color: var(--nb-verde);
   }
@@ -1169,7 +1357,8 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 
   /* ---------- Grades das páginas ---------- */
   .nb-grade-lic,
-  .nb-grade-cus {
+  .nb-grade-cus,
+  .nb-grade-equ {
     display: grid;
     gap: 0.5rem;
     margin-top: 0.5rem;
@@ -1182,6 +1371,10 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 
     .nb-grade-cus {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .nb-grade-equ {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     }
   }
 
@@ -1208,7 +1401,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     color: white;
   }
 
-  /* Celular: as quatro abas precisam caber lado a lado */
+  /* Celular: as cinco abas ficam lado a lado, com rolagem se não couberem */
   @media (max-width: 30rem) {
     .nb-abas {
       gap: 0;
@@ -1226,6 +1419,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   #nb-pg-lic:checked ~ .nb-main [for='nb-pg-lic'],
   #nb-pg-seg:checked ~ .nb-main [for='nb-pg-seg'],
   #nb-pg-cus:checked ~ .nb-main [for='nb-pg-cus'],
+  #nb-pg-equ:checked ~ .nb-main [for='nb-pg-equ'],
   #nb-pg-evo:checked ~ .nb-main [for='nb-pg-evo'] {
     border-color: var(--nb-ouro);
     background: rgb(255 255 255 / 0.05);
@@ -1236,6 +1430,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   #nb-pg-lic:focus-visible ~ .nb-main [for='nb-pg-lic'],
   #nb-pg-seg:focus-visible ~ .nb-main [for='nb-pg-seg'],
   #nb-pg-cus:focus-visible ~ .nb-main [for='nb-pg-cus'],
+  #nb-pg-equ:focus-visible ~ .nb-main [for='nb-pg-equ'],
   #nb-pg-evo:focus-visible ~ .nb-main [for='nb-pg-evo'] {
     outline: 2px solid var(--nb-ouro);
     outline-offset: -2px;
@@ -1250,7 +1445,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 
   @media (min-width: 56rem) {
     .nb-grade-evo {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
 
@@ -1267,7 +1462,8 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     color: var(--nb-laranja);
   }
 
-  .nb-cascata {
+  /* Colunas por mês (e as de memória RAM): cada parte é posicionada pelo cálculo (bottom e height em %) */
+  .nb-mes {
     display: flex;
     gap: 0.4rem;
     height: 10.5rem;
@@ -1276,7 +1472,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     list-style: none;
   }
 
-  .nb-cascata li {
+  .nb-mes li {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -1284,41 +1480,41 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     min-width: 0;
   }
 
-  .nb-cascata li[hidden] {
-    display: none;
-  }
-
-  .nb-cascata-trilho {
+  .nb-mes-trilho {
     position: relative;
     flex: 1;
     border-bottom: 1px solid var(--nb-linha);
   }
 
-  .nb-cascata-barra {
+  .nb-mes-barra {
     position: absolute;
-    right: 12%;
-    left: 12%;
-    border-radius: 0.15rem;
-    background: var(--nb-ouro);
+    right: 14%;
+    left: 14%;
     transition:
       bottom 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
       height 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .nb-cascata-barra[data-estado='alta'] {
-    background: var(--nb-laranja);
+  .nb-mes-parte {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 0.625rem;
+    font-weight: 700;
+    color: var(--nb-fundo);
+    font-variant-numeric: tabular-nums;
   }
 
-  .nb-cascata-barra[data-estado='bom'] {
-    background: var(--nb-verde);
+  .nb-mes-parte + .nb-mes-parte {
+    box-shadow: inset 0 -1px 0 var(--nb-card);
   }
 
-  /* O valor fica em cima da barra */
-  .nb-cascata-barra b {
+  /* O valor em cima da coluna */
+  .nb-mes-topo,
+  .nb-mes-total {
     position: absolute;
-    bottom: calc(100% + 0.2rem);
     left: 50%;
-    transform: translateX(-50%);
     font-size: 0.625rem;
     font-weight: 600;
     white-space: nowrap;
@@ -1326,14 +1522,51 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     font-variant-numeric: tabular-nums;
   }
 
-  .nb-cascata-nome {
+  .nb-mes-topo {
+    bottom: calc(100% + 0.2rem);
+    transform: translateX(-50%);
+  }
+
+  .nb-mes-total {
+    transform: translate(-50%, -0.2rem);
+    transition: bottom 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* A linha do zero no gráfico do que mudou (embaixo dela, o que tirou do custo) */
+  .nb-mes-zero {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--nb-apagado);
+    opacity: 0.5;
+  }
+
+  .nb-mes-nome {
     font-size: 0.625rem;
     text-align: center;
     color: var(--nb-apagado);
   }
 
-  .nb-tabela :global(.nb-mov) {
-    font-weight: 600;
+  .nb-mes-ram {
+    height: 9rem;
+  }
+
+  .nb-mes-ram .nb-mes-barra {
+    right: 22%;
+    left: 22%;
+    border-radius: 0.15rem 0.15rem 0 0;
+  }
+
+  /* Meta de 100%: linha tracejada cinza */
+  .nb-lg-meta {
+    fill: none;
+    stroke: var(--nb-apagado);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+
+  .nb-meta-cor {
+    background: var(--nb-apagado);
   }
 
   .nb-lg {
@@ -1529,7 +1762,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 </style>
 
 <script>
-  import { registros, calcular, listaPendencias, pendencias, rosca, movimentacao, fotoAnterior, TIPOS_MOV, SEL_VAZIA, type Sel } from '../lib/notebooks';
+  import { registros, calcular, listaPendencias, listaModelos, pendencias, rosca, brl2, SEL_VAZIA, type Sel } from '../lib/notebooks';
 
   let relogio: number | undefined;
 
@@ -1545,7 +1778,7 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     const aviso = $('[data-aviso]');
     const limpar = $<HTMLButtonElement>('[data-limpar]');
     const tbodyPend = $('[data-pendencias]');
-    const tbodyMov = $('[data-mov]');
+    const tbodyModelos = $('[data-modelos]');
     const atualizado = $('[data-atualizado]');
     const avisoNovo = $('[data-aviso-novo]');
     const avisoNome = $('[data-aviso-nome]');
@@ -1631,13 +1864,18 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
           return tr;
         }),
       );
-      // O que mudou no mês: quem acabou de entrar na planilha aparece como conta (e equipamento) novo
-      tbodyMov.replaceChildren(
-        ...movimentacao(fotoAnterior, base).map((m) => {
+      // Modelos cadastrados (aba Equipamentos): o modelo sem preço na aba Custos aparece em laranja
+      tbodyModelos.replaceChildren(
+        ...listaModelos(base, s).map((m) => {
           const tr = document.createElement('tr');
-          const tipo = celula(TIPOS_MOV[m.tipo][0], 'nb-mov');
-          tipo.style.color = `var(--nb-${TIPOS_MOV[m.tipo][1]})`;
-          tr.append(tipo, celula(m.equip), celula(m.pessoa), celula(m.setor), celula(m.detalhe));
+          const sem = m.valor === null;
+          tr.append(
+            celula(m.nome),
+            celula(m.tipo),
+            celula(String(m.qtd), 'nb-dir'),
+            celula(sem ? '—' : brl2(m.valor!), 'nb-dir'),
+            celula(sem ? 'Sem valor' : 'Com valor', sem ? 'nb-alerta' : 'nb-ok'),
+          );
           return tr;
         }),
       );

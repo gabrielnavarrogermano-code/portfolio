@@ -1,15 +1,15 @@
-// Dados fictícios da planilha usuarios_office365 e o cálculo do painel (Licenças, Segurança e Custos).
-// As regras são as do painel real: conta ativa contada por e-mail, equipamento por nome do PC, antivírus pago a cada
-// 3 anos (no custo anual entra ÷ 3) e os preços das licenças. Nomes, setores e quantidades são inventados.
+// Dados fictícios da planilha usuarios_office365 e o cálculo do painel (Licenças, Custos, Equipamentos, Segurança
+// e Evolução). As regras são as do painel real: conta ativa contada por e-mail, equipamento por nome do PC, antivírus
+// de 3 anos entrando no custo anual pelo valor cheio, AnyDesk por licença e o valor de cada modelo vindo da aba Custos.
+// Nomes, setores, modelos, preços e quantidades são inventados.
 // O mesmo cálculo roda no servidor (estado inicial, sem JS) e no navegador (animação e filtros).
 
-// ---------- Preços fictícios e redondos (R$ por ano; o antivírus é por equipamento, a cada 3 anos) ----------
+// ---------- Preços fictícios e redondos (R$ por ano; o antivírus é por equipamento, num contrato de 3 anos) ----------
 // Não são os preços pagos pela empresa: a simulação não pode dar pista de valores reais
-export const PRECO = { Standard: 950, Basic: 380, Adobe: 1400 } as const;
-export const AV_PRECO = 450;
-export const AV_ANOS = 3;
+export const PRECO = { Standard: 800, Basic: 300, Adobe: 1200, AnyDesk: 900 } as const;
+export const AV_PRECO = 250;
 // Simulação do preço do antivírus, na aba Custos
-export const AV_SIMULACAO = Array.from({ length: 9 }, (_, i) => 250 + i * 50);
+export const AV_SIMULACAO = Array.from({ length: 9 }, (_, i) => 150 + i * 50);
 
 // ---------- Setores fictícios (contas por setor na planilha completa). "Sem setor" fica sempre por último ----------
 // Uma empresa menor e com outros setores que a real: nenhuma contagem pode lembrar os números verdadeiros
@@ -42,6 +42,24 @@ export const MOTIVOS = [
 ] as const;
 export type Motivo = (typeof MOTIVOS)[number][0];
 
+// ---------- Modelos de equipamento (aba Custos da planilha). valor null = modelo ainda sem preço na aba ----------
+// Modelos genéricos e preços redondos, inventados; ram null = memória não informada
+export type Modelo = { nome: string; tipo: 'Notebook' | 'Desktop'; ram: number | null; valor: number | null };
+export const MODELOS: Modelo[] = [
+  { nome: 'Pro 14 i7 · 16GB · 512GB', tipo: 'Notebook', ram: 16, valor: 6200 },
+  { nome: 'Pro 14 i5 · 16GB · 512GB', tipo: 'Notebook', ram: 16, valor: 5400 },
+  { nome: 'Lite 15 i5 · 8GB · 256GB', tipo: 'Notebook', ram: 8, valor: 3800 },
+  { nome: 'Lite 15 i3 · 8GB · 256GB', tipo: 'Notebook', ram: 8, valor: null },
+  { nome: 'Air 13 Ultra 5 · 16GB · 512GB', tipo: 'Notebook', ram: 16, valor: 7100 },
+  { nome: 'Office 15 Ryzen 5 · 8GB · 256GB', tipo: 'Notebook', ram: 8, valor: null },
+  { nome: 'Station 16 i7 · 32GB · 1TB', tipo: 'Notebook', ram: 32, valor: 11500 },
+  { nome: 'Mini i5 · 8GB · 256GB', tipo: 'Desktop', ram: 8, valor: 3200 },
+  { nome: 'Torre i5 · 16GB · 512GB', tipo: 'Desktop', ram: 16, valor: null },
+  { nome: 'Classic 14 i5 · HD 500GB', tipo: 'Notebook', ram: null, valor: null },
+];
+const [PRO7, PRO5, LITE5, LITE3, AIR, OFFICE, STATION, MINI, TORRE, CLASSIC] = MODELOS.map((_, i) => i);
+export const RAMS = [8, 16, 32, null] as const;
+
 // Uma linha da planilha. n = ordem de chegada dos colaboradores novos (-1 = já estava na planilha)
 export type Rec = {
   nome: string;
@@ -51,7 +69,9 @@ export type Rec = {
   tipo: Tipo;
   lic: 'Standard' | 'Basic';
   adobe: boolean;
+  anydesk: boolean;
   pc: string; // '' = sem equipamento da empresa
+  modelo: number; // índice em MODELOS (-1 = sem equipamento)
   win: Win | null;
   laps: boolean;
   av: boolean;
@@ -61,9 +81,11 @@ export type Rec = {
 };
 
 // ---------- Linhas de exemplo (as que aparecem na planilha) ----------
-type Ex = Omit<Rec, 'email' | 'n' | 'motivo' | 'win' | 'selo'> & { win?: Win; motivo?: Motivo; selo?: string };
+type Ex = Omit<Rec, 'email' | 'n' | 'motivo' | 'win' | 'selo' | 'anydesk' | 'modelo'> & { win?: Win; motivo?: Motivo; selo?: string };
 const ex = (e: Ex, n = -1): Rec => ({
   ...e,
+  anydesk: false,
+  modelo: -1,
   email: emailDe(e.nome),
   win: e.pc ? (e.win ?? 'Windows 11 PRO') : null,
   motivo: e.pc ? null : (e.motivo ?? 'nenhum'),
@@ -122,7 +144,9 @@ function montar(): Rec[] {
         tipo,
         lic: tipo === 'Dispositivo compartilhado' ? 'Basic' : r() < 0.62 ? 'Standard' : 'Basic',
         adobe: setor === 'Marketing' ? r() < 0.6 : setor === 'Jurídico' ? r() < 0.5 : false,
+        anydesk: false,
         pc,
+        modelo: -1,
         win: temPc ? win : null,
         laps: temPc && (pro ? r() < 0.93 : r() < 0.3),
         av: temPc && r() < 0.9,
@@ -132,9 +156,58 @@ function montar(): Rec[] {
       });
     }
   }
+  equipar(recs);
   return recs;
 }
+
+// AnyDesk e modelo de cada equipamento, com um sorteio separado (para não mudar o resto da planilha).
+// O AnyDesk fica com o TI (a conta administradora e uma pessoa); Windows 10 é sempre o modelo antigo e
+// Windows HOME, um modelo de entrada
+function equipar(recs: Rec[]) {
+  let semente = 29;
+  const r = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646;
+  const sorteio = (pesos: [number, number][]) => {
+    let v = r() * pesos.reduce((s, [, p]) => s + p, 0);
+    for (const [m, p] of pesos) if ((v -= p) < 0) return m;
+    return pesos.at(-1)![0];
+  };
+  let anydeskTi = 0;
+  for (const x of recs) {
+    x.anydesk = x.setor === 'TI' && (x.tipo === 'Conta administradora' || (x.tipo === U && anydeskTi++ === 0));
+    if (!x.pc) continue;
+    x.modelo =
+      x.win === 'Windows 10 PRO' ? CLASSIC
+      : x.win === 'Windows 11 HOME' ? sorteio([[LITE3, 2], [OFFICE, 2], [LITE5, 1]])
+      : x.tipo === 'Dispositivo compartilhado' ? sorteio([[MINI, 2], [TORRE, 1]])
+      : x.setor === 'Diretoria' ? AIR
+      : x.setor === 'TI' || x.setor === 'Marketing' ? sorteio([[STATION, 1], [PRO7, 2]])
+      : x.setor === 'Operações' || x.setor === 'Expedição' ? sorteio([[LITE5, 3], [MINI, 2], [LITE3, 1], [TORRE, 1]])
+      : sorteio([[PRO5, 5], [LITE5, 3], [PRO7, 2], [LITE3, 1], [OFFICE, 1]]);
+  }
+}
 export const registros = montar();
+
+// Equipamentos em estoque (aba Equipamentos): estão na planilha, mas sem usuário
+export const EM_ESTOQUE = 'Em estoque';
+export type Equip = { pc: string; nome: string; setor: string; modelo: number; estoque: boolean };
+export const estoque: Equip[] = [
+  { pc: 'NTB-090', modelo: PRO5 },
+  { pc: 'NTB-091', modelo: LITE5 },
+  { pc: 'NTB-092', modelo: MINI },
+  { pc: 'NTB-093', modelo: LITE3 },
+  { pc: 'NTB-094', modelo: TORRE },
+].map((e) => ({ ...e, nome: '—', setor: EM_ESTOQUE, estoque: true }));
+
+// O parque: um equipamento por nome do PC (o em uso, da planilha de hoje) mais o estoque
+export function parque(base: Rec[]): Equip[] {
+  const vistos = new Set<string>();
+  return [
+    ...base
+      .filter((x) => x.pc && !vistos.has(x.pc) && vistos.add(x.pc))
+      .map((x) => ({ pc: x.pc, nome: x.nome, setor: x.setor, modelo: x.modelo, estoque: false })),
+    ...estoque,
+  ];
+}
 
 // Ordem fixa dos setores nos gráficos (pela planilha completa), para as barras não pularem durante a animação.
 // Setor com mais contas primeiro; "Sem setor" por último
@@ -144,14 +217,24 @@ export const ordemSetores = [...SETOR_NOMES].sort((a, b) =>
 
 // ---------- Filtros ----------
 // Setor vale em todas as abas; os demais, só na aba deles (como no painel real)
-export type Sel = { setor: string; lic: string[]; tipo: string[]; win: string[]; falta: string[]; av: string };
-export const SEL_VAZIA: Sel = { setor: '', lic: [], tipo: [], win: [], falta: [], av: '' };
+export type Sel = { setor: string; lic: string[]; tipo: string[]; win: string[]; falta: string[]; av: string; eqTipo: string[]; eqValor: string[]; eqSit: string[] };
+export const SEL_VAZIA: Sel = { setor: '', lic: [], tipo: [], win: [], falta: [], av: '', eqTipo: [], eqValor: [], eqSit: [] };
 
 export const FILTRO_LIC = [
   ['Standard', 'Microsoft 365 Standard'],
   ['Basic', 'Microsoft 365 Basic'],
   ['Adobe', 'Adobe Acrobat Pro'],
+  ['AnyDesk', 'AnyDesk Standard'],
   ['Antivírus', 'Antivírus (Kaspersky)'],
+] as const;
+export const FILTRO_EQ_TIPO = ['Notebook', 'Desktop'] as const;
+export const FILTRO_EQ_VALOR = [
+  ['com', 'Com valor'],
+  ['sem', 'Sem valor'],
+] as const;
+export const FILTRO_EQ_SIT = [
+  ['uso', 'Em uso'],
+  ['estoque', 'Em estoque'],
 ] as const;
 export const FILTRO_TIPO: Tipo[] = ['Usuário', 'Conta administradora', 'Dispositivo compartilhado'];
 export const FILTRO_FALTA = [
@@ -160,7 +243,7 @@ export const FILTRO_FALTA = [
   ['home', 'Windows 11 HOME'],
 ] as const;
 
-const temLic = (x: Rec, v: string) => (v === 'Adobe' ? x.adobe : v === 'Antivírus' ? !!x.pc && x.av : x.lic === v);
+const temLic = (x: Rec, v: string) => (v === 'Adobe' ? x.adobe : v === 'AnyDesk' ? x.anydesk : v === 'Antivírus' ? !!x.pc && x.av : x.lic === v);
 const falta = (x: Rec, v: string) => !!x.pc && (v === 'laps' ? !x.laps : v === 'av' ? !x.av : x.win === 'Windows 11 HOME');
 // Várias opções no mesmo filtro = linhas com qualquer uma delas
 const algum = (vals: string[], teste: (v: string) => boolean) => !vals.length || vals.some(teste);
@@ -169,6 +252,16 @@ export const filtrar = {
   lic: (rs: Rec[], s: Sel) => rs.filter((x) => (!s.setor || x.setor === s.setor) && algum(s.lic, (v) => temLic(x, v)) && algum(s.tipo, (v) => x.tipo === v)),
   seg: (rs: Rec[], s: Sel) => rs.filter((x) => (!s.setor || x.setor === s.setor) && algum(s.win, (v) => x.win === v) && algum(s.falta, (v) => falta(x, v))),
   cus: (rs: Rec[], s: Sel) => rs.filter((x) => !s.setor || x.setor === s.setor),
+  equ: (es: Equip[], s: Sel) =>
+    es.filter((e) => {
+      const m = MODELOS[e.modelo];
+      return (
+        (!s.setor || e.setor === s.setor) &&
+        algum(s.eqTipo, (v) => m.tipo === v) &&
+        algum(s.eqValor, (v) => (v === 'com') === (m.valor !== null)) &&
+        algum(s.eqSit, (v) => (v === 'estoque') === e.estoque)
+      );
+    }),
 };
 
 // Pendências de segurança de um equipamento, separadas por " · "
@@ -188,13 +281,15 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 const contas = (rs: Rec[]) => new Set(rs.map((x) => x.email)).size;
 const equips = (rs: Rec[]) => new Set(rs.filter((x) => x.pc).map((x) => x.pc)).size;
 
-// Custo anual das licenças de um grupo de linhas (o antivírus de 3 anos entra ÷ 3)
+// Custo anual das licenças de um grupo de linhas. O antivírus é um contrato de 3 anos, mas entra pelo valor cheio,
+// como no painel real; o AnyDesk é por licença (uma por conta que usa)
 function custoDe(l: Rec[], avPreco = AV_PRECO) {
   const std = contas(l.filter((x) => x.lic === 'Standard')) * PRECO.Standard;
   const basic = contas(l.filter((x) => x.lic === 'Basic')) * PRECO.Basic;
   const adobe = contas(l.filter((x) => x.adobe)) * PRECO.Adobe;
-  const av = (equips(l.filter((x) => x.av)) * avPreco) / AV_ANOS;
-  return { std, basic, m365: std + basic, adobe, av, total: std + basic + adobe + av };
+  const anydesk = contas(l.filter((x) => x.anydesk)) * PRECO.AnyDesk;
+  const av = equips(l.filter((x) => x.av)) * avPreco;
+  return { std, basic, m365: std + basic, adobe, anydesk, av, total: std + basic + adobe + anydesk + av };
 }
 
 // ---------- O cálculo do painel ----------
@@ -291,11 +386,11 @@ export function calcular(base: Rec[], s: Sel) {
     t['cus:total'] = brl(c.total);
     t['cus:mes'] = brl(c.total / 12);
     t['cus:conta'] = brl(ativas ? c.total / ativas : 0);
-    t['cus:avc'] = brl(equips(rs.filter((x) => x.av)) * avPreco);
-    t['cus:avc:sub'] = `licença de 3 anos · ${brl(avPreco)} por equipamento`;
+    t['cus:avc'] = brl(c.av);
+    t['cus:avc:sub'] = `${brl(avPreco)} por equipamento · no custo anual entra o valor cheio`;
 
-    // Para onde vai o dinheiro: rosca com Standard, Adobe, antivírus e Basic
-    for (const k of ['std', 'adobe', 'av', 'basic'] as const) {
+    // Para onde vai o dinheiro: rosca com Standard, Adobe, antivírus, Basic e AnyDesk
+    for (const k of ['std', 'adobe', 'av', 'basic', 'anydesk'] as const) {
       t[`cus:don:${k}`] = mil(c[k]);
       t[`cus:don:${k}:pct`] = `${Math.round(pct(c[k], c.total))}%`;
       w[`cus:don:${k}`] = pct(c[k], c.total);
@@ -310,12 +405,13 @@ export function calcular(base: Rec[], s: Sel) {
     for (const [st, l] of setores) {
       const x = custos.get(st)!;
       w[`cus:set:${st}`] = pct(x.total, maxS);
-      for (const k of ['m365', 'adobe', 'av'] as const) {
+      for (const k of ['m365', 'adobe', 'anydesk', 'av'] as const) {
         // O valor só vai escrito na parte que tem espaço para ele
         t[`cus:set:${st}:${k}`] = x[k] && pct(x[k], maxS) > 24 ? mil(x[k]) : '';
         w[`cus:set:${st}:${k}`] = pct(x[k], x.total);
       }
-      t[`cus:set:${st}:tip`] = `${st}: ${brl(x.total)} por ano · M365 ${brl(x.m365)} · Adobe ${brl(x.adobe)} · antivírus ${brl(x.av)}`;
+      t[`cus:set:${st}:tip`] =
+        `${st}: ${brl(x.total)} por ano · M365 ${brl(x.m365)} · Adobe ${brl(x.adobe)}` + (x.anydesk ? ` · AnyDesk ${brl(x.anydesk)}` : '') + ` · antivírus ${brl(x.av)}`;
       const pc = porConta.get(st)!;
       t[`cus:cc:${st}`] = pc ? brl(pc) : '';
       w[`cus:cc:${st}`] = pct(pc, maxC);
@@ -323,8 +419,75 @@ export function calcular(base: Rec[], s: Sel) {
     }
   }
 
+  // ===== Equipamentos: o valor do parque, pelo preço de cada modelo na aba Custos =====
+  {
+    const es = filtrar.equ(parque(base), s);
+    const valor = (e: Equip) => MODELOS[e.modelo].valor ?? 0;
+    const soma = (l: Equip[]) => l.reduce((v, e) => v + valor(e), 0);
+    const comValor = es.filter((e) => MODELOS[e.modelo].valor !== null);
+    const semValor = es.filter((e) => MODELOS[e.modelo].valor === null);
+    const est = es.filter((e) => e.estoque);
+    const total = soma(es);
+    t['equ:valor'] = brl(total);
+    t['equ:valor:sub'] = `${comValor.length} de ${plural(es.length, 'equipamento', 'equipamentos')} com valor · os sem valor contam R$ 0`;
+    t['equ:sem'] = String(semValor.length);
+    t['equ:sem:st'] = semValor.length ? 'alerta' : 'bom';
+    t['equ:sem:sub'] = `${plural(new Set(semValor.map((e) => e.modelo)).size, 'modelo', 'modelos')} sem valor na aba Custos da planilha`;
+    t['equ:medio'] = brl(comValor.length ? total / comValor.length : 0);
+    t['equ:medio:sub'] = `valor do parque ÷ ${plural(comValor.length, 'equipamento', 'equipamentos')} com valor`;
+    t['equ:est'] = String(est.length);
+    t['equ:est:sub'] = `${brl(soma(est))} em equipamentos parados`;
+
+    // Valor por modelo (só os modelos com preço), na ordem fixa do mais caro no total para o mais barato
+    const porModelo = MODELOS.map((_, i) => soma(es.filter((e) => e.modelo === i)));
+    const maxM = Math.max(...porModelo, 1);
+    MODELOS.forEach((m, i) => {
+      if (m.valor === null) return;
+      const n = es.filter((e) => e.modelo === i).length;
+      w[`equ:mod:${i}`] = pct(porModelo[i], maxM);
+      t[`equ:mod:${i}`] = porModelo[i] ? mil(porModelo[i]) : '';
+      t[`equ:mod:${i}:tip`] = `${m.nome}: ${plural(n, 'equipamento', 'equipamentos')} × ${brl(m.valor)} = ${brl(porModelo[i])}`;
+    });
+
+    // Memória RAM: quantos equipamentos têm cada tamanho
+    const porRam = RAMS.map((r) => es.filter((e) => MODELOS[e.modelo].ram === r).length);
+    const maxR = Math.max(...porRam, 1);
+    RAMS.forEach((r, i) => {
+      t[`equ:ram:${i}`] = porRam[i] ? String(porRam[i]) : '';
+      w[`equ:ram:${i}`] = pct(porRam[i], maxR) * 0.88;
+      t[`equ:ram:${i}:tip`] = `${r === null ? 'Memória não informada' : `${r} GB`}: ${plural(porRam[i], 'equipamento', 'equipamentos')}`;
+    });
+
+    // Valor do parque por setor; o estoque fica numa barra própria, no fim
+    const valores = new Map(ordemEquip.map((st) => [st, soma(es.filter((e) => e.setor === st))]));
+    const maxS = Math.max(...valores.values(), 1);
+    for (const [st, v] of valores) {
+      const n = es.filter((e) => e.setor === st).length;
+      w[`equ:set:${st}`] = pct(v, maxS);
+      t[`equ:set:${st}`] = v ? mil(v) : '';
+      t[`equ:set:${st}:tip`] = `${st}: ${plural(n, 'equipamento', 'equipamentos')} · ${brl(v)}`;
+    }
+    t['equ:tab:total'] = String(es.length);
+  }
+
   evolucao(base, t, w);
   return { t, w };
+}
+
+// Setores do gráfico de valor do parque: os da planilha e o estoque no fim
+export const ordemEquip = [...ordemSetores, EM_ESTOQUE];
+// Modelos com preço, do maior valor no parque completo para o menor (ordem fixa das barras)
+export const ordemModelos = MODELOS.map((m, i) => ({ i, v: m.valor === null ? -1 : parque(registros).filter((e) => e.modelo === i).length * m.valor }))
+  .filter((x) => x.v >= 0)
+  .sort((a, b) => b.v - a.v)
+  .map((x) => x.i);
+
+// Tabela "Modelos cadastrados" (aba Equipamentos): um modelo por linha, do mais usado para o menos
+export function listaModelos(base: Rec[], s: Sel) {
+  const es = filtrar.equ(parque(base), s);
+  return MODELOS.map((m, i) => ({ ...m, qtd: es.filter((e) => e.modelo === i).length }))
+    .filter((m) => m.qtd)
+    .sort((a, b) => b.qtd - a.qtd || a.nome.localeCompare(b.nome));
 }
 
 // Lista "Equipamentos com pendência de segurança" (aba Segurança), um equipamento por linha
@@ -337,11 +500,11 @@ export function listaPendencias(base: Rec[], s: Sel) {
 }
 
 // ---------- Evolução (aba Evolução) ----------
-// Como no painel real, a aba compara a planilha de hoje com a última foto mensal (a cópia que o Power Automate guarda
-// no dia 1). A foto de outubro é fictícia: a planilha de hoje com algumas mudanças desfeitas, para a lista do que
-// mudou ter um pouco de cada tipo. Os colaboradores que chegam na animação entram na lista sozinhos.
-export const MES_FOTO = 'out';
-export const MES_HOJE = 'nov';
+// Como no painel real, a aba compara a planilha de hoje com as fotos mensais (a cópia que o Power Automate guarda
+// no dia 1). A foto de novembro é fictícia: a planilha de hoje com algumas mudanças desfeitas, para os cards de
+// variação terem o que mostrar. Os colaboradores que chegam na animação entram na conta sozinhos.
+export const MES_FOTO = 'nov';
+export const MES_HOJE = 'dez';
 
 function montarFoto(): Rec[] {
   const hoje = registros.filter((x) => x.n < 0);
@@ -351,10 +514,8 @@ function montarFoto(): Rec[] {
   const troca = gerados.find((x) => pessoa(x) && x.pc && x.setor === 'Vendas')!;
   // Uma conta passou de Basic para Standard
   const licenca = gerados.find((x) => pessoa(x) && x.lic === 'Standard' && x !== troca)!;
-  // Um equipamento perdeu o antivírus
-  const semAv =
-    gerados.find((x) => x.pc && !x.av && x.laps && x.win !== 'Windows 11 HOME' && x !== troca && x !== licenca) ??
-    gerados.find((x) => x.pc && !x.av && x !== troca && x !== licenca)!;
+  // Um equipamento ganhou o antivírus no mês (na foto ainda estava sem)
+  const ganhouAv = gerados.find((x) => x.pc && x.av && x.laps && x.win === 'Windows 11 PRO' && x !== troca && x !== licenca)!;
   // Um Windows 10 antigo saiu e a pessoa ficou sem equipamento da empresa
   const devolveu = gerados.find((x) => pessoa(x) && !x.pc && x !== licenca)!;
   return hoje
@@ -362,111 +523,112 @@ function montarFoto(): Rec[] {
     .map((x): Rec => {
       if (x === troca) return { ...x, nome: 'Lucas Teixeira', email: emailDe('Lucas Teixeira') };
       if (x === licenca) return { ...x, lic: 'Basic' };
-      if (x === semAv) return { ...x, av: true };
-      if (x === devolveu) return { ...x, pc: 'NTB-099', win: 'Windows 10 PRO', laps: true, av: true, selo: 'PAT-099', motivo: null };
+      if (x === ganhouAv) return { ...x, av: false };
+      if (x === devolveu) return { ...x, pc: 'NTB-099', modelo: CLASSIC, win: 'Windows 10 PRO', laps: true, av: true, selo: 'PAT-099', motivo: null };
       if (x.nome === 'Ana Souza') return { ...x, laps: false };
       return x;
     });
 }
 export const fotoAnterior = montarFoto();
 
-// ----- O que mudou no mês: a foto × a planilha de hoje, pelas mesmas chaves do painel (PC e e-mail) -----
-export const TIPOS_MOV = [
-  ['Equipamento novo', 'ciano'],
-  ['Equipamento saiu', 'prata'],
-  ['Nova pendência', 'vermelho'],
-  ['Pendência resolvida', 'verde'],
-  ['Trocou de usuário', 'ouro'],
-  ['Conta nova', 'ciano'],
-  ['Conta removida', 'prata'],
-  ['Licença mudou', 'roxo'],
-] as const;
-export type Mov = { tipo: number; equip: string; pessoa: string; setor: string; detalhe: string };
-
-const nomeLic = (x: Rec) => [`M365 ${x.lic}`, x.adobe && 'Adobe Acrobat Pro'].filter(Boolean).join(' + ');
 const primeiroPor = (rs: Rec[], chave: (x: Rec) => string) => {
   const m = new Map<string, Rec>();
   for (const x of rs) if (chave(x) && !m.has(chave(x))) m.set(chave(x), x);
   return m;
 };
-const partes = (s: string) => (s ? s.split(' · ') : []);
 
-export function movimentacao(antes: Rec[], agora: Rec[]): Mov[] {
-  const mov: Mov[] = [];
-  const add = (tipo: number, x: Rec, detalhe: string, equip = x.pc || '—') => mov.push({ tipo, equip, pessoa: x.nome, setor: x.setor, detalhe });
+// ----- Um mês (empresa toda, sem filtros) -----
+export const LICS_EVO = [
+  ['std', 'Standard', 'nb-ouro'],
+  ['basic', 'Basic', 'nb-prata'],
+  ['adobe', 'Adobe', 'nb-roxo'],
+  ['anydesk', 'AnyDesk', 'nb-coral'],
+] as const;
+// As partes do custo: as licenças e o antivírus
+export const PARTES_DIF = [
+  ['std', 'M365 Standard', 'nb-ouro'],
+  ['basic', 'M365 Basic', 'nb-prata'],
+  ['adobe', 'Adobe', 'nb-roxo'],
+  ['anydesk', 'AnyDesk', 'nb-coral'],
+  ['av', 'Antivírus', 'nb-ciano'],
+] as const;
+type LicK = (typeof LICS_EVO)[number][0];
+type CustoK = (typeof PARTES_DIF)[number][0];
+type Mes = { eq: number; semLaps: number; semAv: number | null; pend: number | null; n: Record<LicK, number | null>; custo: Record<CustoK | 'total', number> };
 
-  const [pcA, pcN] = [primeiroPor(antes, (x) => x.pc), primeiroPor(agora, (x) => x.pc)];
-  for (const [pc, x] of pcN) {
-    const a = pcA.get(pc);
-    if (!a) {
-      add(0, x, pendencias(x) ? `chegou com pendência: ${pendencias(x)}` : `${x.win} · sem pendência`);
-      continue;
-    }
-    if (a.nome !== x.nome) add(4, x, `antes era de ${a.nome}`);
-    const [pA, pN] = [partes(pendencias(a)), partes(pendencias(x))];
-    const novas = pN.filter((p) => !pA.includes(p));
-    const resolvidas = pA.filter((p) => !pN.includes(p));
-    if (novas.length) add(2, x, novas.join(' · '));
-    if (resolvidas.length) add(3, x, resolvidas.join(' · '));
-  }
-  for (const [pc, a] of pcA) if (!pcN.has(pc)) add(1, a, `${a.win} · não está mais na planilha`);
-
-  const [emA, emN] = [primeiroPor(antes, (x) => x.email), primeiroPor(agora, (x) => x.email)];
-  for (const [e, x] of emN) {
-    const a = emA.get(e);
-    if (!a) add(5, x, nomeLic(x));
-    else if (nomeLic(a) !== nomeLic(x)) add(7, x, `${nomeLic(a)} → ${nomeLic(x)}`);
-  }
-  for (const [e, a] of emA) if (!emN.has(e)) add(6, a, nomeLic(a), '—');
-
-  return mov.sort((a, b) => a.tipo - b.tipo);
-}
-
-// ----- Resumo de um mês (empresa toda, sem filtros) -----
-function resumo(rs: Rec[]) {
+function resumo(rs: Rec[]): Mes {
   const eq = [...primeiroPor(rs, (x) => x.pc).values()];
-  const n = eq.length;
+  const { std, basic, adobe, anydesk, av, total } = custoDe(rs);
   return {
-    eq: n,
+    eq: eq.length,
     semLaps: eq.filter((x) => !x.laps).length,
     semAv: eq.filter((x) => !x.av).length,
     pend: eq.filter((x) => pendencias(x)).length,
-    custo: custoDe(rs),
+    n: {
+      std: contas(rs.filter((x) => x.lic === 'Standard')),
+      basic: contas(rs.filter((x) => x.lic === 'Basic')),
+      adobe: contas(rs.filter((x) => x.adobe)),
+      anydesk: contas(rs.filter((x) => x.anydesk)),
+    },
+    custo: { std, basic, adobe, anydesk, av, total },
   };
 }
 
-// Meses antes da foto: diferenças fixas em relação a ela. null = a planilha daquele mês ainda não tinha a coluna,
-// e o gráfico mostra "sem dado" em vez de zero (como no painel real)
-export const MESES = ['jun', 'jul', 'ago', 'set', MES_FOTO, MES_HOJE] as const;
-const ANTES: { eq: number; laps: number; av: number | null }[] = [
-  { eq: -4, laps: 6, av: null },
-  { eq: -3, laps: 5, av: 5 },
-  { eq: -2, laps: 3, av: 3 },
-  { eq: -1, laps: 2, av: 2 },
+// Meses antes da foto: diferenças fixas em relação a ela. null = a planilha daquele mês ainda não tinha a coluna:
+// o gráfico mostra "sem dado" em vez de zero, e o custo daquela licença só entra no mês em que a coluna aparece
+export const MESES = ['jul', 'ago', 'set', 'out', MES_FOTO, MES_HOJE] as const;
+type Dif = { eq: number; laps: number; av: number | null } & Record<LicK, number | null>;
+const ANTES: Dif[] = [
+  { eq: -9, laps: 9, av: null, std: -16, basic: null, adobe: null, anydesk: null },
+  { eq: -6, laps: 7, av: null, std: -11, basic: -6, adobe: null, anydesk: null },
+  { eq: -4, laps: 5, av: 6, std: -6, basic: -4, adobe: null, anydesk: null },
+  { eq: -2, laps: 3, av: 3, std: -3, basic: -1, adobe: -1, anydesk: null },
 ];
+
+function mesAntes(F: Mes, d: Dif): Mes {
+  const eq = F.eq + d.eq;
+  const semLaps = F.semLaps + d.laps;
+  const semAv = d.av === null ? null : F.semAv! + d.av;
+  const n = Object.fromEntries(LICS_EVO.map(([k]) => [k, d[k] === null ? null : F.n[k]! + d[k]!])) as Record<LicK, number | null>;
+  const custo = {
+    std: (n.std ?? 0) * PRECO.Standard,
+    basic: (n.basic ?? 0) * PRECO.Basic,
+    adobe: (n.adobe ?? 0) * PRECO.Adobe,
+    anydesk: (n.anydesk ?? 0) * PRECO.AnyDesk,
+    av: semAv === null ? 0 : (eq - semAv) * AV_PRECO,
+    total: 0,
+  };
+  custo.total = custo.std + custo.basic + custo.adobe + custo.anydesk + custo.av;
+  // Sem pendência só existe se o mês tem LAPS e antivírus
+  return { eq, semLaps, semAv, pend: semAv === null ? null : Math.max(semLaps, semAv) + 2, n, custo };
+}
+
 export const SERIES_EVO = [
-  ['laps', 'Com LAPS', 'ouro'],
-  ['av', 'Com antivírus', 'ciano'],
+  ['laps', 'LAPS', 'ouro'],
+  ['av', 'Antivírus', 'ciano'],
   ['ok', 'Sem pendência de segurança', 'verde'],
 ] as const;
 
 const virgula = (v: number, casas = 1) => v.toFixed(casas).replace('.', ',');
 const sinal = (v: number, txt = String(Math.abs(v))) => (v > 0 ? `+${txt}` : v < 0 ? `−${txt}` : 'igual');
+// Valor em milhares, sem o "R$" (os gráficos mês a mês dizem "R$ mil" no título)
+const k1 = (v: number) => virgula(v / 1000);
 
 function evolucao(base: Rec[], t: Record<string, string>, w: Record<string, number>) {
   const A = resumo(fotoAnterior);
   const N = resumo(base);
+  const meses = [...ANTES.map((d) => mesAntes(A, d)), A, N];
   const de = (a: string, n: string) => `${MES_FOTO} ${a} → ${MES_HOJE} ${n}`;
   const tom = (d: number, melhora: 1 | -1 | 0) => (!d || !melhora ? 'neutro' : d * melhora > 0 ? 'bom' : 'ruim');
 
   // Cards: o número grande é a variação desde a foto, para não repetir os valores das outras abas
-  const dPend = N.pend - A.pend;
+  const dPend = N.pend! - A.pend!;
   t['evo:pend'] = sinal(dPend);
   t['evo:pend:sub'] = de(String(A.pend), String(N.pend));
   t['evo:pend:st'] = tom(dPend, -1);
 
   // % compara os valores já arredondados (evita "+0,0 pp")
-  const [avA, avN] = [pct(A.eq - A.semAv, A.eq), pct(N.eq - N.semAv, N.eq)].map((v) => Number(v.toFixed(1)));
+  const [avA, avN] = [pct(A.eq - A.semAv!, A.eq), pct(N.eq - N.semAv!, N.eq)].map((v) => Number(v.toFixed(1)));
   const dAv = Number((avN - avA).toFixed(1));
   t['evo:av'] = sinal(dAv, `${virgula(Math.abs(dAv))} pp`);
   t['evo:av:sub'] = de(`${virgula(avA)}%`, `${virgula(avN)}%`);
@@ -482,69 +644,92 @@ function evolucao(base: Rec[], t: Record<string, string>, w: Record<string, numb
   t['evo:custo:sub'] = de(brl(A.custo.total), brl(N.custo.total));
   t['evo:custo:st'] = Math.round(dCusto) > 0 ? 'alta' : tom(Math.round(dCusto), -1);
 
-  // Segurança mês a mês: % dos equipamentos, uma linha por série
-  const meses = [
-    ...ANTES.map((d) => {
-      const eq = A.eq + d.eq;
-      const semLaps = A.semLaps + d.laps;
-      const semAv = d.av === null ? null : A.semAv + d.av;
-      // Sem pendência só existe se o mês tem LAPS e antivírus
-      const ok = semAv === null ? null : 100 - pct(Math.max(semLaps, semAv) + 2, eq);
-      return { laps: 100 - pct(semLaps, eq), av: semAv === null ? null : 100 - pct(semAv, eq), ok };
-    }),
-    ...[A, N].map((m) => ({ laps: 100 - pct(m.semLaps, m.eq), av: 100 - pct(m.semAv, m.eq), ok: 100 - pct(m.pend, m.eq) })),
-  ];
-  const todos = meses.flatMap((m) => [m.laps, m.av, m.ok]).filter((v): v is number => v !== null);
-  const folga = (Math.max(...todos) - Math.min(...todos) || 1) * 0.25;
-  const lo = Math.min(...todos) - folga;
-  const hi = Math.max(...todos) + folga;
+  // Cobertura de segurança mês a mês: % dos equipamentos, uma linha por série e a meta de 100%
+  const cob = meses.map((m) => ({
+    laps: 100 - pct(m.semLaps, m.eq),
+    av: m.semAv === null ? null : 100 - pct(m.semAv, m.eq),
+    ok: m.pend === null ? null : 100 - pct(m.pend, m.eq),
+  }));
+  const menor = Math.min(...cob.flatMap((m) => [m.laps, m.av, m.ok]).filter((v): v is number => v !== null));
+  const lo = menor - (100 - menor) * 0.3;
+  const hi = 100 + (100 - lo) * 0.08;
+  const y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100;
   const aria: string[] = [];
   for (const [k, rotulo] of SERIES_EVO) {
     const pts: string[] = [];
-    meses.forEach((m, i) => {
+    cob.forEach((m, i) => {
       const v = m[k];
       if (v === null) return;
-      const x = 5 + (i * 90) / (meses.length - 1);
-      const y = 100 - ((v - lo) / (hi - lo)) * 100;
-      pts.push(`${x} ${y}`);
-      w[`evo:lg:${k}:${i}`] = y;
-      t[`evo:lg:${k}:${i}`] = `${Math.round(v)}%`;
+      pts.push(`${5 + (i * 90) / (meses.length - 1)} ${y(v)}`);
+      w[`evo:lg:${k}:${i}`] = y(v);
+      t[`evo:lg:${k}:${i}`] = `${virgula(v)}%`;
     });
     t[`evo:lg:${k}:d`] = `M ${pts.join(' L ')}`;
-    aria.push(`${rotulo}: ${meses.map((m, i) => `${MESES[i]} ${m[k] === null ? 'sem dado' : `${Math.round(m[k]!)}%`}`).join(', ')}`);
+    aria.push(`${rotulo}: ${cob.map((m, i) => `${MESES[i]} ${m[k] === null ? 'sem dado' : `${virgula(m[k]!)}%`}`).join(', ')}`);
   }
-  t['evo:lg:aria'] = `Segurança mês a mês. ${aria.join('. ')}`;
+  t['evo:lg:meta:d'] = `M 0 ${y(100)} L 100 ${y(100)}`;
+  t['evo:lg:aria'] = `Cobertura de segurança mês a mês, meta de 100%. ${aria.join('. ')}`;
 
-  // Cascata do custo anual: a foto, a diferença de cada licença (some se não mudou) e hoje
-  const passos: [string, number, number][] = [];
-  let acum = A.custo.total;
-  for (const k of ['std', 'basic', 'adobe', 'av'] as const) {
-    const d = N.custo[k] - A.custo[k];
-    passos.push([k, acum, acum + d]);
-    acum += d;
-  }
-  const valores = [A.custo.total, N.custo.total, ...passos.flatMap(([, a, b]) => [a, b])];
-  const margem = (Math.max(...valores) - Math.min(...valores) || 1000) * 0.8;
-  const base0 = Math.min(...valores) - margem;
-  const topo = Math.max(...valores) + margem * 0.5;
-  const alt = (v: number) => ((v - base0) / (topo - base0)) * 100;
-  const barra = (k: string, de0: number, ate: number) => {
-    w[`evo:cas:${k}:b`] = alt(Math.min(de0, ate));
-    w[`evo:cas:${k}:h`] = Math.max(alt(Math.max(de0, ate)) - alt(Math.min(de0, ate)), 0.8);
-  };
-  barra('ini', base0, A.custo.total);
-  barra('fim', base0, N.custo.total);
-  t['evo:cas:ini'] = mil(A.custo.total);
-  t['evo:cas:fim'] = mil(N.custo.total);
-  for (const [k, a, b] of passos) {
-    const d = Math.round(b - a);
-    barra(k, a, b);
-    t[`evo:cas:${k}`] = sinal(d, brl(Math.abs(d)));
-    t[`evo:cas:${k}:st`] = d > 0 ? 'alta' : 'bom';
-    t[`evo:cas:${k}:oculto`] = d ? '' : '1';
-  }
+  // Por que o custo anual mudou: quanto cada parte somou (para cima) ou tirou (para baixo) em relação ao mês anterior
+  const difs = meses.slice(1).map((m, j) => PARTES_DIF.map(([k]) => m.custo[k] - meses[j].custo[k]));
+  const somaSe = (l: number[], f: (v: number) => boolean) => l.filter(f).reduce((a, b) => a + b, 0);
+  const maxPos = Math.max(...difs.map((d) => somaSe(d, (v) => v > 0)), 1);
+  const maxNeg = Math.max(...difs.map((d) => -somaSe(d, (v) => v < 0)));
+  const escala = maxPos * 1.2 + maxNeg * 1.1;
+  const zero = pct(maxNeg * 1.1, escala);
+  w['evo:dif:zero'] = zero;
+  const ariaDif: string[] = [];
+  difs.forEach((d, j) => {
+    let cima = zero;
+    let baixo = zero;
+    PARTES_DIF.forEach(([k], p) => {
+      const v = d[p];
+      const h = pct(Math.abs(v), escala);
+      if (v >= 0) {
+        w[`evo:dif:${j}:${k}:b`] = cima;
+        cima += h;
+      } else {
+        baixo -= h;
+        w[`evo:dif:${j}:${k}:b`] = baixo;
+      }
+      w[`evo:dif:${j}:${k}:h`] = h;
+      t[`evo:dif:${j}:${k}`] = h > 11 ? k1(Math.abs(v)) : '';
+    });
+    const liq = Math.round(d.reduce((a, b) => a + b, 0));
+    t[`evo:dif:${j}`] = liq ? sinal(liq, k1(Math.abs(liq))) : '0';
+    w[`evo:dif:${j}:tot`] = cima;
+    const partes = PARTES_DIF.flatMap(([, r], p) => (Math.round(d[p]) ? [`${r} ${sinal(Math.round(d[p]), brl(Math.abs(d[p])))}`] : []));
+    t[`evo:dif:${j}:tip`] = `${MESES[j]} → ${MESES[j + 1]}: ${partes.length ? partes.join(' · ') : 'sem mudança'}`;
+    ariaDif.push(t[`evo:dif:${j}:tip`]);
+  });
+  t['evo:dif:aria'] = `Por que o custo anual mudou. ${ariaDif.join('. ')}`;
 
-  t['evo:mov:sub'] = `Última foto (${MES_FOTO}) × planilha de hoje · ${plural(movimentacao(fotoAnterior, base).length, 'mudança', 'mudanças')}`;
+  // Contas por licença, mês a mês (colunas empilhadas); licença sem coluna na planilha fica de fora
+  const maxN = Math.max(...meses.map((m) => LICS_EVO.reduce((s, [k]) => s + (m.n[k] ?? 0), 0)), 1) * 1.06;
+  const ariaN: string[] = [];
+  meses.forEach((m, i) => {
+    let b = 0;
+    for (const [k] of LICS_EVO) {
+      const v = m.n[k] ?? 0;
+      const h = pct(v, maxN);
+      w[`evo:cpl:${i}:${k}:b`] = b;
+      w[`evo:cpl:${i}:${k}:h`] = h;
+      t[`evo:cpl:${i}:${k}`] = v && h > 9 ? String(v) : '';
+      b += h;
+    }
+    t[`evo:cpl:${i}:tip`] = `${MESES[i]}: ${LICS_EVO.map(([k, r]) => `${r} ${m.n[k] ?? 'sem dado'}`).join(' · ')}`;
+    ariaN.push(t[`evo:cpl:${i}:tip`]);
+  });
+  t['evo:cpl:aria'] = `Contas por licença. ${ariaN.join('. ')}`;
+
+  // Custo anual de licenças, mês a mês
+  const maxC = Math.max(...meses.map((m) => m.custo.total), 1) * 1.15;
+  meses.forEach((m, i) => {
+    w[`evo:ca:${i}:h`] = pct(m.custo.total, maxC);
+    t[`evo:ca:${i}`] = k1(m.custo.total);
+    t[`evo:ca:${i}:tip`] = `${MESES[i]}: ${brl(m.custo.total)} por ano`;
+  });
+  t['evo:ca:aria'] = `Custo anual de licenças. ${meses.map((_, i) => t[`evo:ca:${i}:tip`]).join('. ')}`;
 }
 
 // Rosca: círculo de perímetro 100; cada fatia começa onde a anterior terminou, com uma folga pequena entre elas
