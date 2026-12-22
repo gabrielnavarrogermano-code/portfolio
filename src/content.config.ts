@@ -18,7 +18,7 @@ const esquema = ({ image }: SchemaContext) =>
     dashboard: z.string().optional(),
     // Simulação interativa mostrada no topo do estudo de caso
     demo: z.enum(['notebooks']).optional(),
-    // Capa do card na home (imagem em src/assets) e a imagem que aparece por cima no hover
+    // Os prints da home (imagens em src/assets): o que abre e o segundo, trocado pelo botão embaixo
     cover: image().optional(),
     coverHover: image().optional(),
     // Ficha do cabeçalho do estudo de caso: onde foi feito e o que foi entregue

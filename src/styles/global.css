@@ -3,38 +3,36 @@
 @theme {
   /* As --ff-* vêm do <Font> do Layout (fontes configuradas em astro.config.mjs, servidas pelo próprio site) */
   --font-sans: var(--ff-texto), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--ff-grotesk), var(--ff-texto), ui-sans-serif, system-ui, sans-serif; /* títulos: Bricolage Grotesque */
+  --font-display: var(--ff-titulo), ui-serif, Georgia, serif; /* títulos: Sentient */
   --font-mono: var(--ff-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-grotesk: var(--ff-grotesk), ui-sans-serif, system-ui, sans-serif;
 
-  /* A paleta "ardósia" (21/12/2026): uma família de cor só, discreta, como um site de estúdio. O site todo é escuro.
-     - fundo: ardósia azulada (#1D2030); as faixas alternadas (.on-navy) são uma ardósia um pouco mais clara;
-     - títulos e texto forte: branco suave (#F2F2F4); texto corrido: cinza claro; texto de apoio: cinza-lilás;
-     - detalhes (linhas, a palavra gigante translúcida, o que não é texto): cinza-lilás apagado (#5A5F78);
-     - não há cor de destaque gritando: o "destaque" é o próprio branco (botão cheio em branco suave, texto ardósia).
-     Os nomes antigos continuam (navy, latao, sunset) para os componentes não mudarem: navy = a ardósia escura,
-     latao = o preenchimento claro dos botões e marcas, sunset = o branco suave. */
-  --color-sunset: #f2f2f4;
-  --color-nebulosity: #1d2030;
-  --color-navy: #1d2030;
-  --color-latao: #e6e7ee;
-  --color-astro: #8a8fa6;
-  --color-dove: #5a5f78;
+  /* A paleta (22/12/2026): um azul liso só e uma cor de destaque, o neon da foto da capa.
+     - fundo: azul-noite (#131B31); superfícies (menu, cartões) um azul um pouco mais claro;
+     - texto: branco suave nos títulos, azul claro no texto corrido e no de apoio;
+     - destaque: o neon (#FFAE70), só em pontos pequenos: botões, o ponto do logo e do e-mail, sublinhados, foco
+       e a conta sem setor da animação.
+     Os nomes antigos continuam (navy, latao, sunset) para os componentes não mudarem: navy = o azul do fundo,
+     latao = o neon, sunset = o branco suave. */
+  --color-sunset: #f1f3f8;
+  --color-nebulosity: #131b31;
+  --color-navy: #131b31;
+  --color-latao: #ffae70;
 
-  --color-bg: #1d2030;
-  --color-ink: #1d2030;
-  --color-heading: #f2f2f4;
-  --color-line: rgb(242 242 244 / 0.14);
-  --color-fg: #d6d8e1;
-  --color-muted: #a3a7b8;
-  --color-card: #252939;
-  --color-accent: #c3c6d6;
-  --color-link: #f2f2f4;
+  --color-bg: #131b31;
+  --color-ink: #131b31;
+  --color-capa: #0c1222; /* só a capa: mais escuro que o fundo */
+  --color-heading: #f1f3f8;
+  --color-line: #2e3a5c;
+  --color-fg: #c9d0e0;
+  --color-muted: #98a3bd;
+  --color-card: #1a2440;
+  --color-accent: #ffae70;
+  --color-link: #f1f3f8;
   --color-link-strong: #ffffff;
-  --color-live: #c3c6d6;
-  --color-ice: #f2f2f4;
-  /* A cor das linhas de desenho: linha do tempo, seta, sublinhado do e-mail, linha de hoje */
-  --color-fio: #8a8fa6;
+  /* Os quadrados do projeto (uma conta cada): soltos, com licença Standard e com licença Basic */
+  --color-conta: #6c7ba3;
+  --color-conta-std: #8fa3cf;
+  --color-conta-basic: #4c5f92;
 
   /* Cores do dashboard de notebooks (só nele; o site continua preto e branco).
      viz-1/viz-2: dados normais, duas séries (validadas para daltonismo no fundo escuro).
@@ -47,19 +45,13 @@
   --color-crit: #d03b3b;
 }
 
-/* O lado "dados" de cada seção e o menu: superfície Neon Navy, com o texto em Sunset e o destaque em latão claro. (.on-black: nome antigo, mesmo efeito)
-   A barra de cima também fica assim enquanto a capa (escura) está na tela: html.na-capa antes do script, .escura depois (Hero). */
-.on-navy,
-.on-black,
-html.na-capa .site-nav,
-.site-nav.escura {
-  --color-bg: #242838;
-  --color-ink: #242838;
-  --color-card: #2c3044;
+/* Superfície um pouco mais clara que o fundo: o menu em tela cheia */
+.on-navy {
+  --color-bg: #1a2440;
+  --color-ink: #1a2440;
 }
 
-/* Títulos em Bricolage Grotesque: sem serifa descontraída, em negrito, com as letras só um pouco apertadas (ela é
-   desenhada mais aberta; apertar demais esconde os cortes que dão a personalidade) */
+/* Títulos em Sentient: peso 400 nos grandes, 500 nos pequenos; os textos grandes usam 300 */
 h1,
 h2,
 h3 {
@@ -86,7 +78,6 @@ h3 {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
 }
 
 ::selection {
@@ -98,20 +89,6 @@ html,
 body {
   overflow-x: clip;
 }
-
-/* As texturas do papel, para reusar (o fundo do site e o painel da foto na capa):
-   - grão: granulado fino, como papel de gramatura alta;
-   - linho: fibras finas na horizontal e na vertical, bem fracas, como papel de convite. */
-:root {
-  --textura-grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.12 0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  /* o grão de foto para fundo escuro: pontinhos claros, bem fracos */
-  --textura-grao-claro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --textura-linho-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0.09 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)'/%3E%3C/svg%3E");
-  --textura-linho-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.004' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0.09 0 0 0 -0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
-
-/* O fundo do site: o cinza de estúdio da capa, liso (sem textura nem vinheta). O ritmo entre as seções vem das
-   faixas em azul-marinho (.secao-escura), de ponta a ponta da tela. */
 
 /* Linhas que entram ao rolar (o script em lib/reveal.ts liga as classes). Animação, e não transição,
    para não brigar com as transições de hover de cada componente. */
@@ -128,38 +105,6 @@ body {
     opacity: 0;
     transform: translateY(28px);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Letras em onda (componente Letras): cada letra sobe com um leve giro, uma depois da outra (--i).
-   Escondidas enquanto armadas (abaixo da tela) ou enquanto a capa carrega; se o script falhar, aparecem em 2,5 s. */
-.palavra {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.letra {
-  display: inline-block;
-  transform-origin: 0 100%;
-  transition:
-    transform 0.9s cubic-bezier(0.2, 0.75, 0.15, 1) calc(var(--base, 0s) + var(--i, 0) * 0.03s),
-    opacity 0.6s ease calc(var(--base, 0s) + var(--i, 0) * 0.03s);
-}
-
-.letras.is-armed .letra,
-html.capa-carregando #inicio .letra {
-  opacity: 0;
-  transform: translateY(0.55em) rotate(12deg);
-}
-
-html.capa-carregando #inicio .letra {
-  animation: letras-failsafe 0s 2.5s forwards;
-}
-
-@keyframes letras-failsafe {
   to {
     opacity: 1;
     transform: none;
@@ -191,13 +136,14 @@ html.capa-carregando #inicio .letra {
 }
 
 .prose-case h2 {
+  scroll-margin-top: 5rem; /* a barra de cima */
   counter-increment: secao;
   margin: 4rem 0 1.25rem;
   padding-top: 2rem;
   border-top: 1px solid var(--color-line);
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   line-height: 1.05;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--color-heading);
 }
@@ -280,7 +226,7 @@ html.capa-carregando #inicio .letra {
   padding: 0.1rem 0.35rem;
   border: 1px solid var(--color-line);
   border-radius: 0.375rem;
-  background: rgb(26 27 22 / 0.05);
+  background: var(--color-card);
   color: var(--color-heading);
   font-family: var(--font-mono);
   font-size: 0.875em;
@@ -326,608 +272,89 @@ html.capa-carregando #inicio .letra {
 }
 
 /* ======================================================================
-   O molde das seções
-   Cada seção tem o título centralizado e uma forma própria (Prazer: linha do tempo; Projetos: a seta antes →
-   depois; Em andamento: o cronograma com a linha de hoje; Contato: o e-mail sublinhado). O script (lib/abre.ts)
-   abre as peças conforme a rolagem: o título (.aberta), cada [data-abre] (.aberto) e cada ponto
-   da linha do tempo [data-no] (.aceso). Sem JS ou com movimento reduzido, tudo aparece pronto (as regras de
-   "fechado" só valem com html.abre-js).
+   As seções
+   O site desce de forma contínua, sobre um azul liso só: o ritmo vem do tamanho e da forma de cada seção, não do
+   fundo.
+   Movimento: os dados. Os pontos do "Sobre mim" (lib/pontos.ts) viram os registros do projeto (lib/contas.ts), que
+   viram o gráfico. O resto só responde à pessoa (hover, clique).
    ====================================================================== */
-.secao {
+/* No computador, a capa fica presa e o .corpo sobe por cima dela. A capa é um azul mais escuro para a borda aparecer */
+.corpo {
   position: relative;
-  isolation: isolate;
-  padding-block: 4.75rem 2.75rem;
+  z-index: 1;
+  background: var(--color-bg);
 }
 
-/* O fundo das seções: o mesmo estúdio da capa, cada seção com a sua iluminação (o clima vem da luz, não de
-   cenário). --luz é a luz principal (cor, forma e lugar) e --luz-2 uma segunda camada opcional; o grão de foto
-   fica por cima de tudo. Nada desenhado. */
-.secao::before {
-  content: '';
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  pointer-events: none;
-  background:
-    var(--textura-grao-claro),
-    var(--luz-2, linear-gradient(transparent, transparent)),
-    var(--luz, radial-gradient(ellipse 60% 70% at 70% 35%, rgb(126 110 226 / 0.11), rgb(126 110 226 / 0) 70%));
+.secao {
+  padding-top: clamp(6rem, 15vh, 11rem);
 }
 
-/* Sobre mim: pessoal, próximo. Luz quente de fim de tarde, entrando de lado pela esquerda */
-#apresentacao {
-  --luz: radial-gradient(ellipse 75% 95% at -5% 35%, rgb(236 170 102 / 0.17), rgb(236 170 102 / 0.05) 45%, rgb(236 170 102 / 0) 75%);
-  --luz-2: linear-gradient(100deg, rgb(236 170 102 / 0.05), transparent 55%);
-}
-
-/* Projetos: trabalho, precisão. Luz fria de tela, nítida, vindo de cima, sobre o painel em exposição */
-#projetos > section {
-  --luz: radial-gradient(ellipse 65% 60% at 68% -8%, rgb(120 205 235 / 0.15), rgb(120 205 235 / 0.04) 50%, rgb(120 205 235 / 0) 80%);
-  --luz-2: linear-gradient(to bottom, rgb(120 205 235 / 0.04), transparent 40%);
-}
-
-/* Em andamento: estudo, foco à noite. Uma luminária de mesa: um círculo de luz morna e o resto mais escuro */
-#estudos {
-  --luz: radial-gradient(circle 34rem at 46% 46%, rgb(255 226 168 / 0.11), rgb(255 226 168 / 0.03) 60%, rgb(255 226 168 / 0) 100%);
-  --luz-2: radial-gradient(ellipse 90% 90% at 46% 46%, transparent 55%, rgb(5 6 14 / 0.45) 100%);
-}
-
-/* Fale comigo: convite, abertura. O amanhecer: a seção mais clara, com a luz subindo do horizonte */
-#contato {
-  --luz: linear-gradient(to top, rgb(222 196 232 / 0.16), rgb(170 176 226 / 0.07) 38%, transparent 70%);
-  --luz-2: radial-gradient(ellipse 80% 45% at 50% 105%, rgb(255 214 196 / 0.12), transparent 70%);
-}
-
-/* o número do painel: a capa é o 01; cada seção soma um, na ordem da página */
-main {
-  counter-reset: painel 1;
-}
-
-main [data-secao] {
-  counter-increment: painel;
-}
-
-@media (min-width: 56rem) {
-  .secao {
-    padding-block: 12svh 6svh;
-  }
-}
-
+/* A largura de tudo: a barra de cima, as seções, o estudo de caso e o rodapé alinham por aqui */
 .secao-largura {
   width: 100%;
-  max-width: 72rem;
+  max-width: 88rem;
   margin-inline: auto;
-  padding-inline: 1.5rem;
+  padding-inline: clamp(1.4rem, 5vw, 4rem);
 }
 
-@media (min-width: 48rem) {
-  .secao-largura {
-    padding-inline: 2.5rem;
-  }
-}
-
-/* Título: Bricolage Grotesque em negrito, só a primeira letra maiúscula, alinhado à esquerda, com o número do
-   painel em cima ("02 ——", a mesma ideia do contador da referência: o site é uma sequência de painéis) */
 .secao-titulo {
-  position: relative;
-  z-index: 2;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: 0;
-  padding: 0.1em 0 0.05em; /* sem folga dos lados: o título alinha com o texto de baixo */
-  font-size: clamp(2.4rem, 5.4vw, 4.6rem);
-  font-weight: 800;
-  /* espaço para o Ç e os acentos não encostarem na linha vizinha */
-  line-height: 1.08;
+  max-width: 58rem;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.05;
   letter-spacing: -0.025em;
-  word-spacing: 0.04em;
-  text-align: left;
   text-wrap: balance;
   color: var(--color-heading);
 }
 
-.secao-titulo::before {
-  content: counter(painel, decimal-leading-zero);
-  display: block;
-  width: fit-content;
-  margin-bottom: 1rem;
-  padding-right: 3.25rem;
-  background: linear-gradient(currentColor, currentColor) right 55% / 2.25rem 1px no-repeat;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  color: var(--color-muted);
-}
-
-/* Faixa em azul-marinho de ponta a ponta (Secao com escura): o texto e as linhas ficam claros (.on-navy) */
-.secao-escura {
-  background: #242838;
-}
-
-.secao-titulo .letra {
-  --base: 0.1s;
-}
-
-/* A frase de apoio, logo abaixo do título */
 .secao-sub {
-  position: relative;
-  z-index: 2;
-  max-width: 34rem;
-  margin: 1.1rem 0 0;
-  font-size: 1.125rem;
-  line-height: 1.55;
-  text-align: left;
-  color: var(--color-muted);
-  transition: opacity 0.6s ease 0.5s;
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
 }
 
-/* Botões */
+/* Botão e link: os mesmos no site todo */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 3rem;
-  padding: 0 1.4rem;
-  border-radius: 0; /* retos, como o botão da capa */
-  font-size: 1rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease;
-}
-
-.btn-cheio {
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
   background: var(--color-latao);
   color: var(--color-navy);
-}
-
-.btn-cheio:hover {
-  background: var(--color-navy);
-  color: var(--color-sunset);
-}
-
-.btn-linha {
-  border: 1.5px solid var(--color-line);
-  color: var(--color-heading);
-}
-
-.btn-linha:hover {
-  border-color: var(--color-heading);
-  color: var(--color-heading);
-}
-
-/* Estado "fechado": só com o script rodando (html.abre-js), para nada ficar escondido sem ele */
-html.abre-js .secao:not(.aberta) .secao-titulo .letra {
-  opacity: 0;
-  transform: translateY(0.55em) rotate(12deg);
-}
-
-html.abre-js .secao:not(.aberta) .secao-sub {
-  opacity: 0;
-}
-
-[data-abre] {
-  transition:
-    opacity 0.7s ease,
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-html.abre-js [data-abre]:not(.aberto) {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-/* ======================================================================
-   O site para o lado (lib/trilho.ts): só no computador, com html.trilho.
-   Cada seção é um painel da altura da tela; o <main> fica preso no topo e anda para a esquerda com a rolagem.
-   Painéis com mais conteúdo (Projetos, Em andamento) ficam mais largos que a tela, em colunas, em vez de mais altos.
-   ====================================================================== */
-html.trilho .trilho {
-  position: relative;
-}
-
-html.trilho .trilho > main {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: flex;
-  width: max-content;
-  height: 100vh;
-  will-change: transform;
-}
-
-html.trilho #projetos {
-  display: flex;
-}
-
-/* os painéis */
-html.trilho .trilho > main > section,
-html.trilho #projetos > section {
-  position: relative;
-  isolation: isolate;
-  flex: none;
-  width: 100vw;
-  height: 100vh;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* as seções comuns: o conteúdo no meio da altura, um pouco menos de espaço em volta */
-html.trilho .secao {
-  display: flex;
-  align-items: center;
-  padding-block: 6rem 4.5rem;
-}
-
-html.trilho .secao-titulo {
-  font-size: clamp(2.4rem, 4.2vw, 3.8rem);
-}
-
-/* o rodapé sai: o painel do contato já tem os links */
-html.trilho .rodape {
-  display: none;
-}
-
-/* O nome do painel gigante e translúcido, no pé do painel (a mesma ideia da referência). É um elemento criado pelo
-   trilho, que calcula o tamanho para ele caber inteiro na largura do painel e o faz andar mais devagar ao entrar e
-   ao sair (profundidade). A folga de baixo é para as letras que descem (ç, g, p). */
-.fantasma {
-  display: none;
-}
-
-html.trilho .fantasma {
-  position: absolute;
-  z-index: -1;
-  left: 3vw;
-  bottom: 0.5vh;
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: 1.0625rem;
+  font-weight: 700;
   white-space: nowrap;
-  color: var(--color-dove);
-  opacity: 0.16;
-  pointer-events: none;
-  will-change: transform;
+  transition: background-color 0.2s ease;
 }
 
-/* Os tons de azul escuro: cada seção tem o seu (no celular, cada uma pinta o próprio fundo; no computador, o
-   trilho faz um degradê contínuo entre eles e os painéis ficam transparentes) */
-#inicio { --tom: #1d2030; }
-#apresentacao { --tom: #201f33; } /* ardósia levemente aquecida */
-#projetos > section { --tom: #142236; } /* azul-petróleo frio */
-#estudos { --tom: #12172a; } /* quase noite: só a luminária ilumina */
-#contato { --tom: #2a3150; } /* o mais aberto: azul do amanhecer */
-
-#inicio,
-#apresentacao,
-#projetos > section,
-#estudos,
-#contato {
-  background: var(--tom);
+.btn:hover {
+  background: #ffffff;
 }
 
-html.trilho #inicio,
-html.trilho #apresentacao,
-html.trilho #projetos > section,
-html.trilho #estudos,
-html.trilho #contato {
-  background: transparent;
+.elo {
+  font-weight: 700;
+  color: var(--color-heading);
+  text-decoration: underline;
+  text-decoration-color: rgb(241 243 248 / 0.4);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 0.2s ease;
 }
 
-/* O indicador: "01 ——•—— 05" no pé da tela */
-.trilho-indicador {
-  position: fixed;
-  z-index: 45;
-  left: 50%;
-  bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  translate: -50% 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-  pointer-events: none;
+.elo:hover {
+  text-decoration-color: var(--color-latao);
 }
 
-.trilho-linha {
-  position: relative;
-  width: 10rem;
-  height: 1px;
-  background: rgb(242 242 244 / 0.28); /* translúcida: aparece no escuro e no amanhecer do contato */
-}
-
-.trilho-linha i {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--color-heading);
-  translate: -50% -50%;
-}
-
-/* ---------- Projetos no trilho: texto numa coluna à esquerda, o print grande à direita ---------- */
-html.trilho #projetos > section {
-  width: auto;
-  min-width: 100vw;
-}
-
-html.trilho #projetos .secao-largura {
-  display: grid;
-  grid-template-columns: 31rem auto;
-  /* as sobras de altura vão para a primeira e a última linha: a coluna de texto fica no meio, sem vãos */
-  grid-template-rows: 1fr auto auto auto auto 1fr;
-  column-gap: 4.5rem;
-  align-content: center;
-  width: auto;
-  max-width: none;
-  height: 100%;
-  padding-inline: 6rem;
-}
-
-html.trilho #projetos .secao-titulo {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0;
-  padding-inline: 0;
-  font-size: clamp(1.9rem, 2.5vw, 2.5rem);
-  line-height: 1.05;
-  text-align: left;
-}
-
-html.trilho #projetos .secao-sub {
-  grid-column: 1;
-  grid-row: 3;
-  margin: 0.9rem 0 0;
-  font-size: 1rem;
-  text-align: left;
-}
-
-html.trilho #projetos .pj-prancha {
-  grid-column: 2;
-  grid-row: 1 / span 6;
-  align-self: center;
-  width: auto;
-  height: 62vh; /* um pouco menor que a altura livre, para o print não dominar o painel */
-  margin: 0;
-}
-
-html.trilho #projetos .pj-seta {
-  grid-column: 1;
-  grid-row: 4;
-  grid-template-columns: 1fr;
-  gap: 0.9rem;
-  margin-top: 1.5rem;
-  padding-top: 1.4rem;
-}
-
-html.trilho #projetos .pj-seta p {
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-html.trilho #projetos .pj-depois {
-  text-align: left;
-}
-
-html.trilho #projetos .pj-rodape {
-  grid-column: 1;
-  grid-row: 5;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-}
-
-html.trilho #projetos .pj-rodape p {
-  font-size: 0.9375rem;
-}
-
-/* ---------- Em andamento no trilho: o título à esquerda e os estudos lado a lado, em colunas ---------- */
-html.trilho #estudos {
-  width: auto;
-  min-width: 100vw;
-}
-
-html.trilho #estudos .secao-largura {
-  display: grid;
-  grid-template-columns: 24rem auto;
-  grid-template-rows: auto 1fr;
-  column-gap: 5rem;
-  align-content: center;
-  width: auto;
-  max-width: none;
-  height: 100%;
-  padding-inline: 6rem;
-}
-
-html.trilho #estudos .secao-titulo,
-html.trilho #estudos .secao-sub {
-  grid-column: 1;
-  margin-inline: 0;
-  padding-inline: 0;
-  text-align: left;
-}
-
-html.trilho #estudos .crono {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  display: flex;
-  gap: 4rem;
-  margin: 0;
-  --hoje: 0%;
-  --resto: 3rem;
-}
-
-html.trilho #estudos .hoje {
-  display: none;
-}
-
-html.trilho #estudos .grupo + .grupo {
-  margin-top: 0;
-}
-
-html.trilho #estudos .grupo-depois {
-  padding-left: 0;
-}
-
-html.trilho #estudos .grupo > ul {
-  grid-auto-flow: column;
-  grid-auto-columns: 18rem;
-  gap: 2.75rem;
-}
-
-html.trilho #estudos .grupo-agora .faixa {
-  display: block;
-}
-
-html.trilho #estudos .faixa-texto,
-html.trilho #estudos .grupo-depois .faixa-texto {
-  max-width: none;
-}
-
-html.trilho #estudos .barra,
-html.trilho #estudos .grupo-depois .barra {
-  width: 100%;
-}
-
-html.trilho #estudos .negocio {
-  margin-top: 1.25rem;
-}
-
-/* ---------- Minha história no trilho: uma escada que sobe ----------
-   Origem embaixo, Descoberta no meio, Agora em cima: a trajetória contada na forma. Cada passo tem o degrau (a
-   linha em cima) e o espelho (a linha que sobe do degrau anterior); o ponto fica no canto do degrau. A ficha
-   (experiência e formação) fica numa coluna à direita. */
-html.trilho #apresentacao {
-  width: auto;
-  min-width: 100vw;
-}
-
-html.trilho #apresentacao .secao-largura {
-  display: grid;
-  grid-template-columns: minmax(0, 54rem) 22rem;
-  grid-template-rows: auto auto;
-  column-gap: 6rem;
-  align-content: center;
-  width: auto;
-  max-width: none;
-  height: 100%;
-  padding-inline: 6rem;
-}
-
-html.trilho #apresentacao .secao-titulo {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-html.trilho #apresentacao .historia {
-  grid-column: 1;
-  grid-row: 2;
-  margin-top: 2.5rem;
-  padding-top: 0;
-}
-
-html.trilho #apresentacao .trilha {
-  display: none;
-}
-
-html.trilho #apresentacao .passos {
-  gap: 0;
-  align-items: start;
-}
-
-html.trilho #apresentacao .passo {
-  --espelho: 3.75rem;
-  position: relative;
-  align-items: flex-start;
-  padding: 1.4rem 2.25rem 0 1.4rem;
-  border-top: 1.5px solid var(--color-fio);
-  text-align: left;
-}
-
-html.trilho #apresentacao .passo:nth-child(1) {
-  margin-top: calc(var(--espelho) * 2);
-}
-
-html.trilho #apresentacao .passo:nth-child(2) {
-  margin-top: var(--espelho);
-}
-
-/* o espelho: a linha que sobe do degrau anterior até este */
-html.trilho #apresentacao .passo + .passo::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -0.75px;
-  height: var(--espelho);
-  border-left: 1.5px solid var(--color-fio);
-}
-
-html.trilho #apresentacao .no {
-  position: absolute;
-  top: -0.55rem;
-  left: -0.5rem;
-  border-color: var(--color-heading);
-  background: var(--color-heading);
-}
-
-html.trilho #apresentacao .passo-titulo {
-  margin-top: 0;
-}
-
-html.trilho #apresentacao .passo-texto {
-  max-width: 17rem;
-}
-
-html.trilho #apresentacao .ficha {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  grid-template-columns: 1fr;
-  gap: 2.75rem;
-  margin: 0;
-  padding: 0 0 0 2.5rem;
-  border-top: 0;
-  border-left: 1px solid var(--color-line);
-}
-
-html.trilho #apresentacao .ficha-titulo {
-  font-size: clamp(1.6rem, 2.2vw, 2.1rem);
-}
-
-/* ---------- O ritmo de cada seção (junto com a luz) ---------- */
-/* Sobre mim: texto um pouco maior e mais solto, no tom de conversa */
-#apresentacao .passo-texto {
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-/* Projetos: o painel em exposição, com o brilho frio da luz de cima caindo embaixo dele */
-#projetos .pj-prancha {
-  box-shadow:
-    0 0 0 1px rgb(120 205 235 / 0.12),
-    0 2.5rem 5rem -2rem rgb(120 205 235 / 0.22);
-}
-
-/* Em andamento: o que ainda não começou fica fora da luz da luminária */
-#estudos .grupo-depois {
-  opacity: 0.72;
-}
-
-/* Fale comigo: mais ar antes do e-mail, que é o único foco */
-#contato .ct-corpo {
-  margin-top: 4.5rem;
+/* O ponto na cor de destaque: o do logo e o do e-mail. É um ponto de verdade (dá para copiar), desenhado quadrado
+   como cada conta da animação do projeto */
+.ponto {
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  margin-inline: 0.1em;
+  overflow: hidden;
+  background: var(--color-latao);
+  color: transparent;
 }

@@ -2,10 +2,16 @@
 import { site } from '../data/site';
 import { idiomaDe, caminho, outroIdioma, textos } from '../i18n';
 
+interface Props {
+  progresso?: boolean; // a linha de progresso de leitura: só nos estudos de caso, que são texto longo
+  sobreCapa?: boolean; // na página inicial: a barra tem a cor da capa até o site cobri-la
+}
+const { progresso = false, sobreCapa = false } = Astro.props;
+
 const idioma = idiomaDe(Astro.url);
 const tx = textos[idioma].nav;
 const inicio = caminho(idioma, '');
-const links = tx.links.map((l) => ({ href: caminho(idioma, `#${l.id}`), label: l.label }));
+const links = tx.links.map((l) => ({ id: l.id, href: caminho(idioma, `#${l.id}`), label: l.label }));
 // O botão de idioma leva para a mesma página no outro idioma
 const outro = outroIdioma(Astro.url);
 const idiomas = [
@@ -14,17 +20,23 @@ const idiomas = [
 ];
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 px-4 pt-4">
-  <nav
-    class="site-nav relative mx-auto flex max-w-5xl items-center justify-between overflow-hidden rounded-none border border-line bg-bg/95 py-2 pr-2 pl-5 min-[56rem]:bg-bg/90 min-[56rem]:backdrop-blur-md"
-  >
-    <a href={inicio} class="font-display font-semibold tracking-tight text-heading">
-      gabriel<span class="text-accent">.</span>dados
-    </a>
+<header class:list={['barra', sobreCapa && 'sobre-capa']} data-barra>
+  <nav class="secao-largura barra-dentro">
+    <a href={inicio} class="marca">gabriel<span class="ponto">.</span>dados</a>
 
-    <div class="flex items-center gap-1">
-      <!-- Idioma: PT e EN lado a lado, ao lado do Menu. O que está em uso fica preenchido (e não é link);
-           o outro leva para a mesma página no outro idioma -->
+    <div class="barra-lado">
+      <!-- As seções, direto na barra (no celular e no tablet, ficam no menu em tela cheia) -->
+      <ul class="secoes">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} data-nav-link={l.id} class="secao-link">{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Idioma: PT e EN lado a lado. O que está em uso não é link; o outro leva para a mesma página no outro idioma -->
       <div class="idiomas" role="group" aria-label={tx.idiomaGrupo}>
         {
           idiomas.map((i) =>
@@ -40,44 +52,29 @@ const idiomas = [
           )
         }
       </div>
-      <button
-        type="button"
-        data-menu-open
-        aria-expanded="false"
-        aria-controls="site-menu"
-        class="group inline-flex cursor-pointer items-center gap-2.5 rounded-none px-4 py-2.5 text-[0.9375rem] font-semibold text-heading transition-colors hover:bg-heading/5"
-      >
-        <span class="flex w-4 flex-col gap-[3px]" aria-hidden="true">
-          <span class="h-px w-full bg-current"></span>
-          <span class="h-px w-2/3 bg-current transition-all group-hover:w-full"></span>
-        </span>
-        {tx.menu}
-      </button>
-      <a
-        href={caminho(idioma, '#contato')}
-        class="nav-contato hidden rounded-none bg-latao px-4 py-2.5 text-[0.9375rem] font-semibold text-navy transition-colors hover:bg-navy hover:text-sunset sm:inline-flex"
-      >
-        {tx.contato}
-      </a>
-    </div>
 
-    <div class="pointer-events-none absolute inset-x-8 bottom-0 h-px" aria-hidden="true">
-      <div id="read-progress" class="read-progress h-full bg-accent"></div>
+      <button type="button" class="menu-abrir" data-menu-open aria-expanded="false" aria-controls="site-menu">{tx.menu}</button>
     </div>
   </nav>
+
+  {
+    progresso && (
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-px" aria-hidden="true">
+        <div id="read-progress" class="read-progress h-full bg-accent" />
+      </div>
+    )
+  }
 </header>
 
 <!-- Menu em tela cheia: desce como uma cortina e os links sobem um por um.
      Fica fora do header para cobrir também a barra. -->
 <div id="site-menu" class="site-menu on-navy fixed inset-0 z-[70] flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-6 pt-7 sm:pt-8">
-    <a href={inicio} class="menu-fade font-display font-semibold tracking-tight text-heading">
-      gabriel<span class="text-accent">.</span>dados
-    </a>
+  <div class="secao-largura flex items-center justify-between pt-4">
+    <a href={inicio} class="menu-fade marca">gabriel<span class="ponto">.</span>dados</a>
     <button
       type="button"
       data-menu-close
-      class="menu-fade inline-flex cursor-pointer items-center gap-2.5 rounded-none border-[1.5px] border-line px-4 py-2.5 text-[0.9375rem] font-semibold text-heading transition-colors hover:border-heading/40"
+      class="menu-fade inline-flex cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-line px-4 py-2.5 text-[0.9375rem] font-semibold text-heading transition-colors hover:border-heading/40"
     >
       {tx.fechar}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
@@ -86,7 +83,7 @@ const idiomas = [
     </button>
   </div>
 
-  <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-8">
+  <div class="secao-largura flex flex-1 flex-col justify-center py-8">
     <p class="menu-fade flex items-center gap-4 text-[0.9375rem] text-muted">
       {tx.paginas} <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
     </p>
@@ -96,13 +93,13 @@ const idiomas = [
           <li class="overflow-hidden">
             <a
               href={link.href}
-              data-nav-link={link.href.split('#')[1]}
+              data-nav-link={link.id}
               data-menu-link
               class="menu-link group flex items-start py-1"
               style={`--n: ${i}`}
             >
               <span
-                class="menu-link-text font-display leading-[0.95] font-extrabold text-heading transition-colors group-hover:text-link"
+                class="menu-link-text font-display leading-[0.95] font-normal text-heading transition-colors group-hover:text-link"
               >
                 {link.label}
               </span>
@@ -113,7 +110,7 @@ const idiomas = [
     </ul>
   </div>
 
-  <div class="menu-fade mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-6 py-6 text-[0.9375rem] text-muted">
+  <div class="menu-fade secao-largura flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 text-[0.9375rem] text-muted">
     <a href={`mailto:${site.email}`} class="transition-colors hover:text-heading">{site.email}</a>
     <div class="flex gap-5">
       <a href={site.linkedin} target="_blank" rel="noopener" class="transition-colors hover:text-heading">LinkedIn</a>
@@ -123,53 +120,99 @@ const idiomas = [
 </div>
 
 <style>
-  /* PT e EN lado a lado, numa cápsula; o idioma em uso fica preenchido */
+  .barra {
+    position: fixed;
+    z-index: 50;
+    inset: 0 0 auto;
+    background: var(--color-bg);
+  }
+
+  .barra.sobre-capa {
+    background: var(--color-capa);
+  }
+
+  .barra-dentro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--color-heading);
+  }
+
+  .barra-lado {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.8rem, 2.4vw, 2.2rem);
+  }
+
+  .secoes {
+    display: none;
+    gap: clamp(1rem, 2.4vw, 2.2rem);
+  }
+
+  .secao-link {
+    padding-block: 0.4rem;
+    background: linear-gradient(var(--color-latao), var(--color-latao)) 0 100% / 0 2px no-repeat;
+    font-weight: 600;
+    color: var(--color-heading);
+    transition: background-size 0.28s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .secao-link:hover,
+  .secao-link[aria-current] {
+    background-size: 100% 2px;
+  }
+
   .idiomas {
     display: inline-flex;
-    padding: 3px;
-    border: 1.5px solid var(--color-line);
-    border-radius: 0;
   }
 
   .idioma {
-    padding: 0.3rem 0.65rem;
-    border-radius: 0;
-    font-size: 0.875rem;
+    padding: 0.7rem 0.45rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.2;
     color: var(--color-muted);
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease;
+    transition: color 0.2s ease;
   }
 
-  a.idioma:hover {
+  a.idioma:hover,
+  .idioma.is-atual {
     color: var(--color-heading);
   }
 
   .idioma.is-atual {
-    background: var(--color-heading);
-    color: var(--color-bg);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
   }
 
-  /* Na capa, o Contato da barra some (a capa já tem o seu botão); volta quando os textos da capa saem (Hero) */
-  .nav-contato {
-    transition:
-      opacity 0.3s ease,
-      visibility 0s,
-      background-color 0.15s ease,
-      color 0.15s ease;
+  .menu-abrir {
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--color-heading);
+    cursor: pointer;
   }
 
-  /* html.na-capa: antes do script rodar (Hero); depois, a classe fica só no botão, para trocar sem recalcular o
-     estilo da página inteira */
-  :global(html.na-capa) .nav-contato,
-  .nav-contato:global(.na-capa) {
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.3s ease,
-      visibility 0s linear 0.3s;
+  @media (min-width: 64rem) {
+    .secoes {
+      display: flex;
+    }
+
+    .menu-abrir {
+      display: none;
+    }
   }
 
   /* Fechado: escondido e "enrolado" para cima. Aberto: a cortina desce e os links sobem em sequência */
@@ -213,7 +256,7 @@ const idiomas = [
     transition: opacity 0.6s ease 0.45s;
   }
 
-  /* Seção em que a pessoa está: o nome fica sublinhado (no azul, o destaque é o próprio Sunset) */
+  /* Seção em que a pessoa está: o nome fica sublinhado  */
   .menu-link[aria-current='location'] .menu-link-text {
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -237,6 +280,9 @@ const idiomas = [
   let bar: HTMLElement | null = null;
   let observer: IntersectionObserver | undefined;
   let ticking = false;
+  // Página inicial: a barra fica na cor da capa até o site (.corpo) chegar nela
+  let barra: HTMLElement | null = null;
+  let corpo: HTMLElement | null = null;
   // Altura rolável fica em cache: ler scrollHeight a cada scroll força recálculo de layout
   let max = 0;
 
@@ -246,6 +292,7 @@ const idiomas = [
 
   const updateProgress = () => {
     ticking = false;
+    if (barra && corpo) barra.classList.toggle('sobre-capa', corpo.getBoundingClientRect().top > barra.offsetHeight / 2);
     if (!bar) return;
     bar.style.setProperty('--progress', String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
   };
@@ -270,6 +317,8 @@ const idiomas = [
 
   document.addEventListener('astro:page-load', () => {
     bar = document.getElementById('read-progress');
+    barra = document.querySelector('[data-barra]');
+    corpo = document.querySelector('[data-corpo]');
     measure();
     updateProgress();
 
@@ -333,6 +382,6 @@ const idiomas = [
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    document.querySelectorAll('main section[id]').forEach((section) => observer!.observe(section));
+    document.querySelectorAll('#inicio, #apresentacao, #projetos, #estudos, #contato').forEach((section) => observer!.observe(section));
   });
 </script>

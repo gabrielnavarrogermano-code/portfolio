@@ -14,76 +14,88 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 
 ## Como o site funciona
 
-- **Capa:** o nome em Tektur, a foto recortada em preto e branco no centro e os dois lados, "negócio" e "Dados". No computador, a capa fica presa na tela enquanto a pessoa rola: a foto se desfaz em pó e o pó vira um **fio** no centro da tela. No celular, a capa cabe numa tela só, com a foto de perfil redonda e colorida.
-- **O fio:** liga o site inteiro e se desenha preso à rolagem. Em cada seção ele muda de função:
-  - **Prazer, Gabriel:** vira a linha do tempo (Origem, Descoberta e Agora), com os pontos acendendo quando o fio chega.
-  - **Projetos:** vira a seta que liga o "antes" ao "depois" de cada projeto.
-  - **Como eu trabalho:** divide a lista de princípios do exemplo animado de cada um.
-  - **Contato:** termina como a linha embaixo do e-mail.
-- **Fundo:** o papel muda de tom devagar ao longo da página (neutro na capa, levemente azulado no meio, mais quente no fim), com uma vinheta leve nas bordas depois da capa.
+- **Navegação:** o site desce de forma contínua, sobre um azul liso só. No computador, a capa (um azul mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
+- **Seções da página inicial:**
+  1. **Capa:** "Olá, eu sou o Gabriel.", os botões para o contato e os projetos, as ferramentas por etapa do trabalho e, à direita, a foto do ensaio num tamanho menor, com o nome embaixo. No celular, a foto vira um retrato pequeno ao lado do nome.
+  2. **Sobre mim:** uma cena de tela inteira em que três frases passam por um campo de pontos. Os pontos chegam soltos e de formas diferentes, juntam-se num fluxo e formam um gráfico, que a pessoa filtra com o mouse ou o toque. Embaixo, a experiência e a formação.
+  3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
+  4. **Em andamento:** os conceitos em desenvolvimento, com as ferramentas, onde já são aplicados, a regra de negócio e o próximo passo.
+  5. **Fale comigo:** o e-mail (clicar copia), o LinkedIn, o GitHub e o currículo.
+- **Do "Sobre mim" ao projeto:** o gráfico de pontos se desfaz, e 65 pontos continuam até virar os registros da animação das contas.
+- **A animação das contas:** 65 registros, um por conta fictícia da simulação, começam soltos e escritos sem padrão ("VENDAS", "Vend.", "(vazio)"). Conforme a pessoa rola, cada um se condensa num quadrado, organizado por setor e licença. No fim, só a conta sem setor fica na cor de destaque. Os dados vêm de `src/lib/notebooks.ts`, os mesmos do estudo de caso.
+- **Estudo de caso:** cada projeto tem a sua página. A do painel do Microsoft 365 traz uma simulação interativa do dashboard, com **dados fictícios**. A simulação fica em português nos dois idiomas.
 - **Idiomas:** português em `/` e inglês em `/en/`. O seletor PT e EN, ao lado do Menu, leva para a mesma página no outro idioma.
+- **Movimento reduzido:** quem pede menos animação no sistema vê o gráfico e as contas já prontos, sem as passagens.
 
 ### Paleta e fontes
 
+Um azul liso no site todo e uma cor de destaque, tirada do neon da foto da capa e usada só em pontos pequenos.
+
 | Cor | Hex | Papel |
 | --- | --- | --- |
-| Sunset | `#E7E7E0` | fundo |
-| Nebulosity | `#1A1B16` | títulos e texto |
-| Neon Navy | `#141937` | o fio, links e o card de exemplo |
-| Red Inferno | `#4E0000` | o único destaque: botões, pontos acesos, "Atual" |
-| Astronomicon Grey | `#6E7C89` | linhas e detalhes |
-| Wild Dove | `#8B8B8B` | detalhes decorativos |
+| Azul-noite | `#131B31` | fundo |
+| Azul-noite escuro | `#0C1222` | só a capa |
+| Azul-noite claro | `#1A2440` | menu e superfícies |
+| Branco suave | `#F1F3F8` | títulos e links |
+| Azul-claro | `#C9D0E0` | texto corrido |
+| Azul-acinzentado | `#98A3BD` | texto de apoio |
+| Neon | `#FFAE70` | destaque: botões, o ponto do logo e do e-mail, sublinhados e a conta sem setor |
 
-- **Títulos:** Tektur, na largura estreita.
+Tudo fica em `src/styles/global.css`. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o azul do fundo, `latao` é o neon e `sunset` é o branco suave.
+
+- **Títulos e textos grandes:** Sentient, da Fontshare.
 - **Texto:** Atkinson Hyperlegible Next. A versão mono (Atkinson Hyperlegible Mono) aparece só em números e fórmulas.
-- **Serifa:** Instrument Serif, só na palavra "negócio" da capa.
 
 As fontes são baixadas no build e servidas pelo próprio site (configuradas em `astro.config.mjs`).
 
 ## Estrutura
 
 ```text
-public/                          # Arquivos servidos como estão: currículo (PDF), favicon e og.png (prévia do link)
+public/                          # Arquivos servidos como estão: currículo (PDF), favicon e as prévias do link (previa-pt.jpg e previa-en.jpg)
+scripts/
+├── estender-foto.cjs            # Gera a foto larga (usada nas prévias do link) a partir da original, sem tocar na pessoa
+└── gerar-previa.cjs             # Gera as prévias do link (rode depois do build se a capa, a letra ou a cor mudarem)
 src/
 ├── assets/                      # Imagens otimizadas pelo Astro: a foto da capa e os prints dos projetos
 ├── components/
-│   ├── Nav.astro                # Barra fixa no topo (progresso de leitura, seletor PT/EN) e o menu em tela cheia
-│   ├── Hero.astro               # A capa (e o palco onde a foto vira pó no computador)
-│   ├── Secao.astro              # O molde de toda seção: título centralizado no eixo e o fio da seção
-│   ├── Presentation.astro       # "Prazer, Gabriel": a linha do tempo
-│   ├── Projects.astro           # Uma seção por projeto: print, a seta antes → depois e o link do estudo de caso
-│   ├── Skills.astro             # "Como eu trabalho": os 4 princípios e o exemplo animado de cada um
-│   ├── Contact.astro            # O e-mail (clicar copia) e os outros canais
+│   ├── Nav.astro                # Barra fixa no topo (seções, seletor PT/EN) e o menu em tela cheia
+│   ├── Hero.astro               # A capa
+│   ├── Secao.astro              # O molde de uma seção: largura, título e frase de apoio
+│   ├── Presentation.astro       # "Sobre mim": as frases, a experiência e a formação
+│   ├── Fluxo.astro              # O <canvas> dos pontos, que liga "Sobre mim" e Projetos
+│   ├── Projects.astro           # Uma seção por projeto: resumo, antes e depois, prints e o link do estudo de caso
+│   ├── Contas.astro             # A animação das contas, no projeto do Microsoft 365
+│   ├── Estudos.astro            # "Em andamento": os conceitos em desenvolvimento e o próximo passo
+│   ├── Contact.astro            # "Fale comigo": o e-mail (clicar copia) e os outros canais
 │   ├── Footer.astro             # Rodapé
-│   ├── Letras.astro             # Texto que entra letra por letra (títulos e o nome da capa)
 │   ├── EstudoDeCaso.astro       # A página de um estudo de caso, nos dois idiomas
-│   └── Notebook*.astro          # Simulação interativa do dashboard, no estudo de caso
+│   └── NotebookSheet.astro      # Simulação interativa do dashboard, no estudo de caso
 ├── content/
 │   ├── projetos/                # Estudos de caso em português (um arquivo .md = um projeto)
 │   └── projetos-en/             # Os mesmos estudos de caso em inglês (mesmo nome de arquivo)
 ├── content.config.ts            # Campos aceitos no cabeçalho de cada projeto
-├── data/site.ts                 # Nome, e-mail, links, ano, nome do PDF e semestre da faculdade
-├── i18n.ts                      # Todos os textos do site nos dois idiomas e os endereços de cada página
+├── data/site.ts                 # Nome, e-mail, links, nome do PDF e semestre da faculdade
+├── i18n.ts                      # Os textos do site nos dois idiomas e os endereços de cada página
 ├── layouts/Layout.astro         # Estrutura base das páginas (fontes, idioma, prévia do link, analytics)
 ├── lib/
-│   ├── po.ts                    # A foto que vira pó e o pó que vira o fio (capa, no computador)
-│   ├── fio.ts                   # O fio das seções: desenho preso à rolagem e as aberturas de cada parte
+│   ├── pontos.ts                # O campo de pontos: solto, fluxo, gráfico e a passagem para o projeto
+│   ├── contas.ts                # A animação das contas, ligada à rolagem
 │   ├── reveal.ts                # Hover no toque e números que contam ao aparecer
 │   ├── smooth-scroll.ts         # Links que deslizam até a seção
 │   ├── notebooks.ts             # Dados fictícios e cálculos da simulação do dashboard
-│   └── curriculo.ts             # Detecta se o PDF do currículo existe (os botões só aparecem se existir)
+│   └── curriculo.ts             # Detecta se o PDF do currículo existe (o link só aparece se existir)
 ├── pages/
 │   ├── index.astro              # Página inicial em português
 │   ├── projetos/[id].astro      # Estudos de caso em português (/projetos/<id>/)
 │   └── en/
 │       ├── index.astro          # Página inicial em inglês (/en/)
 │       └── projects/[id].astro  # Estudos de caso em inglês (/en/projects/<id>/)
-└── styles/global.css            # Paleta, o molde das seções, o fio, o fundo e o estilo dos estudos de caso
+└── styles/global.css            # Paleta, a base das seções, botões e o estilo dos estudos de caso
 ```
 
 ## Como rodar localmente
 
-Requer [Node.js](https://nodejs.org) (versão LTS).
+Requer [Node.js](https://nodejs.org) 22.23.4 ou mais recente.
 
 ```sh
 npm install
@@ -122,7 +134,7 @@ tools: [SQL, Excel, Power BI]
 order: 2                  # posição na lista (menor aparece primeiro)
 context: Estágio de TI · Empresa
 cover: ../../assets/projetos/print-1.png        # print mostrado na página inicial
-coverHover: ../../assets/projetos/print-2.png   # print que aparece no hover (opcional)
+coverHover: ../../assets/projetos/print-2.png   # segundo print, aberto pelo botão (opcional)
 # dashboard: https://...  (opcional: link para o dashboard publicado)
 # repo: https://github.com/...  (opcional: link para o código)
 ---

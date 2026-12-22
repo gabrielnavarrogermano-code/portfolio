@@ -18,9 +18,9 @@ const { title = tx.titulo, description = tx.descricao } = Astro.props;
 const alternativa = new URL(outroIdioma(Astro.url), Astro.site);
 const ptUrl = idioma === 'pt' ? new URL(Astro.url.pathname, Astro.site) : alternativa;
 const enUrl = idioma === 'en' ? new URL(Astro.url.pathname, Astro.site) : alternativa;
-// Prévia do link no LinkedIn, WhatsApp etc.: a imagem fica em public/og.png
+// Prévia do link no LinkedIn, WhatsApp etc.: uma imagem por idioma, geradas por scripts/gerar-previa.cjs
 const url = new URL(Astro.url.pathname, Astro.site);
-const image = new URL('/og.png', Astro.site);
+const image = new URL(`/previa-${idioma}.jpg`, Astro.site);
 ---
 
 <!doctype html>
@@ -50,7 +50,7 @@ const image = new URL('/og.png', Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Fontes servidas pelo próprio site (configuradas em astro.config.mjs). As da capa vêm com preload,
          para o nome e a frase já aparecerem na fonte certa. -->
-    <Font cssVariable="--ff-grotesk" preload />
+    <Font cssVariable="--ff-titulo" preload />
     <Font cssVariable="--ff-texto" preload />
     <Font cssVariable="--ff-mono" />
     <title>{title}</title>
@@ -64,15 +64,13 @@ const image = new URL('/og.png', Astro.site);
     <script>
       import '../lib/smooth-scroll';
       import { initScrollEffects } from '../lib/reveal';
-      import { iniciarAbertura } from '../lib/abre';
-      import { iniciarTrilho } from '../lib/trilho';
+      import { iniciarContas } from '../lib/contas';
+      import { iniciarPontos } from '../lib/pontos';
 
       document.addEventListener('astro:page-load', () => {
         initScrollEffects();
-        iniciarTrilho(); // no computador, o site anda para o lado
-        iniciarAbertura(); // abre os títulos e as peças das seções conforme a rolagem
-        // andando para o lado, tudo já aparece pronto (a abertura é medida na rolagem para baixo)
-        if (document.documentElement.classList.contains('trilho')) document.documentElement.classList.remove('abre-js');
+        iniciarContas(); // Projetos: as contas espalhadas que se organizam
+        iniciarPontos(); // "Sobre mim": o campo de pontos, que termina nas contas (por isso vem depois delas)
 
         // Desenha uma seção adiada por vez quando o navegador está ocioso, para não travar ao chegar nela rolando
         const later = [...document.querySelectorAll('.render-later')];

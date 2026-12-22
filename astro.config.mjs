@@ -8,16 +8,17 @@ export default defineConfig({
   site: 'https://gabrielnavarrogermano.vercel.app',
   // A barra de ferramentas do Astro no rodapé da tela (só no dev) ficava por cima dos controles do site
   devToolbar: { enabled: false },
-  // Fontes baixadas do Google no build e servidas pelo próprio site: sem pedido a outro domínio,
+  // Fontes baixadas do Google e da Fontshare no build e servidas pelo próprio site: sem pedido a outro domínio,
   // e com fontes de reserva ajustadas para o texto não pular quando a fonte chega.
   fonts: [
-    // Os títulos do site todo: Bricolage Grotesque, sem serifa descontraída e atual, com cortes e curvas próprios
+    // Os títulos e os textos grandes: Sentient, com serifa macia, leve e elegante
     {
-      provider: fontProviders.google(),
-      name: 'Bricolage Grotesque',
-      cssVariable: '--ff-grotesk',
-      weights: ['500 800'],
-      fallbacks: ['sans-serif'],
+      provider: fontProviders.fontshare(),
+      name: 'Sentient',
+      cssVariable: '--ff-titulo',
+      weights: [300, 400, 500],
+      styles: ['normal'],
+      fallbacks: ['serif'],
     },
     // O texto do site inteiro: desenhada pelo Braille Institute para ser lida com facilidade por qualquer pessoa
     {

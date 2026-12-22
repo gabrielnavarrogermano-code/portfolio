@@ -1,0 +1,30 @@
+---
+import { idiomaDe, textos } from '../i18n';
+
+// O fio condutor entre "Sobre mim" e Projetos: um <canvas> preso atrás da tela enquanto as duas seções passam.
+// Os pontos começam soltos, viram um fluxo, formam um gráfico e, no fim, 65 deles viram os registros do projeto
+// (lib/pontos.ts). As seções ficam no slot.
+const tx = textos[idiomaDe(Astro.url)].prazer;
+---
+
+<div class="fluxo">
+  <canvas data-pontos data-rotulo={tx.rotulo} role="img" aria-label={tx.desenho}></canvas>
+  <slot />
+</div>
+
+<style>
+  .fluxo {
+    position: relative;
+  }
+
+  canvas {
+    position: sticky;
+    z-index: 3; /* por cima do palco das contas; não recebe cliques */
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100svh;
+    margin-bottom: -100svh;
+    pointer-events: none;
+  }
+</style>

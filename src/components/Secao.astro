@@ -1,21 +1,18 @@
 ---
-import Letras from './Letras.astro';
-
-// O molde de toda seção (estilos no global.css, "O molde das seções"): o título centralizado, a frase de apoio
-// (opcional) e, no slot, a forma própria da seção. As peças abrem conforme a rolagem (lib/abre.ts).
+// O molde de uma seção da página inicial: a largura comum, o título e a frase de apoio (opcional). No slot, a forma
+// própria da seção. Estilos no global.css ("As seções").
 interface Props {
   id?: string;
   titulo: string;
   sub?: string;
-  escura?: boolean; // faixa em azul-marinho de ponta a ponta, com o texto e as linhas claros
 }
 
-const { id, titulo, sub, escura = false } = Astro.props;
+const { id, titulo, sub } = Astro.props;
 ---
 
-<section id={id} class:list={['secao', escura && 'secao-escura on-navy']} data-secao data-fantasma={titulo}>
+<section id={id} class="secao">
   <div class="secao-largura">
-    <h2 class="secao-titulo"><Letras texto={titulo} /></h2>
+    <h2 class="secao-titulo">{titulo}</h2>
     {sub && <p class="secao-sub">{sub}</p>}
     <slot />
   </div>

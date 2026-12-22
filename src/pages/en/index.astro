@@ -2,27 +2,30 @@
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Hero from '../../components/Hero.astro';
+import Fluxo from '../../components/Fluxo.astro';
 import Presentation from '../../components/Presentation.astro';
 import Estudos from '../../components/Estudos.astro';
 import Projects from '../../components/Projects.astro';
 import Contact from '../../components/Contact.astro';
 import Footer from '../../components/Footer.astro';
 
+// No computador, a capa fica presa no topo e o .corpo (o azul do site) sobe por cima dela.
 // A home em inglês (/en/): os mesmos componentes; cada um pega os textos do idioma pelo endereço (src/i18n.ts).
-// Todas as seções seguem o molde da capa e são abrem conforme a rolagem (lib/abre.ts).
 ---
 
 <Layout>
-  <Nav />
-  <!-- No computador, o site anda para o lado: a rolagem move o trilho (lib/trilho.ts). No celular, desce normal. -->
-  <div class="trilho" data-trilho>
-    <main>
-      <Hero />
-      <Presentation />
-      <Projects />
+  <Nav sobreCapa />
+  <main>
+    <Hero />
+    <div class="corpo" data-corpo>
+      <!-- os pontos do "Sobre mim" continuam até virar os registros do projeto -->
+      <Fluxo>
+        <Presentation />
+        <Projects />
+      </Fluxo>
       <Estudos />
       <Contact />
-    </main>
-  </div>
+    </div>
+  </main>
   <Footer comLinks={false} />
 </Layout>

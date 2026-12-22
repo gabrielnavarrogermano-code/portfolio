@@ -1,13 +1,13 @@
 ---
 import { site } from '../data/site';
 import { temCurriculo } from '../lib/curriculo';
-import Secao from './Secao.astro';
 import { idiomaDe, textos } from '../i18n';
 
-// Contato: o e-mail, grande e alinhado à esquerda, com a linha embaixo que se desenha quando ele aparece; clicar
-// copia o e-mail. Embaixo, os outros canais como links simples, sublinhados (sem a fileira de botões).
+// Contato: abre direto no e-mail, grande (clicar copia; o sublinhado aparece no hover e ao copiar). Embaixo, a frase de
+// um lado e os outros canais, como links simples, do outro.
 const tx = textos[idiomaDe(Astro.url)].contato;
-const [usuario, dominio] = site.email.split('@');
+// o último ponto do e-mail é o ponto de destaque (.ponto, no global.css)
+const corte = site.email.lastIndexOf('.');
 const canais = [
   { label: 'LinkedIn', href: site.linkedin, external: true },
   { label: 'GitHub', href: site.github, external: true },
@@ -15,27 +15,30 @@ const canais = [
 ];
 ---
 
-<Secao id="contato" titulo={tx.titulo} sub={tx.frase} escura>
-  <div class="ct-corpo">
+<section id="contato" class="secao">
+  <div class="secao-largura ct-corpo">
+    <h2>{tx.titulo}</h2>
     <button
       type="button"
       class="ct-email"
       data-copy={site.email}
       data-txt-copiado={tx.copiado}
       data-txt-erro={tx.erro}
-      data-abre
+      data-txt-copiar={tx.copiar}
       aria-label={`${tx.copiarRotulo}: ${site.email}`}
     >
-      {usuario}@<wbr />{dominio}
+      {site.email.slice(0, corte)}<span class="ponto">.</span>{site.email.slice(corte + 1)}
     </button>
-    <span class="ct-aviso" aria-live="polite" data-copy-status></span>
+    <span class="ct-aviso" aria-live="polite" data-copy-status>{tx.copiar}</span>
+    <div class="ct-pe">
+    <p>{tx.frase}</p>
     <ul class="ct-canais">
       {
         canais.map((c) => (
           <li>
             <a
               href={c.href}
-              class="ct-link"
+              class="elo"
               {...('external' in c && c.external ? { target: '_blank', rel: 'noopener' } : {})}
               {...('download' in c && c.download ? { download: site.curriculoNome } : {})}
             >
@@ -45,99 +48,80 @@ const canais = [
         ))
       }
     </ul>
+    </div>
   </div>
-</Secao>
+</section>
 
 <style>
   .ct-corpo {
-    position: relative;
-    z-index: 2;
-    margin-top: 3.5rem;
-    text-align: left;
+    padding-block: clamp(2rem, 10vh, 7rem) clamp(3rem, 12vh, 8rem);
   }
 
-  /* O e-mail grande; a linha embaixo se desenha do começo ao fim quando ele aparece */
+  .ct-corpo h2 {
+    margin-bottom: 1.4rem;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--color-latao);
+  }
+
+  .ct-pe {
+    display: grid;
+    gap: 1.6rem;
+    margin-top: clamp(2.5rem, 8vh, 5rem);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .ct-pe p {
+    max-width: 34rem;
+  }
+
+  @media (min-width: 56rem) {
+    .ct-pe {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+
   .ct-email {
-    position: relative;
-    display: inline-block;
     max-width: 100%;
-    padding-bottom: 0.5rem;
+    padding-block: 0.15em;
+    background: linear-gradient(var(--color-latao), var(--color-latao)) 0 100% / 0 3px no-repeat;
     font-family: var(--font-display);
-    font-size: clamp(1.3rem, 4.6vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 5vw, 5.4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     text-align: left; /* é um botão: sem isso o navegador centraliza */
+    overflow-wrap: anywhere;
     color: var(--color-heading);
     cursor: pointer;
-    transition: color 0.25s ease;
+    transition: background-size 0.5s cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .ct-email::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--color-fio);
-    transform-origin: left;
-    transition:
-      transform 1s cubic-bezier(0.65, 0, 0.2, 1),
-      background-color 0.25s ease;
-  }
-
-  :global(html.abre-js) .ct-email:not(:global(.aberto))::after {
-    transform: scaleX(0);
-  }
-
-  /* O e-mail aparece com a linha, sem subir */
-  :global(html.abre-js) .ct-email:not(:global(.aberto)) {
-    transform: none;
-  }
-
-  .ct-email:hover {
-    color: var(--color-accent);
-  }
-
-  .ct-email:hover::after {
-    background: var(--color-accent);
+  .ct-email:hover,
+  .ct-email:focus-visible,
+  .ct-email:global(.copiado) {
+    background-size: 100% 3px;
   }
 
   .ct-aviso {
     display: block;
-    min-height: 1.6rem;
+    min-height: 1.7em;
     margin-top: 0.8rem;
     font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-accent);
+    color: var(--color-muted);
   }
 
   .ct-canais {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 2.25rem;
-    margin-top: 1.5rem;
-  }
-
-  .ct-link {
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: var(--color-heading);
-    text-decoration: underline;
-    text-decoration-color: var(--color-dove);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.35em;
-    transition: text-decoration-color 0.2s ease;
-  }
-
-  .ct-link:hover {
-    text-decoration-color: var(--color-heading);
+    gap: 0.8rem 2rem;
   }
 </style>
 
 <script>
-  // Copiar o e-mail: o aviso aparece embaixo por 2 segundos
+  // Copiar o e-mail: o aviso aparece embaixo por 2,5 segundos
   let cleanup: (() => void) | undefined;
 
   document.addEventListener('astro:page-load', () => {
@@ -155,12 +139,14 @@ const canais = [
         try {
           await navigator.clipboard.writeText(btn.dataset.copy ?? '');
           status.textContent = btn.dataset.txtCopiado ?? '';
+          btn.classList.add('copiado');
         } catch {
           status.textContent = btn.dataset.txtErro ?? '';
         }
         timer = window.setTimeout(() => {
-          status.textContent = '';
-        }, 2000);
+          status.textContent = btn.dataset.txtCopiar ?? '';
+          btn.classList.remove('copiado');
+        }, 2500);
       },
       { signal: controller.signal },
     );

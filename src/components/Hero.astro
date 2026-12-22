@@ -1,172 +1,110 @@
 ---
 import { Image } from 'astro:assets';
-// A foto de estúdio inteira (o triângulo de neon e a luz roxa), já estendida para os lados, para cima e para baixo
-// por scripts/estender-foto.cjs: a foto fica intacta no meio (1207 × 1539, a partir de 1400 × 300) e, em volta, as
-// bordas dela continuam num escuro apagado, sem o brilho dos tubos, que morre num escuro neutro (#0B0C14).
-import foto from '../assets/gabriel-neon-largo.jpg';
+// A foto de estúdio inteira, com as cores e a luz originais
+import foto from '../assets/gabriel-neon.jpg';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
 
 const tx = textos[idiomaDe(Astro.url)].capa;
 ---
 
-<!-- "na-capa" esconde o Contato da barra de cima enquanto a capa está na tela (ela já tem o seu botão) -->
-<script is:inline>
-  try {
-    document.documentElement.classList.add('na-capa');
-  } catch (e) {}
-</script>
-
-<!-- A capa, parada: a sua foto é o fundo, como na referência. Ela aparece inteira, na altura da tela (sem zoom) e
-     um pouco apagada; como é em pé e não cobre a largura toda, os lados são completados com a própria foto,
-     desfocada e escura, e as bordas da foto se dissolvem nela (sem emenda). Um véu escuro do lado do texto garante
-     a leitura.
-     Por cima: "Oi, eu sou o Gabriel.", "Análise de dados e BI.", duas linhas sobre você e os dois caminhos
-     (contato e projetos). Nas margens, em texto vertical e discreto: os links e a disponibilidade. -->
-<section id="inicio" data-capa class="capa">
-  <div class="capa-foto">
-    <Image
-      src={foto}
-      alt={tx.foto}
-      widths={[1400, 2200, 3000, 4007]}
-      sizes="(min-width: 56rem) 160vh, 340vw"
-      format="webp"
-      quality={85}
-      loading="eager"
-      fetchpriority="high"
-      class="capa-foto-img"
-    />
-  </div>
-
-  <div class="capa-largura">
-    <div class="capa-texto">
-      <h1 class="capa-titulo">
-        <span class="sr-only">{tx.nomeSr}</span>
-        <span aria-hidden="true">
-          <span class="titulo-ola">{tx.ola}</span>
-          <span class="titulo-papel">{tx.papel}</span>
-        </span>
-      </h1>
-
-      <p class="capa-resumo">{tx.resumo}</p>
-
-      <div class="capa-acoes">
-        <a href="#contato" class="capa-cta">{tx.contato}</a>
-        <a href="#projetos" class="capa-link">{tx.verProjetos}</a>
-      </div>
+<!-- A capa, parada: o texto à esquerda, as ferramentas por etapa no meio e a foto menor à direita, com o nome embaixo.
+     No computador, ela fica presa no topo e o resto do site (.corpo) sobe por cima. No celular, a foto vira um retrato
+     pequeno do rosto ao lado do nome, e o texto vem depois. -->
+<section id="inicio" class="capa">
+  <div class="secao-largura capa-dentro">
+  <div class="capa-texto">
+    <h1 class="capa-titulo">
+      <span class="sr-only">{tx.nomeSr}</span>
+      <span aria-hidden="true">
+        <span class="titulo-ola">{tx.ola}</span>
+        <span class="titulo-papel">{tx.papel}</span>
+      </span>
+    </h1>
+    <p class="capa-resumo">{tx.resumo}</p>
+    <div class="capa-acoes">
+      <a href="#contato" class="btn">{tx.contato}</a>
+      <a href="#projetos" class="elo">{tx.verProjetos}</a>
     </div>
   </div>
 
-  <!-- as margens: links à esquerda, disponibilidade à direita (só no computador) -->
-  <nav class="margem margem-esq" aria-label={tx.redes}>
-    <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-    <a href={site.github} target="_blank" rel="noopener">GitHub</a>
-  </nav>
-  <p class="margem margem-dir">{tx.status}<span class="margem-local">{tx.local}</span></p>
+  <dl class="etapas" aria-label={tx.ferramentas}>
+    {
+      tx.etapas.map(([etapa, itens]) => (
+        <div>
+          <dt>{etapa}</dt>
+          <dd>{itens}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <figure class="capa-retrato">
+    <div class="moldura">
+      <Image
+        src={foto}
+        alt={tx.foto}
+        widths={[320, 480, 640, 960]}
+        sizes="(min-width: 56rem) 20rem, 16rem"
+        format="webp"
+        quality={88}
+        loading="eager"
+        fetchpriority="high"
+        class="capa-foto"
+      />
+    </div>
+    <figcaption>
+      <strong>{site.name}</strong>
+      <span>{tx.local}</span>
+      <span class="redes">
+        <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={site.github} target="_blank" rel="noopener">GitHub</a>
+        <a href={`mailto:${site.email}`}>{tx.email}</a>
+      </span>
+    </figcaption>
+  </figure>
+  </div>
 </section>
 
 <style>
-  /* ---------- A capa ----------
-     As cores do site (ardósia): branco suave para o texto e cinza-lilás para o que é de apoio. */
   .capa {
-    --capa-fundo: var(--color-bg);
-    --capa-texto: var(--color-heading);
-    --capa-suave: var(--color-muted);
-    --veu: 14 16 28; /* a cor do véu escuro, em RGB */
-    position: relative;
-    isolation: isolate;
-    min-height: 100svh;
-    overflow: hidden;
-    padding-top: 6.5rem; /* a barra de cima */
-    color: var(--capa-texto);
+    background: var(--color-capa);
   }
 
-  /* ---------- A foto de fundo ---------- */
-  .capa-foto {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    overflow: hidden;
-    background: #0b0c14; /* o escuro em que a extensão da foto termina */
-  }
-
-  /* A foto estendida. As contas posicionam a parte da foto (1207 × 1539, que começa em 1400 × 300 dentro da
-     imagem de 4007 × 2139) com a altura --hp, o topo em --topo-foto e a esquerda em --esq-foto; o resto da imagem
-     (a extensão) cai em volta, sem emenda. */
-  .capa-foto :global(.capa-foto-img) {
-    --s: calc(var(--hp) / 1539);
-    position: absolute;
-    top: calc(var(--topo-foto) - 300 * var(--s));
-    left: calc(var(--esq-foto) - 1400 * var(--s));
-    width: calc(4007 * var(--s));
-    height: calc(2139 * var(--s));
-    max-width: none;
-    filter: brightness(0.8);
-  }
-
-  /* o véu escuro do lado do texto, para ler bem */
-  .capa-foto::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .capa-largura {
-    position: relative;
+  .capa-dentro {
     display: grid;
-    width: 100%;
-    max-width: 84rem;
-    margin-inline: auto;
-    padding: 0 1.5rem 3rem;
-  }
-
-  /* ---------- O texto ---------- */
-  .capa-texto {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-content: center;
+    gap: 2.2rem;
+    min-height: 100svh;
+    padding-block: 6rem 3rem;
   }
 
   .capa-titulo {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 400;
+    line-height: 1.03;
     letter-spacing: -0.02em;
-    line-height: 1.02;
   }
 
-  /* "Oi, eu sou o Gabriel.": em cinza-lilás, com o traço na frente */
   .titulo-ola {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: clamp(1.5rem, 2.6vw, 2.35rem);
-    color: var(--color-accent);
-  }
-
-  .titulo-ola::before {
-    content: '';
-    flex: none;
-    width: 2.75rem;
-    height: 3px;
-    background: currentColor;
+    display: block;
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-weight: 300;
+    color: var(--color-fg);
   }
 
   .titulo-papel {
     display: block;
-    margin-top: 0.5rem;
-    font-size: clamp(2.6rem, 5.6vw, 5rem);
-    color: var(--capa-texto);
+    margin-top: 1rem;
+    font-size: clamp(2.75rem, 6.9vw, 6.4rem);
     text-wrap: balance;
+    color: var(--color-heading);
   }
 
   .capa-resumo {
     max-width: 32rem;
-    margin: 1.75rem 0 0;
+    margin-top: 1.9rem;
     font-size: 1.125rem;
-    line-height: 1.7;
-    color: var(--capa-suave);
+    line-height: 1.6;
   }
 
   .capa-acoes {
@@ -177,180 +115,147 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     margin-top: 2.25rem;
   }
 
-  .capa-cta {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3.25rem;
-    padding: 0 1.75rem;
-    border-radius: 999px;
-    background: var(--color-latao);
-    color: var(--capa-fundo);
-    font-weight: 700;
-    transition: background-color 0.2s ease;
+  /* ---------- As ferramentas por etapa ---------- */
+  .etapas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1.1rem 1.5rem;
   }
 
-  .capa-cta:hover {
-    background: #ffffff;
+  .etapas dt {
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-muted);
   }
 
-  .capa-link {
-    font-weight: 700;
-    color: var(--capa-texto);
+  .etapas dd {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-heading);
+  }
+
+  /* ---------- O retrato ---------- */
+  .moldura {
+    overflow: hidden;
+    border-radius: 6px;
+  }
+
+  .capa-foto {
+    display: block;
+    max-width: none;
+  }
+
+  figcaption {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  figcaption strong,
+  figcaption span {
+    display: block;
+  }
+
+  figcaption strong {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-heading);
+  }
+
+  figcaption .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    margin-top: 0.35rem;
+  }
+
+  .redes a {
+    font-weight: 600;
+    color: var(--color-fg);
     text-decoration: underline;
-    text-decoration-color: rgb(236 230 218 / 0.4);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.35em;
+    text-decoration-color: rgb(241 243 248 / 0.35);
+    text-underline-offset: 0.3em;
     transition: text-decoration-color 0.2s ease;
   }
 
-  .capa-link:hover {
-    text-decoration-color: var(--capa-texto);
+  .redes a:hover {
+    text-decoration-color: var(--color-latao);
   }
 
-  .capa :focus-visible {
-    outline-color: var(--capa-texto);
-  }
-
-  /* ---------- As margens (texto vertical) ---------- */
-  .margem {
-    display: none;
-  }
-
-  /* ---------- Celular ----------
-     A foto inteira em cima, na largura da tela, dissolvendo embaixo no escuro; o texto vem por cima da parte de
-     baixo da foto (pernas e fundo), onde o véu já escureceu. */
+  /* Celular: só o rosto, num quadrado. O recorte pega 470px da foto original (1207px de largura), a partir de 330 × 30 */
   @media (max-width: 55.99rem) {
-    .capa {
-      padding-top: 0;
+    .capa-retrato {
+      --lado: 6.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      order: -1;
     }
 
-    /* a parte da foto na largura da tela, abaixo da barra */
-    .capa {
-      --topo-foto: 5rem;
-      --esq-foto: 0px;
-      --hp: calc(100vw * 1539 / 1207);
+    .moldura {
+      flex: none;
+      width: var(--lado);
+      height: var(--lado);
     }
 
-    .capa-foto::after {
-      /* escuro de vez antes do pé da foto (68% da altura), para a borda de baixo dela não aparecer */
-      background: linear-gradient(to bottom, rgb(var(--veu) / 0) 35%, rgb(var(--veu) / 0.8) 58%, rgb(var(--veu) / 0.97) 68%);
-    }
-
-    /* o texto começa perto do fim da foto (a foto mede a largura da tela × 1539/1207) */
-    .capa-largura {
-      padding-top: calc(5rem + 100vw * 1539 / 1207 * 0.72);
+    .capa-foto {
+      width: calc(var(--lado) * 1207 / 470);
+      height: auto;
+      margin: calc(var(--lado) * -30 / 470) 0 0 calc(var(--lado) * -330 / 470);
     }
   }
 
-  /* ---------- Computador ----------
-     A foto à esquerda, na altura da tela; o texto na metade da direita, sobre o véu; as margens com o texto
-     vertical. */
   @media (min-width: 56rem) {
-    /* a parte da foto da barra até o pé da tela, começando um pouco depois da borda esquerda */
-    .capa {
-      --topo-foto: 5.25rem;
-      --esq-foto: max(0px, calc(50vw - 42rem));
-      --hp: calc(100svh - var(--topo-foto));
-      display: grid;
-      align-items: center;
-      padding-top: 5.5rem;
+    .capa-dentro {
+      grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem);
+      align-items: end;
+      column-gap: clamp(3rem, 7vw, 7rem);
     }
 
-    .capa-foto::after {
-      background: linear-gradient(
-        90deg,
-        rgb(var(--veu) / 0.15) 0%,
-        rgb(var(--veu) / 0.1) 35%,
-        rgb(var(--veu) / 0.55) 52%,
-        rgb(var(--veu) / 0.82) 70%,
-        rgb(var(--veu) / 0.88) 100%
-      );
+    /* embaixo do texto e da foto, numa linha só */
+    .etapas {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(5, auto);
+      justify-content: space-between;
+      margin-top: 1rem;
     }
 
-    .capa-largura {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: center;
-      padding: 2rem 4.5rem 3rem;
+    .capa-foto {
+      width: 100%;
+      height: auto;
     }
 
-    .capa-texto {
-      grid-column: 2;
+    figcaption {
+      margin-top: 1rem;
+    }
+  }
+
+  /* Telas largas: as ferramentas numa coluna entre o texto e a foto */
+  @media (min-width: 78rem) {
+    .capa-dentro {
+      grid-template-columns: minmax(0, 1fr) auto clamp(15rem, 21vw, 20rem);
+      column-gap: clamp(3rem, 5vw, 5.5rem);
     }
 
-    .margem {
-      position: absolute;
-      bottom: 3rem;
-      display: flex;
-      gap: 1.75rem;
+    .etapas {
+      grid-row: auto;
+      grid-column: auto;
+      grid-template-columns: auto;
+      gap: 1.05rem;
       margin: 0;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      writing-mode: vertical-rl;
-      rotate: 180deg;
-      color: var(--capa-suave);
     }
+  }
 
-    .margem-esq {
-      left: 1.5rem;
-    }
-
-    .margem-esq a:hover {
-      text-decoration: underline;
-      text-underline-offset: 0.3em;
-    }
-
-    .margem-dir {
-      right: 1.5rem;
-    }
-
-    .margem-local {
-      color: var(--color-dove);
+  /* A capa só fica presa quando cabe inteira na tela; senão, o pé dela seria coberto antes de a pessoa ver */
+  @media (min-width: 56rem) and (min-height: 45rem), (min-width: 78rem) and (min-height: 40rem) {
+    .capa {
+      position: sticky;
+      top: 0;
     }
   }
 </style>
-
-
-<script>
-  // A capa não tem animação. O script só esconde o Contato da barra de cima enquanto a capa está na tela
-  // (ela já tem o seu botão).
-  let controller: AbortController | undefined;
-
-  document.addEventListener('astro:page-load', () => {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-    const root = document.documentElement;
-
-    const capa = document.querySelector<HTMLElement>('[data-capa]');
-    if (!capa) {
-      root.classList.remove('na-capa');
-      return;
-    }
-    // o "na-capa" passa do <html> para o próprio botão: trocar uma classe no <html> recalcula o estilo do site todo
-    const navContato = document.querySelector<HTMLElement>('.nav-contato');
-    // a barra de cima fica escura enquanto a capa (escura) está na tela
-    const barra = document.querySelector<HTMLElement>('.site-nav');
-    signal.addEventListener('abort', () => {
-      navContato?.classList.remove('na-capa');
-      barra?.classList.remove('escura');
-    });
-
-    let quadro = 0;
-    let naCapa: boolean | undefined;
-    const pintar = () => {
-      quadro = 0;
-      // o Contato volta logo que a pessoa começa a rolar; a barra fica escura enquanto a capa cobre o alto da tela
-      barra?.classList.toggle('escura', scrollY < capa.offsetHeight - 80);
-      const agora = scrollY < innerHeight * 0.12;
-      if (agora !== naCapa) {
-        navContato?.classList.toggle('na-capa', (naCapa = agora));
-        root.classList.remove('na-capa');
-      }
-    };
-    addEventListener('scroll', () => (quadro ||= requestAnimationFrame(pintar)), { passive: true, signal });
-    pintar();
-
-    signal.addEventListener('abort', () => cancelAnimationFrame(quadro));
-  });
-</script>

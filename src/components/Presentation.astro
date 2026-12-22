@@ -1,297 +1,144 @@
 ---
-import Secao from './Secao.astro';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
 
-// Sobre mim: a história em três passos lado a lado (Origem, Descoberta, Agora). A linha do tempo se abre
-// do centro para os dois lados, com um ponto por passo que acende conforme a rolagem. Embaixo, uma ficha plana: a experiência de um lado, a formação do outro.
-// No celular, os passos ficam um embaixo do outro, com a linha do tempo na lateral esquerda. Textos em src/i18n.ts.
+// Sobre mim: uma cena de tela inteira em que os dados se movem conforme a pessoa rola (lib/pontos.ts) e três frases
+// passam por dentro dela. O <canvas> fica nas páginas (Fluxo.astro), porque os pontos continuam até o projeto.
+// Embaixo, a experiência e a formação. Textos em src/i18n.ts (prazer).
 const tx = textos[idiomaDe(Astro.url)].prazer;
 const tools = ['Microsoft 365 Admin', 'Entra ID', 'SharePoint', 'Kanban'];
 
 // Progresso do curso (o semestre é atualizado em data/site.ts)
-const { semestre: semester, total: totalSemesters } = site.curso;
-
-const passos = [
-  { titulo: tx.origem, texto: tx.origemTexto },
-  { titulo: tx.descoberta, texto: tx.descobertaTexto },
-  { titulo: tx.agora, texto: tx.agoraTexto },
-];
+const { semestre, total } = site.curso;
 ---
 
-<Secao id="apresentacao" titulo={tx.titulo}>
-  <div class="historia">
-    <!-- a trilha: se desenha do centro para as pontas quando a seção abre -->
-    <span class="trilha" data-abre aria-hidden="true"></span>
-    <ol class="passos">
-      {
-        passos.map((p) => (
-          <li class="passo" data-abre>
-            <span class="no" data-no aria-hidden="true" />
-            <h3 class="passo-titulo">{p.titulo}</h3>
-            <p class="passo-texto" set:html={p.texto} />
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-
-  <div class="ficha">
-    <article class="ficha-bloco" data-abre>
-      <p class="ficha-tipo">
-        {tx.experiencia} <span class="ficha-atual">{tx.atual}</span>
-      </p>
-      <h4 class="ficha-titulo">{tx.cargo}</h4>
-      <p class="ficha-texto">{tx.empresa}</p>
-      <p class="ficha-ferramentas">
-        <span class="sr-only">{tx.ferramentas}: </span>{tools.join(', ')}
-      </p>
-    </article>
-
-    <div class="ficha-bloco ficha-lado" data-abre>
-      <div>
-        <p class="ficha-tipo">{tx.formacao}</p>
-        <h4 class="ficha-titulo">{tx.curso}</h4>
-        <div class="semestres">
-          <div class="barras" role="img" aria-label={tx.semestres(semester, totalSemesters)}>
-            {Array.from({ length: totalSemesters }, (_, k) => <i class:list={[k < semester && 'feito']} />)}
-          </div>
-          <span>{tx.semestreCurto(semester, totalSemesters)}</span>
-        </div>
-      </div>
+<section id="apresentacao">
+  <div class="secao-largura falas" data-cena>
+    <div class="fala">
+      <h2>{tx.titulo}</h2>
+      <p data-fala>{tx.falas[0]}</p>
+    </div>
+    <div class="fala">
+      <p data-fala>{tx.falas[1]}</p>
+    </div>
+    <div class="fala">
+      <p data-fala>{tx.falas[2]}</p>
+      <small class="com-mouse">{tx.dicaMouse}</small>
+      <small class="com-toque">{tx.dicaToque}</small>
     </div>
   </div>
-</Secao>
+
+  <div class="secao-largura fatos">
+    <div>
+      <h3>{tx.cargo}</h3>
+      <p>{tx.empresa}</p>
+      <p class="ferramentas"><span class="sr-only">{tx.ferramentas}: </span>{tools.join(', ')}</p>
+    </div>
+    <div>
+      <h3>{tx.curso}</h3>
+      <p>{tx.semestreCurto(semestre, total)}</p>
+    </div>
+  </div>
+</section>
 
 <style>
-  /* ---------- A história: três passos, a trilha por cima ---------- */
-  .historia {
-    position: relative;
-    margin-top: 4.5rem;
-    padding-top: 0.5rem;
-  }
-
-  /* a linha do tempo deitada; abre do centro para as pontas */
-  .trilha {
-    position: absolute;
-    top: 1rem;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    background: var(--color-fio);
-    transform-origin: center;
-    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1) !important;
-  }
-
-  :global(html.abre-js) .trilha:not(:global(.aberto)) {
-    opacity: 1;
-    transform: scaleX(0);
-  }
-
-  .passos {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem;
-  }
-
-  .passo {
+  .fala {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    justify-content: flex-end;
+    min-height: 110svh;
+    padding-bottom: 17svh;
   }
 
-  /* o ponto na trilha: acende em latão conforme a rolagem */
-  .no {
-    position: relative;
-    z-index: 2;
-    width: 1rem;
-    height: 1rem;
-    border: 1.5px solid var(--color-fio);
-    border-radius: 9999px;
-    background: var(--color-bg);
-    transition:
-      background-color 0.4s ease,
-      border-color 0.4s ease,
-      transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .fala h2 {
+    margin-bottom: 1.2rem;
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--color-latao);
   }
 
-  .no:global(.aceso),
-  :global(html:not(.abre-js)) .no {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-  }
-
-  .no:global(.aceso) {
-    transform: scale(1.2);
-  }
-
-  .passo-titulo {
-    margin-top: 1.5rem;
-    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
-  }
-
-  .passo-texto {
-    max-width: 21rem;
-    margin-top: 0.75rem;
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    color: var(--color-muted);
-    text-wrap: pretty;
-  }
-
-  .passo-texto :global(b) {
-    font-weight: 700;
-    color: var(--color-heading);
-  }
-
-  /* ---------- A ficha: experiência | formação e estudos ---------- */
-  .ficha {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 6rem;
-    margin-top: 5.5rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid rgb(20 25 55 / 0.2);
-  }
-
-  .ficha-lado {
-    display: grid;
-    gap: 2.25rem;
-    align-content: start;
-  }
-
-  .ficha-tipo {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.9375rem;
-    color: var(--color-muted);
-  }
-
-  /* reto, como os botões */
-  .ficha-atual {
-    padding: 0.15rem 0.5rem;
-    background: var(--color-latao);
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--color-navy);
-  }
-
-  .ficha-titulo {
-    margin-top: 0.4rem;
+  .fala p {
+    max-width: 13.5em;
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 2.8vw, 2.5rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 1.24;
+    letter-spacing: -0.018em;
     text-wrap: balance;
+    color: var(--color-heading);
   }
 
+  .fala small {
+    margin-top: 1.2rem;
+    font-size: 1rem;
+    color: var(--color-muted);
+  }
 
-  .ficha-texto {
-    max-width: 32rem;
-    margin-top: 0.75rem;
+  .com-toque {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .com-mouse {
+      display: none;
+    }
+
+    .com-toque {
+      display: block;
+    }
+  }
+
+  .fatos {
+    display: grid;
+    gap: 2rem;
+    padding-top: 3rem;
+  }
+
+  .fatos h3 {
+    margin-bottom: 0.45rem;
+    font-size: 1.45rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--color-heading);
+  }
+
+  .fatos p {
+    max-width: 36rem;
     font-size: 1.0625rem;
     line-height: 1.6;
     color: var(--color-muted);
   }
 
-  .ficha-ferramentas {
-    margin-top: 0.9rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-heading);
+  .fatos .ferramentas {
+    margin-top: 0.6rem;
+    color: var(--color-fg);
   }
 
-  .semestres {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.8rem;
-    margin-top: 0.75rem;
+  /* Computador: as frases passam à esquerda, no meio da altura, e os dados se movem à direita */
+  @media (min-width: 56rem) {
+    .fala {
+      justify-content: center;
+      min-height: 115svh;
+      padding-bottom: 0;
+    }
+
+    .fala p {
+      font-size: clamp(1.8rem, 3.1vw, 2.9rem);
+    }
+
+    /* a folga em cima é o espaço em que o gráfico termina de se desfazer, sem passar pelo texto */
+    .fatos {
+      grid-template-columns: 2fr 1fr;
+      gap: 3rem;
+      padding-top: 24svh;
+    }
   }
 
-  .barras {
-    display: flex;
-    gap: 4px;
-    width: 9rem;
-  }
-
-  .barras i {
-    flex: 1;
-    height: 6px;
-    background: rgb(20 25 55 / 0.15);
-  }
-
-  .barras i.feito {
-    background: var(--color-latao);
-  }
-
-  .semestres span {
-    font-size: 0.9375rem;
-    color: var(--color-muted);
-  }
-
-  /* ---------- Celular e telas médias: uma coluna, a linha do tempo na lateral esquerda ---------- */
-  @media (max-width: 55.99rem) {
-    .historia {
-      margin-top: 2.75rem;
-    }
-
-    .trilha {
-      top: 0.5rem;
-      bottom: 0.5rem;
-      left: calc(0.5rem - 0.75px);
-      right: auto;
-      width: 1.5px;
-      height: auto;
-      transform-origin: top;
-    }
-
-    :global(html.abre-js) .trilha:not(:global(.aberto)) {
-      transform: scaleY(0);
-    }
-
-    .passos {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2.25rem;
-    }
-
-    .passo {
-      display: grid;
-      grid-template-columns: 1rem minmax(0, 1fr);
-      column-gap: 1.25rem;
-      align-items: start;
-      text-align: left;
-    }
-
-    .no {
-      grid-row: 1 / 3;
-      margin-top: 0.35rem;
-    }
-
-    .passo-titulo {
-      margin-top: 0;
-      font-size: 1.6rem;
-    }
-
-    .passo-texto {
-      grid-column: 2;
-      max-width: none;
-      margin-top: 0.4rem;
-    }
-
-    .ficha {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2.5rem;
-      margin-top: 3.5rem;
-      padding-top: 2rem;
+  /* Sem a animação, as frases não precisam de uma tela para cada uma */
+  @media (prefers-reduced-motion: reduce) {
+    .fala {
+      min-height: 60svh;
     }
   }
 </style>

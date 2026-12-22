@@ -2,11 +2,11 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Secao from './Secao.astro';
+import Contas from './Contas.astro';
 import { idiomaDe, caminho, textos } from '../i18n';
 
-// Projetos: uma seção por projeto. O título e o resumo, o print largo (no hover troca para a outra página do
-// dashboard) e, embaixo, a seta que vai do "antes" ao "depois".
-// No fim, o contexto numa frase e o botão do estudo de caso. Os números ficam no estudo de caso.
+// Projetos: uma seção por projeto. O título e o resumo, o "antes → depois" (no projeto do Microsoft 365, a animação
+// dos quadrados em Contas.astro) e o print grande, com um botão para cada página do painel e o do estudo de caso.
 const idioma = idiomaDe(Astro.url);
 const tx = textos[idioma].projetos;
 // Os projetos no idioma da página (o inglês fica em src/content/projetos-en)
@@ -15,63 +15,82 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
 
 <div id="projetos">
   {
-    projetos.map((p) => (
-      <Secao titulo={p.data.title} sub={p.data.summary}>
-        <a href={caminho(idioma, `projeto:${p.id}`)} data-active data-abre class="pj-prancha" aria-label={tx.abrir(p.data.title)}>
-          {p.data.cover && (
-            <Image src={p.data.cover} alt="" widths={[768, 1280, 1920]} sizes="(min-width: 72rem) 67rem, 100vw" format="webp" class="pj-img" />
-          )}
-          {p.data.coverHover && (
-            <Image src={p.data.coverHover} alt="" widths={[768, 1280, 1920]} sizes="(min-width: 72rem) 67rem, 100vw" format="webp" class="pj-img pj-img-hover" />
-          )}
-          {p.data.coverHover && <span class="pj-dica" aria-hidden="true">{tx.dica}</span>}
-        </a>
+    projetos.map((p) => {
+      const link = caminho(idioma, `projeto:${p.id}`);
+      const prints = [p.data.cover, p.data.coverHover].filter((i) => i !== undefined);
+      return (
+        <Secao titulo={p.data.title} sub={p.data.summary}>
+          <p class="pj-ficha">{tx.ficha(p.data.context, p.data.kind, p.data.tools)}</p>
 
-        {p.data.before && p.data.after && (
-          <div class="pj-seta" data-abre>
-            <div class="pj-antes">
-              <h3>{tx.antes}</h3>
-              <p>{p.data.before}</p>
+          {p.data.before && p.data.demo === 'notebooks' && <Contas antes={p.data.before} />}
+          {p.data.before && p.data.after && !p.data.demo && (
+            <div class="pj-antes-depois">
+              <div>
+                <h3>{tx.antes}</h3>
+                <p>{p.data.before}</p>
+              </div>
+              <div>
+                <h3>{tx.depois}</h3>
+                <p>{p.data.after}</p>
+              </div>
             </div>
-            <div class="pj-depois">
-              <h3>{tx.depois}</h3>
-              <p>{p.data.after}</p>
+          )}
+
+          <div class="pj-print" data-prints>
+            {prints.length > 0 && (
+              <a href={link} class="pj-quadro" aria-label={tx.abrir(p.data.title)} style={`aspect-ratio: ${prints[0].width} / ${prints[0].height}`}>
+                {prints.map((img, i) => (
+                  <Image src={img} alt="" widths={[768, 1280, 1920, 2204]} sizes="(min-width: 88rem) 80rem, 92vw" format="webp" class:list={['pj-img', i === 0 && 'visivel']} data-print />
+                ))}
+              </a>
+            )}
+            <div class="pj-pe">
+              {prints.length > 1 && (
+                <div class="pj-abas">
+                  {prints.map((_, i) => (
+                    <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-aba>{tx.abas[i]}</button>
+                  ))}
+                </div>
+              )}
+              <a href={link} class="btn">{tx.ler}</a>
             </div>
           </div>
-        )}
-
-        <div class="pj-rodape">
-          <p>{tx.ficha(p.data.context, p.data.kind, p.data.tools)}</p>
-          <a href={caminho(idioma, `projeto:${p.id}`)} class="btn btn-cheio">{tx.ler}</a>
-        </div>
-      </Secao>
-    ))
+        </Secao>
+      );
+    })
   }
 </div>
 
 <style>
-  /* O print: o trabalho em si, em cores, na largura toda; aparece crescendo um pouco */
-  .pj-prancha {
+  .pj-ficha {
+    max-width: 40rem;
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  .pj-antes-depois {
+    display: grid;
+    gap: 2rem clamp(3rem, 6vw, 6rem);
+    margin-top: 4rem;
+  }
+
+  .pj-antes-depois h3 {
+    margin-bottom: 0.8rem;
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    font-weight: 400;
+    color: var(--color-heading);
+  }
+
+  .pj-print {
+    margin-top: clamp(3rem, 8vh, 6rem);
+  }
+
+  .pj-quadro {
     position: relative;
-    z-index: 2;
     display: block;
-    /* a proporção do print principal (2204 × 1152), para ele aparecer inteiro, sem cortar a coluna da direita */
-    aspect-ratio: 2204 / 1152;
-    margin-top: 3.2rem;
     overflow: hidden;
-    border: 1.5px solid var(--color-line);
-    border-radius: 0.9rem;
-    background: #0d1330;
-  }
-
-  :global(html.abre-js) .pj-prancha:not(:global(.aberto)) {
-    transform: scale(0.96);
-  }
-
-  .pj-prancha {
-    transition:
-      opacity 0.8s ease,
-      transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+    border-radius: 6px;
+    background: var(--color-card);
   }
 
   .pj-img {
@@ -80,170 +99,69 @@ const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: left top;
-    transition: opacity 0.6s ease;
-  }
-
-  .pj-img-hover {
+    object-position: top;
     opacity: 0;
+    transition: opacity 0.35s ease;
   }
 
-  .pj-prancha:hover .pj-img-hover,
-  .pj-prancha:global(.is-active) .pj-img-hover {
+  .pj-img:global(.visivel) {
     opacity: 1;
   }
 
-  /* No canto direito da barra de abas do print, que fica vazio (à esquerda ela cobria a aba "Licenças") */
-  .pj-dica {
-    position: absolute;
-    right: 0.8rem;
-    bottom: 0.8rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 9999px;
-    background: var(--color-navy);
-    font-size: 0.875rem;
-    color: var(--color-sunset);
-    transition: opacity 0.3s ease;
-  }
-
-  .pj-prancha:hover .pj-dica {
-    opacity: 0;
-  }
-
-  @media (hover: none) {
-    .pj-dica {
-      display: none;
-    }
-  }
-
-  /* A seta: uma linha que se desenha da esquerda para a direita, com a ponta no fim, ligando antes → depois */
-  .pj-seta {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    margin-top: 3rem;
-    padding-top: 2.2rem;
-  }
-
-  .pj-seta::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    background: var(--color-fio);
-    transform-origin: left;
-    transition: transform 1.1s cubic-bezier(0.65, 0, 0.2, 1);
-  }
-
-  .pj-seta::after {
-    content: '';
-    position: absolute;
-    top: -5px;
-    right: -1px;
-    width: 11px;
-    height: 11px;
-    border-top: 1.5px solid var(--color-fio);
-    border-right: 1.5px solid var(--color-fio);
-    transform: rotate(45deg);
-    transition: opacity 0.3s ease 1s;
-  }
-
-  :global(html.abre-js) .pj-seta:not(:global(.aberto))::before {
-    transform: scaleX(0);
-  }
-
-  :global(html.abre-js) .pj-seta:not(:global(.aberto))::after {
-    opacity: 0;
-  }
-
-  /* A seta aparece com a linha, não subindo: tira o deslocamento padrão do [data-abre] */
-  :global(html.abre-js) .pj-seta:not(:global(.aberto)) {
-    opacity: 1;
-    transform: none;
-  }
-
-  .pj-seta > div {
-    transition: opacity 0.6s ease;
-  }
-
-  .pj-antes {
-    transition-delay: 0.2s !important;
-  }
-
-  .pj-depois {
-    text-align: right;
-    transition-delay: 0.9s !important;
-  }
-
-  :global(html.abre-js) .pj-seta:not(:global(.aberto)) > div {
-    opacity: 0;
-  }
-
-  .pj-seta h3 {
-    font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--color-muted);
-  }
-
-  .pj-depois h3 {
-    color: var(--color-accent);
-  }
-
-  .pj-seta p {
-    margin-top: 0.35rem;
-    font-size: 1.25rem;
-    line-height: 1.5;
-  }
-
-  .pj-antes p {
-    color: var(--color-muted);
-  }
-
-  /* O contexto numa frase e o botão */
-  .pj-rodape {
+  .pj-pe {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-top: 2.6rem;
-    padding-top: 1.6rem;
-    border-top: 1px solid var(--color-line);
+    gap: 1.2rem 2rem;
+    margin-top: 1.4rem;
   }
 
-  .pj-rodape p {
-    max-width: 40rem;
-    font-size: 1rem;
+  .pj-abas {
+    display: flex;
+    gap: 1.6rem;
+  }
+
+  .pj-abas button {
+    min-height: 2.75rem;
+    background: linear-gradient(var(--color-latao), var(--color-latao)) 0 88% / 0 2px no-repeat;
+    font-size: 1.0625rem;
+    font-weight: 600;
     color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      background-size 0.28s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
   }
 
-  @media (max-width: 47.99rem) {
-    .pj-prancha {
-      margin-top: 2.2rem;
-    }
-
-    .pj-seta {
-      grid-template-columns: 1fr;
-      gap: 1.6rem;
-    }
-
-    .pj-depois {
-      text-align: left;
-    }
-
-    .pj-seta p {
-      font-size: 1.125rem;
-    }
+  .pj-abas button:hover {
+    color: var(--color-heading);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pj-img {
-      transition-duration: 0.01ms;
+  .pj-abas button[aria-pressed='true'] {
+    background-size: 100% 2px;
+    color: var(--color-heading);
+  }
+
+  @media (min-width: 56rem) {
+    .pj-antes-depois {
+      grid-template-columns: 1fr 1fr;
     }
   }
 </style>
+
+<script>
+  // Os botões embaixo do print trocam a página do painel mostrada
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-prints]').forEach((caixa) => {
+      const abas = [...caixa.querySelectorAll('[data-aba]')];
+      const prints = [...caixa.querySelectorAll('[data-print]')];
+      abas.forEach((aba, i) =>
+        aba.addEventListener('click', () => {
+          abas.forEach((a, k) => a.setAttribute('aria-pressed', String(k === i)));
+          prints.forEach((img, k) => img.classList.toggle('visivel', k === i));
+        }),
+      );
+    });
+  });
+</script>

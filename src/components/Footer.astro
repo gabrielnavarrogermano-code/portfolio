@@ -37,16 +37,10 @@ const links = [
 
 <style>
   .rodape {
-    padding-block: 5rem 4rem;
-  }
-
-  /* Na página inicial o contato é uma faixa azul-marinho: o rodapé continua nela, até o fim da página */
-  :global(main:has(#contato.secao-escura)) + .rodape {
-    --color-line: rgb(232 232 230 / 0.22);
-    --color-muted: #b9bcc7;
-    --color-heading: #e8e8e6;
-    padding-top: 2rem;
-    background: var(--color-navy);
+    position: relative;
+    z-index: 1; /* por cima da capa, que fica presa no topo */
+    padding-block: 2rem 3rem;
+    background: var(--color-bg);
   }
 
   .rodape-linha {

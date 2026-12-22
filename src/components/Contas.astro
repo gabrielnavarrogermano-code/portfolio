@@ -1,0 +1,265 @@
+---
+import { idiomaDe, textos } from '../i18n';
+import { ordemSetores, registros, SEM_SETOR, type Rec } from '../lib/notebooks';
+
+// A animação do projeto: um registro por conta ativa da simulação (dados fictícios de lib/notebooks.ts, os mesmos do
+// estudo de caso). No começo, os dados aparecem soltos e escritos cada um de um jeito, como chegam de verdade
+// ("VENDAS", "Vend.", "Std.", "(vazio)"). Conforme a pessoa rola, cada registro se condensa num quadrado, no setor e na
+// licença dele, e no fim só a conta sem setor fica na cor de destaque.
+// O HTML já é o resultado final (organizado, com os registros escondidos); o script (lib/contas.ts) espalha e organiza
+// com transform. Sem JS ou com movimento reduzido, fica o resultado final.
+interface Props {
+  antes: string;
+}
+
+const { antes } = Astro.props;
+const { contas: tx, antes: tituloAntes, depois: tituloDepois } = textos[idiomaDe(Astro.url)].projetos;
+
+// O registro bagunçado de uma conta: um dado dela (nome, setor, licença, equipamento ou e-mail), escrito sem padrão
+const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const licencas = {
+  Standard: ['Std.', '365 STANDARD', 'standard', 'M365 Standard', 'Business Std'],
+  Basic: ['basic', 'M365 Basic', 'BASIC', 'Bas.', '365 basico'],
+};
+const baguncar = (r: Rec, nomeSetor: string, i: number) => {
+  if (r.setor === SEM_SETOR) return tx.vazio;
+  const [primeiro, ultimo = ''] = [r.nome.split(' ')[0], r.nome.split(' ').at(-1)];
+  const nome = [`${primeiro} ${ultimo[0]}.`, r.nome.toUpperCase(), semAcento(r.nome).toLowerCase(), `${primeiro[0]}. ${ultimo}`][i % 4];
+  const setor = [nomeSetor.toUpperCase(), `${nomeSetor.slice(0, 4)}.`, semAcento(nomeSetor).toLowerCase(), nomeSetor][Math.floor(i / 2) % 4];
+  const email = `${r.email.split('@')[0]}@…`;
+  return [setor, licencas[r.lic][Math.floor(i / 6) % 5], nome, setor, r.pc || nome, email][i % 6];
+};
+
+let n = 0;
+const linhas = ordemSetores
+  .map((setor) => {
+    const erro = setor === SEM_SETOR;
+    const nome = erro ? tx.semSetor : (tx.setores[setor] ?? setor);
+    const contas = registros
+      .filter((r) => r.setor === setor)
+      .sort((a, b) => Number(a.lic === 'Basic') - Number(b.lic === 'Basic')) // Standard primeiro, como no gráfico
+      .map((r) => ({ basic: r.lic === 'Basic', registro: baguncar(r, nome, n++) }));
+    return { nome, erro, contas };
+  })
+  .filter((l) => l.contas.length > 0);
+const maior = Math.max(...linhas.map((l) => l.contas.length));
+---
+
+<div class="contas" data-contas>
+  <div class="palco" data-palco role="img" aria-label={tx.descricao} style={`--linhas: ${linhas.length}; --maior: ${maior}`}>
+    <div class="linhas" aria-hidden="true">
+      {
+        linhas.map((l) => (
+          <div class:list={['linha', l.erro && 'erro']}>
+            <span class="setor" data-setor>{l.nome}</span>
+            {l.contas.map((c) => (
+              <span class:list={['conta', c.basic && 'basic']} data-conta>
+                <i class="quadrado" />
+                <span class="registro">{c.registro}</span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="passos">
+    <div class="passo">
+      <h3 data-passo>{tituloAntes}</h3>
+      <p>{antes}</p>
+      <p class="nota">{tx.nota}</p>
+    </div>
+    <div class="passo">
+      <h3 data-passo>{tituloDepois}</h3>
+      <p>{tx.depois}</p>
+      <p class="nota legenda"><span class="std">Standard</span><span class="bas">Basic</span></p>
+    </div>
+    <div class="passo">
+      <h3 data-passo>{tx.erroTitulo}</h3>
+      <p>{tx.erro}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .contas {
+    display: grid;
+  }
+
+  .palco {
+    --rotulo: 8rem;
+    position: sticky;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    container-type: size;
+    background: var(--color-bg);
+  }
+
+  .linhas {
+    --altura: calc(var(--ocupa) / var(--linhas));
+    /* o quadrado: o maior que cabe na altura da linha e na largura do setor com mais contas */
+    --lado: min(calc(var(--altura) * 0.74), calc((100cqw - var(--rotulo)) / (var(--maior) * 1.17)));
+    --ocupa: 74cqh;
+    width: 100%;
+  }
+
+  .linha {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--lado) * 0.16);
+    height: var(--altura);
+  }
+
+  .setor {
+    flex: none;
+    width: calc(var(--rotulo) - var(--lado) * 0.16);
+    font-size: 0.95rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-muted);
+    opacity: 0.65;
+  }
+
+  .conta {
+    position: relative;
+    flex: none;
+    width: var(--lado);
+    height: var(--lado);
+  }
+
+  /* o dado solto, centralizado no lugar do quadrado; o tamanho e o peso variam (lib/contas.ts) */
+  .registro {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-family: var(--font-display);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-heading);
+    opacity: 0;
+  }
+
+  .quadrado {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--color-conta-std);
+    opacity: 0.55;
+  }
+
+  .basic .quadrado {
+    background: var(--color-conta-basic);
+  }
+
+  .erro .setor {
+    font-weight: 600;
+    color: var(--color-latao);
+    opacity: 1;
+  }
+
+  .erro .quadrado {
+    background: var(--color-latao);
+    opacity: 1;
+  }
+
+  .palco:global(.animando) .conta {
+    will-change: transform;
+  }
+
+  .passo h3 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--color-heading);
+  }
+
+  .passo p {
+    max-width: 27rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .passo .nota {
+    margin-top: 1.2rem;
+    font-size: 1rem;
+    color: var(--color-muted);
+  }
+
+  .legenda {
+    display: flex;
+    gap: 1.3rem;
+  }
+
+  .legenda span::before {
+    content: '';
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.5rem;
+    background: var(--color-conta-std);
+  }
+
+  .legenda .bas::before {
+    background: var(--color-conta-basic);
+  }
+
+  /* Celular: os quadrados ficam presos embaixo da barra e o texto passa por baixo deles */
+  @media (max-width: 55.99rem) {
+    .palco {
+      --rotulo: 6.4rem;
+      top: 3.9rem;
+      height: 48svh;
+      margin-top: 2.5rem;
+    }
+
+    .linhas {
+      --ocupa: 96cqh;
+    }
+
+    .passo {
+      min-height: 62svh;
+      padding-top: 2rem;
+    }
+
+    .passo:last-child {
+      min-height: 0;
+    }
+  }
+
+  /* Computador: o texto passa à esquerda e os quadrados ficam parados à direita */
+  @media (min-width: 56rem) {
+    .contas {
+      grid-template-columns: 4fr 7fr;
+      column-gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .palco {
+      grid-row: 1;
+      grid-column: 2;
+      top: 0;
+      height: 100svh;
+    }
+
+    .passos {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .passo {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 92svh;
+    }
+
+    /* a altura da tela: os quadrados só saem depois que o último texto passa do meio */
+    .passo:last-child {
+      min-height: 104svh;
+    }
+  }
+</style>

@@ -40,7 +40,7 @@ export const textos = {
       paginas: 'Páginas',
       idiomaGrupo: 'Idioma',
       links: [
-        { id: 'apresentacao', label: 'Apresentação' },
+        { id: 'apresentacao', label: 'Sobre mim' },
         { id: 'projetos', label: 'Projetos' },
         { id: 'estudos', label: 'Em andamento' },
         { id: 'contato', label: 'Contato' },
@@ -62,16 +62,30 @@ export const textos = {
       status: 'Procurando estágio ou vaga júnior',
       verProjetos: 'Ver projetos',
       local: 'Maringá (PR)',
-      resumo: 'Estudante de Engenharia de Software e estagiário de TI. Entendo o que precisa ser decidido antes de abrir o Power BI.',
+      resumo: 'Estudante de Engenharia de Software e estagiário de TI. Procuro estágio ou vaga júnior.',
+      // As ferramentas por etapa do trabalho, sem barras de porcentagem. "Estudando" é o que ainda não domino
+      ferramentas: 'Ferramentas por etapa',
+      etapas: [
+        ['Coleta', 'Microsoft 365'],
+        ['Tratamento', 'Excel, Power Query'],
+        ['Painéis', 'Power BI'],
+        ['Automação', 'Power Automate'],
+        ['Estudando', 'SQL, DAX'],
+      ],
+      email: 'E-mail',
       redes: 'Redes',    },
     prazer: {
       titulo: 'Sobre mim',
-      origem: 'Origem',
-      origemTexto: 'O que me motivou foi entender como <b>organizar</b> dados que chegam de formas diferentes e transformá-los em <b>métricas acionáveis</b>, que os gestores consigam usar para tomar decisões.',
-      descoberta: 'Descoberta',
-      descobertaTexto: 'Na faculdade de <b>Engenharia de Software</b>, vi que perguntas que eu ouvia em casa, como qual loja rende mais ou em que mês o restaurante enche, podiam ser respondidas com <b>análise de dados</b>.',
-      agora: 'Agora',
-      agoraTexto: 'No estágio de TI, montei meu primeiro painel no Power BI e vi que quem não é da área técnica só usa o painel quando consegue filtrar sozinho.',
+      // As três frases que passam pelo campo de pontos (lib/pontos.ts)
+      falas: [
+        'O que me motivou foi entender como organizar dados que chegam de formas diferentes.',
+        'Extraio, limpo e junto tudo numa base só. É a etapa que quero aprofundar, com engenharia de dados.',
+        'No fim, viram painéis que os gestores conseguem filtrar sozinhos para tomar decisões.',
+      ],
+      desenho: 'Pontos soltos, de formas diferentes, que se juntam num fluxo e formam um gráfico ilustrativo por semana',
+      dicaMouse: 'Passe o mouse no gráfico para filtrar uma semana.',
+      dicaToque: 'Toque no gráfico para filtrar uma semana.',
+      rotulo: 'semana {s}: {n} registros', // {s} = a semana, {n} = quantos registros
       experiencia: 'Experiência',
       atual: 'Atual',
       cargo: 'Estagiário de TI',
@@ -79,15 +93,26 @@ export const textos = {
       ferramentas: 'Ferramentas',
       formacao: 'Formação',
       curso: 'Engenharia de Software',
-      semestres: (s: number, t: number) => `${s}º de ${t} semestres`,
-      semestreCurto: (s: number, t: number) => `UniCesumar, ${s}º de ${t}`,
+      semestreCurto: (s: number, t: number) => `UniCesumar, ${s}º de ${t} semestres`,
     },
     projetos: {
       antes: 'Antes',
       depois: 'Depois',
       ler: 'Ler estudo de caso',
       abrir: (titulo: string) => `Abrir o estudo de caso: ${titulo}`,
-      dica: 'Passe o mouse para ver a página de segurança',
+      // As páginas do painel mostradas no print (cover e coverHover do projeto)
+      abas: ['Licenças', 'Segurança'],
+      // A animação dos quadrados (Contas.astro): um quadrado por conta da simulação
+      contas: {
+        descricao: 'Registros fictícios, primeiro soltos e escritos sem padrão, depois organizados por setor e licença. Um deles está sem setor.',
+        nota: 'Cada registro é uma conta. Dados fictícios.',
+        vazio: '(vazio)', // como a conta sem setor aparece no começo
+        depois: 'As mesmas contas numa base só, contadas uma única vez e separadas por setor e por licença.',
+        erroTitulo: 'O erro aparece',
+        erro: 'Uma conta sem setor sumiria no meio da planilha. No painel, ela é apontada para ser corrigida.',
+        semSetor: 'Sem setor',
+        setores: {} as Record<string, string>, // os nomes já vêm em português da simulação
+      },
       // "Estágio de TI · Hebe's Life Science" + "Extração e Tratamento" + ferramentas, numa frase só
       ficha: (contexto: string | undefined, etapa: string, ferramentas: readonly string[]) =>
         `Feito no ${contexto ? contexto.split(' · ')[0].replace(/^E/, 'e') : 'estágio'}: ${etapa.toLowerCase()} com ${lista(ferramentas, 'e')}.`,
@@ -95,7 +120,6 @@ export const textos = {
     estudos: {
       titulo: 'Em andamento',
       sub: 'Os conceitos que estou desenvolvendo, as ferramentas de cada um e onde já aplico, em dezembro de 2026.',
-      agora: 'Desenvolvendo agora',
       proximo: 'Próximo passo',
       onde: { hebes: "Na Hebe's", geral: 'No negócio' },
       regra: 'Regra',
@@ -140,6 +164,7 @@ export const textos = {
     contato: {
       titulo: 'Fale comigo',
       frase: 'Procuro estágio ou vaga júnior em análise de dados e BI. Moro em Maringá (PR) e topo remoto ou híbrido.',
+      copiar: 'Clique no e-mail para copiar',
       copiarRotulo: 'Copiar o e-mail',
       copiado: 'E-mail copiado',
       erro: 'Não deu para copiar. Selecione o e-mail e copie.',
@@ -195,16 +220,29 @@ export const textos = {
       status: 'Looking for an internship or junior role',
       verProjetos: 'See projects',
       local: 'Maringá, Brazil',
-      resumo: 'Software Engineering student and IT intern. I work out what needs to be decided before opening Power BI.',
+      resumo: "Software Engineering student and IT intern. I'm looking for an internship or junior role.",
+      ferramentas: 'Tools by stage',
+      etapas: [
+        ['Collection', 'Microsoft 365'],
+        ['Preparation', 'Excel, Power Query'],
+        ['Dashboards', 'Power BI'],
+        ['Automation', 'Power Automate'],
+        ['Studying', 'SQL, DAX'],
+      ],
+      email: 'Email',
       redes: 'Social links',    },
     prazer: {
       titulo: 'About me',
-      origem: 'Roots',
-      origemTexto: 'What drew me in was figuring out how to <b>organize</b> data that comes in different shapes and turn it into <b>actionable metrics</b> that managers can use to make decisions.',
-      descoberta: 'Discovery',
-      descobertaTexto: 'In my <b>Software Engineering</b> degree, I saw that questions I heard at home, like which store earns the most or which month fills the restaurant, could be answered with <b>data analysis</b>.',
-      agora: 'Now',
-      agoraTexto: "In my IT internship, I built my first Power BI dashboard and saw that people outside tech only use it when they can filter it on their own.",
+      // As três frases que passam pelo campo de pontos (lib/pontos.ts)
+      falas: [
+        'What drew me in was figuring out how to organize data that comes in different shapes.',
+        'I extract, clean and bring it all into a single base. This is the stage I want to go deeper into, with data engineering.',
+        'In the end, it becomes dashboards that managers can filter on their own to make decisions.',
+      ],
+      desenho: 'Loose marks of different shapes that join into a stream and form an illustrative chart by week',
+      dicaMouse: 'Hover over the chart to filter one week.',
+      dicaToque: 'Tap the chart to filter one week.',
+      rotulo: 'week {s}: {n} records', // {s} = a semana, {n} = quantos registros
       experiencia: 'Experience',
       atual: 'Current',
       cargo: 'IT Intern',
@@ -212,7 +250,6 @@ export const textos = {
       ferramentas: 'Tools',
       formacao: 'Education',
       curso: 'Software Engineering',
-      semestres: (s: number, t: number) => `Semester ${s} of ${t}`,
       semestreCurto: (s: number, t: number) => `UniCesumar, semester ${s} of ${t}`,
     },
     projetos: {
@@ -220,14 +257,27 @@ export const textos = {
       depois: 'After',
       ler: 'Read the case study',
       abrir: (titulo: string) => `Open the case study: ${titulo}`,
-      dica: 'Hover to see the security page',
+      abas: ['Licenses', 'Security'],
+      contas: {
+        descricao: 'Fictional records, first scattered and written in no standard way, then organized by department and license. One of them has no department.',
+        nota: 'Each record is one account. Fictional data.',
+        vazio: '(blank)',
+        depois: 'The same accounts in a single base, counted only once and split by department and license.',
+        erroTitulo: 'The error shows up',
+        erro: 'An account with no department would get lost in the spreadsheet. The dashboard flags it so it can be fixed.',
+        semSetor: 'Unassigned',
+        setores: {
+          Vendas: 'Sales', Operações: 'Operations', Atendimento: 'Support', Qualidade: 'Quality', Financeiro: 'Finance',
+          Marketing: 'Marketing', Jurídico: 'Legal', TI: 'IT', Pessoas: 'People', Compras: 'Purchasing',
+          Expedição: 'Shipping', Diretoria: 'Board',
+        } as Record<string, string>,
+      },
       ficha: (contexto: string | undefined, etapa: string, ferramentas: readonly string[]) =>
         `Built during my ${contexto ? contexto.split(' · ')[0] : 'internship'}: ${etapa.toLowerCase()} with ${lista(ferramentas, 'and')}.`,
     },
     estudos: {
       titulo: 'In progress',
       sub: "The concepts I'm developing, the tools for each one and where I already apply them, as of December 2026.",
-      agora: 'Developing now',
       proximo: 'Next step',
       onde: { hebes: "At Hebe's", geral: 'In business' },
       regra: 'Rule',
@@ -272,6 +322,7 @@ export const textos = {
     contato: {
       titulo: 'Get in touch',
       frase: "I'm looking for an internship or junior role in data analysis and BI. I live in Maringá, Brazil, and I'm open to remote or hybrid work.",
+      copiar: 'Click the email to copy it',
       copiarRotulo: 'Copy the email address',
       copiado: 'Email copied',
       erro: "Couldn't copy. Select the email and copy it.",
