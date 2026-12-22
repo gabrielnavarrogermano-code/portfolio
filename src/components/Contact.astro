@@ -4,8 +4,8 @@ import { temCurriculo } from '../lib/curriculo';
 import Secao from './Secao.astro';
 import { idiomaDe, textos } from '../i18n';
 
-// Contato: o e-mail, grande e centralizado, com a linha embaixo que se desenha quando ele aparece; clicar copia
-// o e-mail. Embaixo, os outros canais numa linha simples.
+// Contato: o e-mail, grande e alinhado à esquerda, com a linha embaixo que se desenha quando ele aparece; clicar
+// copia o e-mail. Embaixo, os outros canais como links simples, sublinhados (sem a fileira de botões).
 const tx = textos[idiomaDe(Astro.url)].contato;
 const [usuario, dominio] = site.email.split('@');
 const canais = [
@@ -35,7 +35,7 @@ const canais = [
           <li>
             <a
               href={c.href}
-              class="btn btn-linha"
+              class="ct-link"
               {...('external' in c && c.external ? { target: '_blank', rel: 'noopener' } : {})}
               {...('download' in c && c.download ? { download: site.curriculoNome } : {})}
             >
@@ -52,8 +52,8 @@ const canais = [
   .ct-corpo {
     position: relative;
     z-index: 2;
-    margin-top: 4.5rem;
-    text-align: center;
+    margin-top: 3.5rem;
+    text-align: left;
   }
 
   /* O e-mail grande; a linha embaixo se desenha do começo ao fim quando ele aparece */
@@ -65,8 +65,9 @@ const canais = [
     font-family: var(--font-display);
     font-size: clamp(1.3rem, 4.6vw, 3.6rem);
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
     overflow-wrap: anywhere;
+    text-align: left; /* é um botão: sem isso o navegador centraliza */
     color: var(--color-heading);
     cursor: pointer;
     transition: color 0.25s ease;
@@ -115,9 +116,23 @@ const canais = [
   .ct-canais {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1.2rem;
+    gap: 0.75rem 2.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .ct-link {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    text-decoration: underline;
+    text-decoration-color: var(--color-dove);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .ct-link:hover {
+    text-decoration-color: var(--color-heading);
   }
 </style>
 

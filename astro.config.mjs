@@ -11,10 +11,10 @@ export default defineConfig({
   // Fontes baixadas do Google no build e servidas pelo próprio site: sem pedido a outro domínio,
   // e com fontes de reserva ajustadas para o texto não pular quando a fonte chega.
   fonts: [
-    // A capa: sem serifa geométrica, em negrito e minúsculas, com as letras apertadas
+    // Os títulos do site todo: Bricolage Grotesque, sem serifa descontraída e atual, com cortes e curvas próprios
     {
       provider: fontProviders.google(),
-      name: 'Inter Tight',
+      name: 'Bricolage Grotesque',
       cssVariable: '--ff-grotesk',
       weights: ['500 800'],
       fallbacks: ['sans-serif'],

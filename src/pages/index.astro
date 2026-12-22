@@ -13,12 +13,15 @@ import Footer from '../components/Footer.astro';
 
 <Layout>
   <Nav />
-  <main>
-    <Hero />
-    <Presentation />
-    <Projects />
-    <Estudos />
-    <Contact />
-  </main>
+  <!-- No computador, o site anda para o lado: a rolagem move o trilho (lib/trilho.ts). No celular, desce normal. -->
+  <div class="trilho" data-trilho>
+    <main>
+      <Hero />
+      <Presentation />
+      <Projects />
+      <Estudos />
+      <Contact />
+    </main>
+  </div>
   <Footer comLinks={false} />
 </Layout>

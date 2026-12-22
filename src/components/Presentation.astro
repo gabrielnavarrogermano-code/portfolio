@@ -3,7 +3,7 @@ import Secao from './Secao.astro';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
 
-// Prazer, Gabriel: a história em três passos lado a lado (Origem, Descoberta, Agora). A linha do tempo se abre
+// Sobre mim: a história em três passos lado a lado (Origem, Descoberta, Agora). A linha do tempo se abre
 // do centro para os dois lados, com um ponto por passo que acende conforme a rolagem. Embaixo, uma ficha plana: a experiência de um lado, a formação do outro.
 // No celular, os passos ficam um embaixo do outro, com a linha do tempo na lateral esquerda. Textos em src/i18n.ts.
 const tx = textos[idiomaDe(Astro.url)].prazer;
@@ -131,7 +131,7 @@ const passos = [
     font-size: clamp(1.6rem, 2.4vw, 2.1rem);
     font-weight: 800;
     line-height: 1.05;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     color: var(--color-heading);
   }
 
@@ -188,7 +188,7 @@ const passos = [
     font-size: clamp(1.8rem, 2.8vw, 2.5rem);
     font-weight: 800;
     line-height: 1.02;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     color: var(--color-heading);
     text-wrap: balance;
   }

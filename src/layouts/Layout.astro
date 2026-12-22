@@ -65,10 +65,14 @@ const image = new URL('/og.png', Astro.site);
       import '../lib/smooth-scroll';
       import { initScrollEffects } from '../lib/reveal';
       import { iniciarAbertura } from '../lib/abre';
+      import { iniciarTrilho } from '../lib/trilho';
 
       document.addEventListener('astro:page-load', () => {
         initScrollEffects();
+        iniciarTrilho(); // no computador, o site anda para o lado
         iniciarAbertura(); // abre os títulos e as peças das seções conforme a rolagem
+        // andando para o lado, tudo já aparece pronto (a abertura é medida na rolagem para baixo)
+        if (document.documentElement.classList.contains('trilho')) document.documentElement.classList.remove('abre-js');
 
         // Desenha uma seção adiada por vez quando o navegador está ocioso, para não travar ao chegar nela rolando
         const later = [...document.querySelectorAll('.render-later')];
