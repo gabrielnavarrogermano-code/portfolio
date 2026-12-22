@@ -2,7 +2,8 @@
 import Secao from './Secao.astro';
 import { idiomaDe, textos } from '../i18n';
 
-// Em andamento: um cronograma (um Gantt sem datas) com uma linha vertical que marca hoje.
+// Em andamento: os conceitos que estou desenvolvendo (não as ferramentas soltas): cada um diz o que é, traz as
+// ferramentas dentro dele e onde já aplico. Um cronograma (um Gantt sem datas) com uma linha vertical que marca hoje.
 // - À esquerda da linha, o que estou estudando agora: a barra vem de antes (o começo esmaecido, sem data inventada),
 //   cruza a linha e continua tracejada, porque ainda não acabou.
 // - À direita, o próximo passo: só tracejado, começando depois de hoje.
@@ -29,6 +30,9 @@ const grupos = [
                 <div class="faixa-texto">
                   <h4 class="faixa-titulo">{it.titulo}</h4>
                   <p class="faixa-nota">{it.texto}</p>
+                  <ul class="faixa-ferramentas" aria-label={tx.ferramentas}>
+                    {it.ferramentas.map((f) => <li>{f}</li>)}
+                  </ul>
                 </div>
                 <span class="barra" aria-hidden="true">
                   <span class="barra-feita" />
@@ -86,7 +90,7 @@ const grupos = [
     padding-left: calc(var(--hoje) + 3rem);
   }
 
-  .grupo ul {
+  .grupo > ul {
     display: grid;
     gap: 2.5rem;
     margin-top: 1.5rem;
@@ -116,6 +120,23 @@ const grupos = [
     line-height: 1.55;
     color: var(--color-muted);
     text-wrap: pretty;
+  }
+
+  /* as ferramentas do conceito: etiquetas retas e discretas */
+  .faixa-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .faixa-ferramentas li {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-line);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-fg);
   }
 
   /* A barra: a parte feita vai da borda até a linha de hoje; o resto é o tracejado depois dela */
