@@ -106,8 +106,8 @@ export const textos = {
       abas: ['Licenças', 'Segurança'],
       // A animação dos quadrados (Contas.astro): um quadrado por conta da simulação
       contas: {
-        descricao: 'Linhas soltas de uma planilha fictícia, tortas e com campos faltando, que se organizam por setor e licença. Uma delas está sem setor.',
-        nota: 'Cada linha é uma conta. Dados fictícios.',
+        descricao: 'Contas fictícias apagadas, consultadas uma a uma, que depois se organizam por setor e licença. Uma delas está sem setor.',
+        nota: 'Cada célula é uma conta. Dados fictícios.',
         depois: 'As mesmas contas numa base só, contadas uma única vez e separadas por setor e por licença.',
         erroTitulo: 'O erro aparece',
         erro: 'Uma conta sem setor sumiria no meio da planilha. No painel, ela é apontada para ser corrigida.',
@@ -261,8 +261,8 @@ export const textos = {
       abrir: (titulo: string) => `Open the case study: ${titulo}`,
       abas: ['Licenses', 'Security'],
       contas: {
-        descricao: 'Loose rows from a fictional spreadsheet, crooked and with missing fields, that get organized by department and license. One of them has no department.',
-        nota: 'Each row is one account. Fictional data.',
+        descricao: 'Unlit fictional accounts, looked up one by one, that then get organized by department and license. One of them has no department.',
+        nota: 'Each cell is one account. Fictional data.',
         depois: 'The same accounts in a single base, counted only once and split by department and license.',
         erroTitulo: 'The error shows up',
         erro: 'An account with no department would get lost in the spreadsheet. The dashboard flags it so it can be fixed.',

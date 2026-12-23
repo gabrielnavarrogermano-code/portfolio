@@ -3,10 +3,10 @@ import { idiomaDe, textos } from '../i18n';
 import { ordemSetores, registros, SEM_SETOR } from '../lib/notebooks';
 
 // A animação do projeto: um registro por conta ativa da simulação (dados fictícios de lib/notebooks.ts, os mesmos do
-// estudo de caso). No começo, cada conta é uma linha solta de planilha: torta, com campos de larguras diferentes e alguns
-// faltando. Conforme a pessoa rola, a linha se fecha num quadrado, no setor e na licença dela, e no fim só a conta sem
-// setor fica na cor de destaque.
-// O HTML já é o resultado final (organizado, com as linhas escondidas); o script (lib/contas.ts) espalha e organiza com
+// estudo de caso). No começo, as contas são as mesmas células quebradas da pipeline, soltas e apagadas, e uma consulta
+// passa por elas uma a uma: cada conta acende e se apaga de novo, porque nada fica registrado. Conforme a pessoa rola, elas
+// se consertam e se organizam por setor e licença, e no fim só a conta sem setor fica na cor de destaque.
+// O HTML já é o resultado final (organizado, com as células quebradas escondidas); o script (lib/contas.ts) espalha e organiza com
 // transform. Sem JS ou com movimento reduzido, fica o resultado final.
 interface Props {
   antes: string;
@@ -15,15 +15,8 @@ interface Props {
 const { antes } = Astro.props;
 const { contas: tx, antes: tituloAntes, depois: tituloDepois } = textos[idiomaDe(Astro.url)].projetos;
 
-// Os campos de uma linha: nome, setor e equipamento (a licença é o quadrado colorido do fim). A largura muda de linha para
-// linha, e um campo ou outro falta. Na conta sem setor, o campo que falta é o do setor
-let semente = 5;
-const sorteio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
-const campos = (erro: boolean) =>
-  [[2.2, 1.8], [1.1, 1.5], [0.8, 1]].map(([min, sobra], i) => ({
-    largura: (min + sorteio() * sobra).toFixed(2),
-    falta: erro ? i === 1 : sorteio() < 0.13,
-  }));
+// O defeito de cada célula, como nas fontes da pipeline: 0 vazia, 1 pela metade, 2 partida, 3 no formato errado
+let n = 0;
 
 const linhas = ordemSetores
   .map((setor) => {
@@ -32,7 +25,7 @@ const linhas = ordemSetores
     const contas = registros
       .filter((r) => r.setor === setor)
       .sort((a, b) => Number(a.lic === 'Basic') - Number(b.lic === 'Basic')) // Standard primeiro, como no gráfico
-      .map((r) => ({ basic: r.lic === 'Basic', campos: campos(erro) }));
+      .map((r) => ({ basic: r.lic === 'Basic', defeito: erro ? 0 : (n++ * 7) % 4 }));
     return { nome, erro, contas };
   })
   .filter((l) => l.contas.length > 0);
@@ -49,15 +42,13 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
             {l.contas.map((c) => (
               <span class:list={['conta', c.basic && 'basic']} data-conta>
                 <i class="quadrado" />
-                <span class="registro">
-                  {c.campos.map((f) => <b class:list={[f.falta && 'falta']} style={`width:${f.largura}em`} />)}
-                  <b class="licenca" />
-                </span>
+                <span class="registro" data-defeito={c.defeito}><b /><b /></span>
               </span>
             ))}
           </div>
         ))
       }
+      <span class="consulta" data-consulta></span>
     </div>
   </div>
 
@@ -126,40 +117,77 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
     height: var(--lado);
   }
 
-  /* a linha solta, centralizada no lugar do quadrado; o tamanho (em) e a inclinação variam (lib/contas.ts) */
+  /* a célula quebrada, centralizada no lugar do quadrado; o tamanho (1em = o lado) varia (lib/contas.ts) */
   .registro {
     position: absolute;
     top: 50%;
     left: 50%;
     translate: -50% -50%;
     display: flex;
-    gap: 0.22em;
+    width: 1em;
+    height: 1em;
+    color: var(--color-conta);
     opacity: 0;
+    transition: color 1.6s ease; /* apaga devagar depois da consulta */
   }
 
   .registro b {
-    flex: none;
-    height: 0.72em;
-    background: var(--color-conta);
+    flex: 1;
+    background: currentColor;
   }
 
-  .registro b:first-child {
-    background: var(--color-fg);
+  .registro[data-defeito='0'],
+  .registro[data-defeito='1'] {
+    align-items: flex-end;
+    outline: 1.5px solid currentColor;
+    outline-offset: -1.5px;
   }
 
-  .registro .falta {
-    outline: 1px dashed var(--color-muted);
-    outline-offset: -1px;
-    background: none;
+  .registro[data-defeito='0'] b {
+    display: none;
   }
 
-  .registro .licenca {
-    width: 0.72em;
-    background: var(--color-conta-std);
+  .registro[data-defeito='1'] b {
+    height: 50%;
   }
 
-  .basic .licenca {
-    background: var(--color-conta-basic);
+  .registro[data-defeito='2'] {
+    gap: 0.16em;
+  }
+
+  .registro[data-defeito='2'] b:first-child {
+    translate: 0 -0.2em;
+  }
+
+  .registro[data-defeito='2'] b:last-child {
+    translate: 0 0.2em;
+  }
+
+  .registro[data-defeito='3'] {
+    width: 1.75em;
+    height: 0.5em;
+  }
+
+  .registro:global(.vista) {
+    color: var(--color-heading);
+    transition-duration: 0.12s;
+  }
+
+  /* a consulta: uma moldura que vai de conta em conta */
+  .consulta {
+    position: absolute;
+    top: 0;
+    left: 0;
+    --moldura: clamp(2.2rem, 9cqw, 3.4rem);
+    width: var(--moldura);
+    height: var(--moldura);
+    margin: calc(var(--moldura) / -2) 0 0 calc(var(--moldura) / -2);
+    border: 1.5px solid var(--color-heading);
+    border-radius: 4px;
+    opacity: 0;
+    transition:
+      transform 0.42s cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 0.3s ease;
   }
 
   .quadrado {
@@ -181,9 +209,9 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
     opacity: 1;
   }
 
-  /* o registro com erro já chega marcado: é o ponto desviado na limpeza do "Sobre mim" */
-  .erro .registro .falta {
-    outline: 1.5px solid var(--color-latao);
+  /* a conta com erro já chega marcada: é a desviada na limpeza do "Sobre mim" */
+  .erro .registro {
+    color: var(--color-latao);
   }
 
   .erro .quadrado {

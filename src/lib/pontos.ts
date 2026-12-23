@@ -88,7 +88,10 @@ export function iniciarPontos() {
   pontos.forEach((q) => (q.conta = -1));
   for (let i = 0; i < contas; i++) pontos[Math.floor(((i + 0.5) * pontos.length) / contas)].conta = i;
   pontos.forEach((q) => {
-    if (q.conta >= 0) [q.erro, q.repetido] = [destinos[q.conta].erro, false];
+    if (q.conta >= 0) {
+      const d = destinos[q.conta]; // o mesmo defeito e a mesma inclinação da célula em que ele vai virar
+      [q.erro, q.repetido, q.forma, q.giro] = [d.erro, false, d.defeito, 1.57 + d.giro / 0.55];
+    }
   });
 
   let L = 0, A = 0, largo = false, fimTexto = 0;
@@ -308,7 +311,7 @@ export function iniciarPontos() {
     const raio = Math.min(largura, passo * 1.3) * 0.31; // com folga entre as células, para ver cada uma
     const t1 = entre(p, 0.2, 0.46), t2 = entre(p, 0.62, 0.9), s = tempo / 1000;
     const alvos = b > 0 && contas ? ponte.alvos() : [];
-    const chegada = entre(b, 0.84, 1);
+    const chegada = entre(b, 0.92, 1);
 
     for (const q of pontos) {
       const e1 = curva(entre(t1, q.vez * 0.45, 0.55 + q.vez * 0.45));
@@ -356,7 +359,8 @@ export function iniciarPontos() {
           const espera = A * (0.5 + 0.42 * q.inicio) + Math.sin(s * 0.6 * q.ritmo + q.fase) * 8 * (1 - chegada);
           x += (alvoConta.x - x) * e;
           y += (Math.min(alvoConta.y, espera) - y) * e;
-          r += (3.2 - r) * e;
+          r += (alvoConta.lado / 4.1 - r) * curva(entre(b, 0.6, 0.86)) + (3.2 - r) * e * (1 - entre(b, 0.6, 0.86)); // chega no tamanho da célula
+          limpo = Math.min(limpo, 1 - entre(b, 0.55, 0.8)); // e volta a ser o que era antes do painel: quebrada
           // enquanto passa por cima dos textos do caminho, fica fraco; acende perto de virar o registro
           const fraco = largo ? 0.55 : 0.2;
           opaco += (fraco + (1 - fraco) * entre(b, 0.68, 0.84) - opaco) * e;
@@ -435,7 +439,7 @@ export function iniciarPontos() {
   let quadro = 0, antes = 0, limpo = true;
   const andar = (agora: number) => {
     const { saiu, b } = passagem();
-    const chegada = contas ? entre(b, 0.84, 1) : 1;
+    const chegada = contas ? entre(b, 0.92, 1) : 1;
     if (chegada !== ponte.chegada) {
       ponte.chegada = chegada;
       ponte.pedir();
