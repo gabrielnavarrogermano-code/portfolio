@@ -28,10 +28,10 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     </div>
   </div>
 
-  <dl class="etapas" aria-label={tx.ferramentas}>
+  <dl class="etapas" data-etapas-capa aria-label={tx.ferramentas}>
     {
       tx.etapas.map(([etapa, itens]) => (
-        <div>
+        <div data-etapa>
           <dt>{etapa}</dt>
           <dd>{itens}</dd>
         </div>
@@ -120,6 +120,7 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: 1.1rem 1.5rem;
+    margin-top: 1.4rem; /* a pipeline passa por cima da lista (lib/pontos.ts) */
   }
 
   .etapas dt {
@@ -222,7 +223,7 @@ const tx = textos[idiomaDe(Astro.url)].capa;
       grid-column: 1 / -1;
       grid-template-columns: repeat(5, auto);
       justify-content: space-between;
-      margin-top: 1rem;
+      margin-top: 1.8rem;
     }
 
     .capa-foto {

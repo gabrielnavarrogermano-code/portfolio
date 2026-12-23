@@ -1,9 +1,11 @@
-// O campo de pontos (components/Fluxo.astro): os dados em movimento, ligados à rolagem.
-// 1. "Chegam de formas diferentes": anéis, traços, cruzes e pontos soltos, à deriva.
-// 2. "Junto tudo numa base só": todos viram o mesmo ponto e correm num fluxo que se estreita no meio.
-// 3. "Filtrar sozinhos": o fluxo se deposita em colunas e forma um gráfico; o mouse (ou o toque) escolhe uma semana.
-// 4. A passagem para o projeto: o gráfico se desfaz, e um ponto para cada conta continua até virar o registro dela
-//    (lib/contas.ts, pela "ponte").
+// A pipeline que atravessa o site (components/Fluxo.astro), ligada à rolagem. A pessoa acompanha o dado:
+// 0. Capa: os dados entram pelas ferramentas (Coleta, Tratamento, Painéis, Automação, Estudando) e descem.
+// 1. "Chegam de formas diferentes": despejam na seção e se espalham; cada fonte tem a sua forma.
+// 2. "Extraio, limpo e junto": quatro correntes descem separadas; na limpeza viram o mesmo ponto, as repetidas somem e
+//    as com erro são desviadas; depois se juntam e se encaixam numa base só, em linhas e colunas.
+// 3. "Filtrar sozinhos": a base vira um gráfico; o mouse (ou o toque) escolhe uma semana.
+// 4. A passagem para o projeto: um ponto para cada conta continua até virar o registro dela (lib/contas.ts, pela
+//    "ponte"). O desviado na limpeza é o que chega lá sem setor.
 // O avanço segue a posição das frases, então a rolagem é sempre a do navegador. Os números do gráfico são ilustrativos.
 // Com movimento reduzido, só o gráfico pronto aparece, parado.
 import { ponte } from './contas';
@@ -30,14 +32,16 @@ const contagem = pesos.map((v) => Math.round((v / soma) * PONTOS));
 const topo = Math.max(...contagem);
 const pico = contagem.indexOf(topo);
 
-const NUVENS = [[0.18, 0.28], [0.78, 0.24], [0.52, 0.62], [0.9, 0.72], [0.35, 0.84]];
+// As quatro fontes: onde cada uma se espalha (e a forma de cada uma: ponto, anel, traço e cruz)
+const NUVENS = [[0.52, 0.3], [0.86, 0.24], [0.62, 0.74], [0.92, 0.66]];
 const pontos = contagem.flatMap((n, coluna) =>
   Array.from({ length: n }, (_, altura) => {
-    const [cx, cy] = NUVENS[Math.floor(sorteio() * NUVENS.length)];
+    const fonte = Math.floor(sorteio() * NUVENS.length);
+    const [cx, cy] = NUVENS[fonte];
     return {
       coluna, altura,
-      x: cx + espalha() * 0.34, y: cy + espalha() * 0.3, // solto
-      forma: Math.floor(sorteio() * 4), tamanho: 0.7 + sorteio() * 1.5, giro: sorteio() * 3.14,
+      x: cx + espalha() * 0.3, y: cy + espalha() * 0.34, // solto
+      forma: fonte, erro: sorteio() < 0.05, repetido: sorteio() < 0.12, sorte: sorteio(), tamanho: 0.7 + sorteio() * 1.5, giro: sorteio() * 3.14,
       fase: sorteio() * 6.28, ritmo: 0.6 + sorteio() * 0.8,
       faixa: sorteio() * 2 - 1, inicio: sorteio(), // no fluxo
       vez: sorteio(), brilho: 0.35 + sorteio() * 0.65,
@@ -46,8 +50,14 @@ const pontos = contagem.flatMap((n, coluna) =>
   }),
 );
 
-// O quanto o fluxo está aberto em cada altura do caminho (0 a 1): largo nas pontas, estreito no meio
-const abertura = (u: number) => 0.035 + 0.965 * Math.abs((u - 0.5) / 0.5) ** 1.7;
+// Os pontos da capa, que descem pelas ferramentas
+const daCapa = Array.from({ length: 150 }, () => ({
+  inicio: sorteio(), forma: Math.floor(sorteio() * 4), giro: sorteio() * 3.14, lado: sorteio() * 2 - 1, longe: sorteio(),
+  ritmo: 0.85 + sorteio() * 0.3, neon: sorteio() < 0.04,
+}));
+
+// A altura de cada etapa na pipeline, de 0 (em cima) a 1
+const LIMPAR = 0.35, JUNTAR = 0.6, BASE = 0.7;
 
 let parar: (() => void) | undefined;
 
@@ -60,15 +70,24 @@ export function iniciarPontos() {
   if (!canvas || !cena || !g) return;
   const falas = [...cena.querySelectorAll<HTMLElement>('[data-fala]')];
   const palco = document.querySelector<HTMLElement>('[data-palco]');
+  const corpo = document.querySelector<HTMLElement>('[data-corpo]');
+  const lista = document.querySelector<HTMLElement>('[data-etapas-capa]');
+  const itens = [...document.querySelectorAll<HTMLElement>('[data-etapa]')];
   const rotulo = canvas.dataset.rotulo ?? '';
+  const nomes = (canvas.dataset.etapas ?? '').split('|');
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NEON = getComputedStyle(document.documentElement).getPropertyValue('--color-latao').trim();
   const fonte = getComputedStyle(document.body).fontFamily;
+  const APOIO = getComputedStyle(document.documentElement).getPropertyValue('--color-muted').trim();
 
   // Um ponto para cada conta do projeto, tirados de todo o gráfico
-  const contas = parado ? 0 : ponte.alvos().length;
+  const destinos = parado ? [] : ponte.alvos();
+  const contas = destinos.length;
   pontos.forEach((q) => (q.conta = -1));
   for (let i = 0; i < contas; i++) pontos[Math.floor(((i + 0.5) * pontos.length) / contas)].conta = i;
+  pontos.forEach((q) => {
+    if (q.conta >= 0) [q.erro, q.repetido] = [destinos[q.conta].erro, false];
+  });
 
   let L = 0, A = 0, largo = false, fimTexto = 0;
   const medir = () => {
@@ -108,41 +127,199 @@ export function iniciarPontos() {
     return { saiu, b: saiu <= 0 ? 0 : falta <= 0 ? 1 : saiu / (saiu + falta) };
   };
 
+  // Um ponto ou uma das formas (anel, traço e cruz); t = quanto ela já virou ponto
+  const marca = (x: number, y: number, r: number, forma: number, giro: number, t: number) => {
+    g.beginPath();
+    if (t >= 0.5 || !forma) {
+      g.arc(x, y, r, 0, 6.3);
+      g.fill();
+      return;
+    }
+    const l = r * 2.6 * (1 - t * 2) + r;
+    g.lineWidth = 1.2;
+    if (forma === 1) g.arc(x, y, l * 0.72, 0, 6.3);
+    else {
+      const cx = Math.cos(giro) * l, cy = Math.sin(giro) * l;
+      g.moveTo(x - cx, y - cy);
+      g.lineTo(x + cx, y + cy);
+      if (forma === 3) {
+        g.moveTo(x + cy, y - cx);
+        g.lineTo(x - cy, y + cx);
+      }
+    }
+    g.stroke();
+  };
+
+  // O cano da capa passa ao lado das ferramentas (na coluna) ou por cima delas (quando ficam em linha)
+  const cano = () => {
+    if (!lista || itens.length < 5) return null;
+    const r = lista.getBoundingClientRect(), t = itens.map((i) => i.getBoundingClientRect().top + 13);
+    return { coluna: t[4] - t[3] > 20 && t[1] - t[0] > 20, x: r.left - 30, r, t };
+  };
+
+  // 0. Na capa, cada ferramenta faz com o dado o que o nome dela diz
+  const desenharCapa = (s: number, ate: number) => {
+    const c = cano();
+    if (!c || ate <= 0) return;
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, L, ate);
+    g.clip();
+    const { x: X, r, t } = c;
+    if (!c.coluna) {
+      // em linha: entram bagunçados pela esquerda e saem alinhados pela direita
+      const Y = r.top - 17;
+      for (const q of daCapa) {
+        const u = (q.inicio + s * 0.045 * q.ritmo) % 1, solto = 1 - curva(entre(u, 0, 0.4));
+        g.globalAlpha = 0.8 * entre(u, 0, 0.06) * (1 - entre(u, 0.92, 1));
+        g.fillStyle = g.strokeStyle = q.neon ? NEON : FUNDO;
+        marca(r.left + u * r.width, Y + q.lado * (2.5 + solto * 9), 1.4, q.forma, q.giro, entre(u, 0.3, 0.45));
+      }
+      g.restore();
+      return;
+    }
+    const inicio = t[0] - 170, fim = A + 20;
+    g.strokeStyle = FUNDO;
+    g.lineWidth = 1;
+    g.globalAlpha = 0.22;
+    g.beginPath();
+    g.moveTo(X, t[0]);
+    g.lineTo(X, t[4] - 12);
+    g.stroke();
+    g.setLineDash([4, 6]); // de "Estudando" em diante, o trecho em construção
+    g.beginPath();
+    g.moveTo(X, t[4] - 12);
+    g.lineTo(X, fim);
+    g.stroke();
+    g.setLineDash([]);
+    // Painéis: as colunas de um gráfico que sobem e descem com o que passa
+    g.fillStyle = FUNDO;
+    g.globalAlpha = 0.75;
+    for (let i = 0; i < 4; i++) {
+      const h = 5 + 13 * (0.5 + 0.5 * Math.sin(s * 0.9 + i * 1.7));
+      g.fillRect(X - 17 - i * 6, t[2] + 8 - h, 4, h);
+    }
+    for (const q of daCapa) {
+      const u = (q.inicio + s * 0.04 * q.ritmo) % 1;
+      let y = inicio + u * (fim - inicio);
+      const solto = 1 - curva(entre(y, inicio, t[0] + 6)); // Coleta: vêm de longe e entram no cano
+      let x = X + q.lado * (solto * (30 + q.longe * 80) + 4.5 - 3 * entre(y, t[1] - 10, t[1] + 12));
+      const volta = entre(y, t[3] - 15, t[3] + 15); // Automação: dão uma volta, como a rotina que se repete
+      if (volta > 0 && volta < 1) {
+        x += 11 * (Math.cos(volta * 6.283) - 1);
+        y -= 11 * Math.sin(volta * 6.283);
+      }
+      g.globalAlpha = 0.9 * entre(u, 0, 0.1) * (y > t[4] - 10 && Math.floor(y / 7) % 2 ? 0.2 : 1);
+      g.fillStyle = g.strokeStyle = q.neon ? NEON : FUNDO;
+      marca(x, y, 1.6, q.forma, q.giro, entre(y, t[1] - 8, t[1] + 14)); // Tratamento: todas viram o mesmo ponto
+    }
+    g.restore();
+  };
+
+  // O caminho de um ponto, em trechos retos, como uma tubulação: desce pela corrente da fonte dele, vira para o meio,
+  // desce junto com as outras e se distribui pela base, da coluna certa para a linha certa. O com erro vira antes.
+  const caminho = (q: (typeof pontos)[number], m: ReturnType<typeof medidas>): [number, number][] => {
+    const { topoP, alturaP, cx, w, celula, colunas, linhas, xErro } = m;
+    const em = (f: number) => topoP + f * alturaP;
+    const xf = cx + (q.forma - 1.5) * w * 0.2;
+    if (q.erro) {
+      const y = em(LIMPAR + 0.09);
+      return [[xf, em(0)], [xf, y], [xErro - q.sorte * w * 0.09, y], [xErro - q.sorte * w * 0.09, y + (0.02 + 0.07 * q.brilho) * alturaP]];
+    }
+    const deFora = q.forma === 0 || q.forma === 3;
+    const yj = em(deFora ? JUNTAR : JUNTAR - 0.065), yb = em(BASE); // as de dentro viram antes, para não se cruzarem
+    const col = Math.floor(q.sorte * colunas), lin = Math.floor((q.giro / 3.14) * linhas);
+    const x = cx + (col - (colunas - 1) / 2) * celula;
+    return [[xf, em(0)], [xf, yj], [cx, yj], [cx, yb], [x, yb], [x, yb + (lin + 1) * celula]];
+  };
+  // O lugar a uma certa distância do começo do caminho
+  const noCaminho = (c: [number, number][], d: number): [number, number] => {
+    for (let i = 1; i < c.length; i++) {
+      const [ax, ay] = c[i - 1], [bx, by] = c[i], t = Math.abs(bx - ax) + Math.abs(by - ay);
+      if (d <= t || i === c.length - 1) {
+        const k = t ? Math.min(1, d / t) : 1;
+        return [ax + (bx - ax) * k, ay + (by - ay) * k];
+      }
+      d -= t;
+    }
+    return c[0];
+  };
+
+  // 2. Onde um ponto está na pipeline. u = o avanço dele, de 0 a 1 (anda até 0,82 e depois fica no lugar)
+  const naPipeline = (q: (typeof pontos)[number], u: number, m: ReturnType<typeof medidas>) => {
+    const c = caminho(q, m);
+    const total = c.slice(1).reduce((t, [x, y], i) => t + Math.abs(x - c[i][0]) + Math.abs(y - c[i][1]), 0);
+    const d = Math.min(1, u / 0.82) * total, canto = largo ? 15 : 8;
+    // a média de três lugares próximos arredonda os cantos
+    const [a, b, e] = [noCaminho(c, Math.max(0, d - canto)), noCaminho(c, d), noCaminho(c, Math.min(total, d + canto))];
+    const f = (b[1] - m.topoP) / m.alturaP;
+    const limpo = b[0] !== c[0][0] ? 1 : entre(f, LIMPAR - 0.02, LIMPAR + 0.03);
+    const chegou = entre(d, total - 40, total);
+    const folga = q.faixa * m.w * (0.05 - 0.04 * curva(limpo)) * (1 - chegou);
+    let opaco = entre(u, 0, 0.04) * (1 - entre(u, 0.96, 1));
+    if (q.repetido) opaco *= 1 - entre(d, (LIMPAR - 0.01) * m.alturaP, (LIMPAR + 0.05) * m.alturaP);
+    return {
+      x: (a[0] + b[0] + e[0]) / 3 + folga + Math.sin(f * 22 + q.fase) * 7 * (1 - limpo),
+      y: (a[1] + b[1] + e[1]) / 3 + folga * limpo,
+      limpo, opaco, corre: 1 - chegou,
+    };
+  };
+  const medidas = () => {
+    const { x0, x1 } = area(), w = x1 - x0;
+    return largo
+      ? { topoP: -A * 0.02, alturaP: A, cx: x0 + w / 2 + 22, w, celula: Math.min(19, A * 0.024), colunas: Math.floor((w * 0.62) / 19), linhas: 9, xErro: x1, x0 }
+      : { topoP: 40, alturaP: A * 0.53, cx: x0 + w / 2 + 26, w, celula: 10, colunas: 19, linhas: 9, xErro: x1, x0 };
+  };
+
   const desenhar = (tempo: number, saiu: number, b: number) => {
     g.clearRect(0, 0, L, A);
+    const oy = Math.max(0, corpo?.getBoundingClientRect().top ?? 0); // o quanto a seção ainda não subiu
+    if (oy > 0 && !parado) desenharCapa(tempo / 1000, oy);
+    if (oy >= A) return;
+    const entrada = parado ? 1 : 1 - oy / A;
+    const boca = oy > 0 ? cano() : null; // por onde os dados da capa caem na seção
+    const xBoca = boca ? (boca.coluna ? boca.x : boca.r.right) : L / 2;
+    const pipe = medidas();
     const { x0, x1, y0, y1 } = area();
     const largura = (x1 - x0) / COLUNAS, passo = Math.min((y1 - y0) / topo, largura * 0.95);
     const raio = Math.min(largura, passo * 1.3) * 0.36;
     const t1 = entre(p, 0.2, 0.46), t2 = entre(p, 0.62, 0.9), s = tempo / 1000;
     const alvos = b > 0 && contas ? ponte.alvos() : [];
-    const acima = canvas.getBoundingClientRect().top;
     const chegada = entre(b, 0.84, 1);
-    const inicioFluxo = largo ? fimTexto : -L * 0.05, larguraFluxo = largo ? L * 1.04 - inicioFluxo : L * 1.1;
 
     for (const q of pontos) {
       const e1 = curva(entre(t1, q.vez * 0.45, 0.55 + q.vez * 0.45));
       const ordem = (q.coluna / COLUNAS) * 0.45;
       const e2 = curva(entre(t2, ordem, 0.55 + ordem));
 
-      let x = 0, y = 0, inclina = 0, ab = 1;
+      let x = 0, y = 0, limpo = 1, corre = 0, surge = 1, u = 0;
       if (e2 < 1) {
-        const sx = q.x * L + Math.sin(s * 0.25 * q.ritmo + q.fase) * 16;
+        const sx = (largo ? q.x : (q.x - 0.34) * 1.35) * L + Math.sin(s * 0.25 * q.ritmo + q.fase) * 16;
         const sy = q.y * A * (largo ? 1 : 0.62) + Math.cos(s * 0.21 * q.ritmo + q.fase) * 14;
-        const u = (q.inicio + s * 0.035 * q.ritmo) % 1;
-        ab = abertura(u);
-        const meia = (y1 - y0) * 0.56;
-        inclina = (q.faixa * (ab - abertura(u - 0.02)) * meia) / (larguraFluxo * 0.02);
-        x = sx + (inicioFluxo + u * larguraFluxo - sx) * e1;
-        y = sy + ((y0 + y1) / 2 + q.faixa * ab * meia - sy) * e1;
+        u = (q.inicio + s * 0.034 * q.ritmo) % 1;
+        const n = naPipeline(q, u, pipe);
+        x = sx + (n.x - sx) * e1;
+        y = sy + (n.y - sy) * e1;
+        limpo = Math.max(n.limpo * e1, e2);
+        corre = n.corre * entre(e1, 0.93, 1) * (1 - entre(e2, 0, 0.06)); // só com a pipeline já formada
+        surge = 1 - (1 - n.opaco) * e1 * (1 - e2);
+        if (entrada < 1) {
+          // o que saiu da capa despeja pela mesma boca e se espalha
+          const e = curva(entre(entrada, q.vez * 0.5, 0.5 + q.vez * 0.5));
+          x = xBoca + (x - xBoca) * e;
+          y *= e;
+          surge *= entre(e, 0, 0.12);
+        }
       }
       const gx = x0 + (q.coluna + 0.5) * largura, gy = y1 - (q.altura + 0.5) * passo;
       x += (gx - x) * e2;
       y += (gy - y) * e2;
 
       const destaque = q.coluna === (escolhida >= 0 ? escolhida : pico);
-      let cor = (e2 > 0.6 && destaque) || (e1 * (1 - e2) > 0.5 && q.vez > 0.93) ? NEON : FUNDO;
+      let cor = (e2 > 0.6 && destaque) || (q.erro && limpo > 0.3 && e2 < 0.6) ? NEON : FUNDO;
       let opaco = q.brilho * (1 - e1) + e1 * (0.45 + 0.55 * q.brilho);
       opaco += (1 - opaco) * e2 * 0.92;
+      opaco *= surge;
       if (e2 > 0.6 && escolhida >= 0 && !destaque) opaco *= 0.38;
       if (largo && e2 < 1) opaco *= 0.14 + 0.86 * entre(x, fimTexto - L * 0.1, fimTexto + L * 0.05); // atrás das frases, quase some
       if (!largo && e2 < 1) opaco *= 1 - entre(y, A * 0.46, A * 0.56); // no celular, as frases ficam embaixo
@@ -155,13 +332,14 @@ export function iniciarPontos() {
           const e = curva(entre(b, q.vez * 0.2, 0.7 + q.vez * 0.2));
           const espera = A * (0.5 + 0.42 * q.inicio) + Math.sin(s * 0.6 * q.ritmo + q.fase) * 8 * (1 - chegada);
           x += (alvoConta.x - x) * e;
-          y += (Math.min(alvoConta.y - acima, espera) - y) * e;
+          y += (Math.min(alvoConta.y, espera) - y) * e;
           r += (3.2 - r) * e;
           // enquanto passa por cima dos textos do caminho, fica fraco; acende perto de virar o registro
           const fraco = largo ? 0.55 : 0.2;
           opaco += (fraco + (1 - fraco) * entre(b, 0.68, 0.84) - opaco) * e;
           opaco *= 1 - chegada;
-          if (e > 0.3) cor = FUNDO;
+          if (e > 0.3) cor = alvoConta.erro ? NEON : FUNDO;
+          if (alvoConta.erro) [r, opaco] = [r + 1.4 * e, (1 - chegada) * Math.max(opaco, 0.9 * e)];
         } else {
           const cai = entre(saiu, q.vez * A * 0.14, A * (0.28 + q.vez * 0.14));
           if (cai >= 1) continue;
@@ -172,38 +350,45 @@ export function iniciarPontos() {
 
       g.globalAlpha = opaco;
       g.fillStyle = g.strokeStyle = cor;
-      if (e1 < 0.5 && q.forma) {
-        // formas diferentes (anel, traço e cruz), que encolhem até virar o mesmo ponto
-        const l = r * 2.6 * (1 - e1 * 2) + r;
-        g.lineWidth = 1.2;
-        g.beginPath();
-        if (q.forma === 1) g.arc(x, y, l * 0.72, 0, 6.3);
-        else {
-          const cx = Math.cos(q.giro) * l, cy = Math.sin(q.giro) * l;
-          g.moveTo(x - cx, y - cy);
-          g.lineTo(x + cx, y + cy);
-          if (q.forma === 3) {
-            g.moveTo(x + cy, y - cx);
-            g.lineTo(x - cy, y + cx);
-          }
-        }
-        g.stroke();
-        continue;
-      }
-      // no fluxo, um rastro na direção em que o ponto corre, mais longo onde o caminho aperta
-      const rastro = e1 * (1 - e2) ** 2 * (8 + 26 * (1 - ab) * q.ritmo);
-      if (rastro > 2) {
-        g.globalAlpha = opaco * 0.42;
-        g.lineWidth = r * 1.1;
+      y += oy;
+      if (y < oy) continue;
+      // na pipeline, um rastro mostra de onde o ponto veio
+      if (corre > 0.3 && u > 0.02) {
+        const a = naPipeline(q, u - 0.011, pipe);
+        g.globalAlpha = opaco * 0.4 * corre;
+        g.lineWidth = r;
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x - rastro, y - rastro * inclina);
+        g.lineTo(a.x, a.y + oy);
         g.stroke();
         g.globalAlpha = opaco;
       }
+      marca(x, y, r, q.forma, q.giro, limpo);
+    }
+
+    // o nome de cada etapa, enquanto a frase dela está na tela
+    const nomeado = entre(p, 0.4, 0.48) * (1 - entre(p, 0.6, 0.68)) * (parado ? 0 : 1);
+    if (nomeado > 0) {
+      const em = (f: number) => pipe.topoP + f * pipe.alturaP;
+      g.globalAlpha = nomeado;
+      g.font = `600 ${largo ? 15 : 13}px ${fonte}`;
+      g.textAlign = 'left';
+      g.fillStyle = APOIO;
+      [0.15, LIMPAR, JUNTAR - 0.03, BASE + 0.1].forEach((f, i) => g.fillText(nomes[i], pipe.x0, em(f) + 5));
+      g.fillStyle = NEON;
+      g.textAlign = 'right';
+      g.fillText(nomes[4], pipe.xErro, em(LIMPAR + 0.23));
+      // a peneira da limpeza: um traço embaixo de cada corrente
+      g.strokeStyle = APOIO;
+      g.globalAlpha = nomeado * 0.5;
+      g.lineWidth = 1;
       g.beginPath();
-      g.arc(x, y, r, 0, 6.3);
-      g.fill();
+      for (let k = 0; k < 4; k++) {
+        const c = pipe.cx + (k - 1.5) * pipe.w * 0.2;
+        g.moveTo(c - pipe.w * 0.07, em(LIMPAR));
+        g.lineTo(c + pipe.w * 0.07, em(LIMPAR));
+      }
+      g.stroke();
     }
 
     const pronto = entre(p, 0.9, 0.97) * (1 - entre(saiu, 0, A * 0.14));
@@ -233,7 +418,7 @@ export function iniciarPontos() {
       ponte.pedir();
     }
     // fora da cena e da passagem, nada roda
-    if (canvas.getBoundingClientRect().top > innerHeight || b >= 1 || (!contas && saiu > A)) {
+    if (b >= 1 || (!contas && saiu > A)) {
       if (!limpo) g.clearRect(0, 0, L, A);
       limpo = true;
       quadro = antes = 0;
@@ -252,7 +437,7 @@ export function iniciarPontos() {
   const filtrar = (e: PointerEvent) => {
     if (!quadro || p < 0.88) return;
     const { x0, x1, y0, y1 } = area();
-    const y = e.clientY - canvas.getBoundingClientRect().top;
+    const y = e.clientY;
     const k = Math.floor(((e.clientX - x0) / (x1 - x0)) * COLUNAS);
     escolhida = k >= 0 && k < COLUNAS && y > y0 - 60 && y < y1 + 40 ? k : -1;
   };

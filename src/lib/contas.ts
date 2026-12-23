@@ -19,7 +19,7 @@ const rgb = (c: Cor) => `rgb(${c.map(Math.round).join(' ')})`;
 // quanto ele já apareceu (0 a 1, quem manda é o ponto que vira o registro). Sem os pontos, fica 1.
 export const ponte = {
   chegada: 1,
-  alvos: (): { x: number; y: number }[] => [],
+  alvos: (): { x: number; y: number; erro: boolean }[] => [],
   pedir: () => {},
 };
 
@@ -141,7 +141,7 @@ export function iniciarContas() {
   ponte.pedir = pedir;
   ponte.alvos = () => {
     const r = palco.getBoundingClientRect(), meio = contas[0].el.offsetWidth / 2;
-    return contas.map((c) => ({ x: r.left + c.el.offsetLeft + c.dx + meio, y: r.top + c.el.offsetTop + c.dy + meio }));
+    return contas.map((c) => ({ x: r.left + c.el.offsetLeft + c.dx + meio, y: r.top + c.el.offsetTop + c.dy + meio, erro: c.erro }));
   };
 
   const controller = new AbortController();

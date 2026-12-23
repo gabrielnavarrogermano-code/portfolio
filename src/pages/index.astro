@@ -17,14 +17,13 @@ import Footer from '../components/Footer.astro';
   <main>
     <Hero />
     <div class="corpo" data-corpo>
-      <!-- os pontos do "Sobre mim" continuam até virar os registros do projeto -->
-      <Fluxo>
-        <Presentation />
-        <Projects />
-      </Fluxo>
+      <Presentation />
+      <Projects />
       <Estudos />
       <Contact />
     </div>
+    <!-- a pipeline: os dados saem das ferramentas da capa e só param nos registros do projeto -->
+    <Fluxo />
   </main>
   <Footer comLinks={false} />
 </Layout>

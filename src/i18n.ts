@@ -86,6 +86,8 @@ export const textos = {
       dicaMouse: 'Passe o mouse no gráfico para filtrar uma semana.',
       dicaToque: 'Toque no gráfico para filtrar uma semana.',
       rotulo: 'semana {s}: {n} registros', // {s} = a semana, {n} = quantos registros
+      // As etapas escritas ao lado da pipeline, no computador e no celular
+      etapasFluxo: ['extrair', 'limpar', 'juntar', 'base única', 'com erro'],
       experiencia: 'Experiência',
       atual: 'Atual',
       cargo: 'Estagiário de TI',
@@ -243,6 +245,7 @@ export const textos = {
       dicaMouse: 'Hover over the chart to filter one week.',
       dicaToque: 'Tap the chart to filter one week.',
       rotulo: 'week {s}: {n} records', // {s} = a semana, {n} = quantos registros
+      etapasFluxo: ['extract', 'clean', 'join', 'single base', 'with errors'],
       experiencia: 'Experience',
       atual: 'Current',
       cargo: 'IT Intern',
