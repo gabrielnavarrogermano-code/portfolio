@@ -1,7 +1,7 @@
 // A animação do projeto (components/Contas.astro): cada registro solto é uma conta fictícia da simulação.
 // - O lugar de cada conta no HTML é o final (na linha do setor dela). O script calcula um lugar espalhado e a leva de um
 //   ao outro com transform, então nada muda de tamanho nem empurra a página.
-// - No caminho, o texto do registro some e, depois dele, o quadrado cresce no lugar.
+// - No caminho, a linha solta some e, depois dela, o quadrado cresce no lugar.
 // - O avanço (0 a 1) segue o texto: quando "Depois" chega na altura de leitura, as contas estão organizadas; quando
 //   "O erro aparece" chega, só a conta sem setor fica na cor de destaque.
 // - A rolagem é a do navegador; só o avanço é amaciado, para a roda do mouse não dar trancos.
@@ -66,8 +66,7 @@ export function iniciarContas() {
     c.tremX = sorteio() - 0.5;
     c.tremY = sorteio() - 0.5;
     c.tamanho = sorteio() ** 2; // poucos grandes, muitos pequenos
-    c.brilho = c.erro ? 1 : 0.45 + 0.55 * sorteio();
-    c.registro.style.fontWeight = c.tamanho > 0.36 ? '300' : '500';
+    c.brilho = c.erro ? 1 : 0.5 + 0.5 * sorteio();
   });
 
   // Quanto cada conta se desloca do lugar final até o espalhado. offsetLeft/Top não contam o transform
@@ -81,7 +80,7 @@ export function iniciarContas() {
     const [menor, sobra, tremor] = largura < 480 ? [10.5, 4, 0.12] : [13, 11, 0.34];
     const tamanhos = contas.map((c) => menor + c.tamanho * sobra);
     contas.forEach((c, i) => (c.registro.style.fontSize = `${tamanhos[i]}px`));
-    // texto mais largo que a coluna encolhe até caber, para não atropelar o vizinho
+    // linha mais larga que a coluna encolhe até caber, para não atropelar o vizinho
     const larguras = contas.map((c) => c.registro.offsetWidth);
     contas.forEach((c, i) => {
       if (larguras[i] > cw * 0.92) c.registro.style.fontSize = `${(tamanhos[i] * cw * 0.92) / larguras[i]}px`;
@@ -89,7 +88,7 @@ export function iniciarContas() {
     for (const c of contas) {
       const coluna = c.sorte % colunas;
       const meio = c.registro.offsetWidth / 2;
-      // o texto nunca passa das bordas; as colunas alternam a altura para não formar fileiras
+      // a linha nunca passa das bordas; as colunas alternam a altura para não formar fileiras
       const x = Math.min(largura - meio, Math.max(meio, (coluna + 0.5 + c.tremX * tremor) * cw));
       const y = (Math.floor(c.sorte / colunas) + 0.5 + c.tremY * 0.45 + (coluna % 2 ? 0.22 : -0.22)) * ch;
       c.dx = x0 + x - lado / 2 - c.el.offsetLeft;
@@ -106,7 +105,7 @@ export function iniciarContas() {
       const some = curva(entre(t, 0.12, 0.5)), nasce = entre(t, 0.42, 1);
       c.el.style.transform = t === 1 ? '' : `translate(${c.dx * (1 - t)}px, ${c.dy * (1 - t)}px)`;
       c.registro.style.opacity = String(c.brilho * (1 - some) * ponte.chegada);
-      c.registro.style.transform = `scale(${1 - 0.35 * some})`;
+      c.registro.style.transform = `rotate(${c.tremX * 22 * (1 - some)}deg) scale(${1 - 0.5 * some}, 1)`;
       c.quadrado.style.transform = `scale(${0.3 + 0.7 * curva(nasce)})`;
       c.quadrado.style.opacity = String(entre(t, 0.42, 0.75) * (c.erro ? 1 : 1 - 0.45 * foco));
       const base = mistura(SOLTA, c.cor, t);

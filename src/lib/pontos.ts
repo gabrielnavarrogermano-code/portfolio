@@ -6,6 +6,8 @@
 // 3. "Filtrar sozinhos": a base vira um gráfico; o mouse (ou o toque) escolhe uma semana.
 // 4. A passagem para o projeto: um ponto para cada conta continua até virar o registro dela (lib/contas.ts, pela
 //    "ponte"). O desviado na limpeza é o que chega lá sem setor.
+// A peça é sempre a mesma, uma célula de planilha: chega quebrada (vazia, pela metade, partida ou no formato errado),
+// a limpeza a conserta, e ela é o quadrado do gráfico, da conta no projeto e do ponto do logo.
 // O avanço segue a posição das frases, então a rolagem é sempre a do navegador. Os números do gráfico são ilustrativos.
 // Com movimento reduzido, só o gráfico pronto aparece, parado.
 import { ponte } from './contas';
@@ -32,7 +34,7 @@ const contagem = pesos.map((v) => Math.round((v / soma) * PONTOS));
 const topo = Math.max(...contagem);
 const pico = contagem.indexOf(topo);
 
-// As quatro fontes: onde cada uma se espalha (e a forma de cada uma: ponto, anel, traço e cruz)
+// As quatro fontes: onde cada uma se espalha (e o defeito de cada uma: célula vazia, pela metade, partida ou no formato errado)
 const NUVENS = [[0.52, 0.3], [0.86, 0.24], [0.62, 0.74], [0.92, 0.66]];
 const pontos = contagem.flatMap((n, coluna) =>
   Array.from({ length: n }, (_, altura) => {
@@ -127,27 +129,48 @@ export function iniciarPontos() {
     return { saiu, b: saiu <= 0 ? 0 : falta <= 0 ? 1 : saiu / (saiu + falta) };
   };
 
-  // Um ponto ou uma das formas (anel, traço e cruz); t = quanto ela já virou ponto
-  const marca = (x: number, y: number, r: number, forma: number, giro: number, t: number) => {
+  // Um retângulo girado, a partir do centro
+  const quadro4 = (x: number, y: number, l: number, a: number, c: number, s: number) => {
+    const [lx, ly, ax, ay] = [(l / 2) * c, (l / 2) * s, (-a / 2) * s, (a / 2) * c];
     g.beginPath();
-    if (t >= 0.5 || !forma) {
-      g.arc(x, y, r, 0, 6.3);
-      g.fill();
+    g.moveTo(x - lx - ax, y - ly - ay);
+    g.lineTo(x + lx - ax, y + ly - ay);
+    g.lineTo(x + lx + ax, y + ly + ay);
+    g.lineTo(x - lx + ax, y - ly + ay);
+    g.closePath();
+  };
+  // Uma célula. t = quanto ela já foi consertada: em 0 está torta e com o defeito da fonte dela; em 1 é um quadrado
+  const marca = (x: number, y: number, r: number, defeito: number, giro: number, t: number) => {
+    if (t >= 1) {
+      g.fillRect(x - r, y - r, r * 2, r * 2);
       return;
     }
-    const l = r * 2.6 * (1 - t * 2) + r;
-    g.lineWidth = 1.2;
-    if (forma === 1) g.arc(x, y, l * 0.72, 0, 6.3);
-    else {
-      const cx = Math.cos(giro) * l, cy = Math.sin(giro) * l;
-      g.moveTo(x - cx, y - cy);
-      g.lineTo(x + cx, y + cy);
-      if (forma === 3) {
-        g.moveTo(x + cy, y - cx);
-        g.lineTo(x - cy, y + cx);
+    const k = 1 - t, lado = r * (2 + 2.1 * k), ang = (giro - 1.57) * 0.55 * k, c = Math.cos(ang), s = Math.sin(ang);
+    const opaco = g.globalAlpha;
+    g.lineWidth = 1.1;
+    if (defeito === 0 || defeito === 1) {
+      // vazia, ou preenchida só até a metade
+      quadro4(x, y, lado, lado, c, s);
+      g.globalAlpha = opaco * k;
+      g.stroke();
+      g.globalAlpha = opaco;
+      const cheio = defeito ? 0.5 + 0.5 * t : t, d = (lado * (1 - cheio)) / 2;
+      if (cheio > 0.02) {
+        quadro4(x - d * s, y + d * c, lado, lado * cheio, c, s);
+        g.fill();
       }
+    } else if (defeito === 2) {
+      // partida em duas metades desencontradas
+      const dx = lado * (0.25 + 0.14 * k), dy = lado * 0.3 * k;
+      quadro4(x - dx * c + dy * s, y - dx * s - dy * c, lado / 2, lado, c, s);
+      g.fill();
+      quadro4(x + dx * c - dy * s, y + dx * s + dy * c, lado / 2, lado, c, s);
+      g.fill();
+    } else {
+      // no formato errado: larga e baixa
+      quadro4(x, y, lado * (1 + 0.75 * k), lado * (1 - 0.5 * k), c, s);
+      g.fill();
     }
-    g.stroke();
   };
 
   // O cano da capa passa ao lado das ferramentas (na coluna) ou por cima delas (quando ficam em linha)
@@ -211,7 +234,7 @@ export function iniciarPontos() {
       }
       g.globalAlpha = 0.9 * entre(u, 0, 0.1) * (y > t[4] - 10 && Math.floor(y / 7) % 2 ? 0.2 : 1);
       g.fillStyle = g.strokeStyle = q.neon ? NEON : FUNDO;
-      marca(x, y, 1.6, q.forma, q.giro, entre(y, t[1] - 8, t[1] + 14)); // Tratamento: todas viram o mesmo ponto
+      marca(x, y, 1.7, q.forma, q.giro, entre(y, t[1] - 8, t[1] + 14)); // Tratamento: todas viram o mesmo ponto
     }
     g.restore();
   };
@@ -282,7 +305,7 @@ export function iniciarPontos() {
     const pipe = medidas();
     const { x0, x1, y0, y1 } = area();
     const largura = (x1 - x0) / COLUNAS, passo = Math.min((y1 - y0) / topo, largura * 0.95);
-    const raio = Math.min(largura, passo * 1.3) * 0.36;
+    const raio = Math.min(largura, passo * 1.3) * 0.31; // com folga entre as células, para ver cada uma
     const t1 = entre(p, 0.2, 0.46), t2 = entre(p, 0.62, 0.9), s = tempo / 1000;
     const alvos = b > 0 && contas ? ponte.alvos() : [];
     const chegada = entre(b, 0.84, 1);
@@ -323,7 +346,7 @@ export function iniciarPontos() {
       if (e2 > 0.6 && escolhida >= 0 && !destaque) opaco *= 0.38;
       if (largo && e2 < 1) opaco *= 0.14 + 0.86 * entre(x, fimTexto - L * 0.1, fimTexto + L * 0.05); // atrás das frases, quase some
       if (!largo && e2 < 1) opaco *= 1 - entre(y, A * 0.46, A * 0.56); // no celular, as frases ficam embaixo
-      let r = (q.tamanho * (largo ? 1.15 : 0.8) * (1 - e1) + (1.2 + q.vez * 0.7) * e1) * (1 - e2) + raio * e2;
+      let r = (q.tamanho * (largo ? 1.15 : 0.8) * (1 - e1) + (1.15 + q.vez * 0.55) * e1) * (1 - e2) + raio * e2;
 
       if (saiu > 0) {
         const alvoConta = q.conta >= 0 ? alvos[q.conta] : undefined;
@@ -363,7 +386,7 @@ export function iniciarPontos() {
         g.stroke();
         g.globalAlpha = opaco;
       }
-      marca(x, y, r, q.forma, q.giro, limpo);
+      marca(x, y, r, q.erro ? 0 : q.forma, q.giro, q.erro && saiu <= 0 ? e2 : q.conta >= 0 && q.erro ? 0 : limpo); // a com erro segue vazia
     }
 
     // o nome de cada etapa, enquanto a frase dela está na tela

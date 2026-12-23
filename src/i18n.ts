@@ -82,7 +82,7 @@ export const textos = {
         'Extraio, limpo e junto tudo numa base só. É a etapa que quero aprofundar, com engenharia de dados.',
         'No fim, viram painéis que os gestores conseguem filtrar sozinhos para tomar decisões.',
       ],
-      desenho: 'Pontos soltos, de formas diferentes, que se juntam num fluxo e formam um gráfico ilustrativo por semana',
+      desenho: 'Células de planilha quebradas que passam por uma pipeline, são limpas, juntam-se numa base e formam um gráfico ilustrativo por semana',
       dicaMouse: 'Passe o mouse no gráfico para filtrar uma semana.',
       dicaToque: 'Toque no gráfico para filtrar uma semana.',
       rotulo: 'semana {s}: {n} registros', // {s} = a semana, {n} = quantos registros
@@ -106,9 +106,8 @@ export const textos = {
       abas: ['Licenças', 'Segurança'],
       // A animação dos quadrados (Contas.astro): um quadrado por conta da simulação
       contas: {
-        descricao: 'Registros fictícios, primeiro soltos e escritos sem padrão, depois organizados por setor e licença. Um deles está sem setor.',
-        nota: 'Cada registro é uma conta. Dados fictícios.',
-        vazio: '(vazio)', // como a conta sem setor aparece no começo
+        descricao: 'Linhas soltas de uma planilha fictícia, tortas e com campos faltando, que se organizam por setor e licença. Uma delas está sem setor.',
+        nota: 'Cada linha é uma conta. Dados fictícios.',
         depois: 'As mesmas contas numa base só, contadas uma única vez e separadas por setor e por licença.',
         erroTitulo: 'O erro aparece',
         erro: 'Uma conta sem setor sumiria no meio da planilha. No painel, ela é apontada para ser corrigida.',
@@ -241,7 +240,7 @@ export const textos = {
         'I extract, clean and bring it all into a single base. This is the stage I want to go deeper into, with data engineering.',
         'In the end, it becomes dashboards that managers can filter on their own to make decisions.',
       ],
-      desenho: 'Loose marks of different shapes that join into a stream and form an illustrative chart by week',
+      desenho: 'Broken spreadsheet cells that go through a pipeline, get cleaned, join into a single base and form an illustrative chart by week',
       dicaMouse: 'Hover over the chart to filter one week.',
       dicaToque: 'Tap the chart to filter one week.',
       rotulo: 'week {s}: {n} records', // {s} = a semana, {n} = quantos registros
@@ -262,9 +261,8 @@ export const textos = {
       abrir: (titulo: string) => `Open the case study: ${titulo}`,
       abas: ['Licenses', 'Security'],
       contas: {
-        descricao: 'Fictional records, first scattered and written in no standard way, then organized by department and license. One of them has no department.',
-        nota: 'Each record is one account. Fictional data.',
-        vazio: '(blank)',
+        descricao: 'Loose rows from a fictional spreadsheet, crooked and with missing fields, that get organized by department and license. One of them has no department.',
+        nota: 'Each row is one account. Fictional data.',
         depois: 'The same accounts in a single base, counted only once and split by department and license.',
         erroTitulo: 'The error shows up',
         erro: 'An account with no department would get lost in the spreadsheet. The dashboard flags it so it can be fixed.',

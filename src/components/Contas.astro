@@ -1,13 +1,13 @@
 ---
 import { idiomaDe, textos } from '../i18n';
-import { ordemSetores, registros, SEM_SETOR, type Rec } from '../lib/notebooks';
+import { ordemSetores, registros, SEM_SETOR } from '../lib/notebooks';
 
 // A animação do projeto: um registro por conta ativa da simulação (dados fictícios de lib/notebooks.ts, os mesmos do
-// estudo de caso). No começo, os dados aparecem soltos e escritos cada um de um jeito, como chegam de verdade
-// ("VENDAS", "Vend.", "Std.", "(vazio)"). Conforme a pessoa rola, cada registro se condensa num quadrado, no setor e na
-// licença dele, e no fim só a conta sem setor fica na cor de destaque.
-// O HTML já é o resultado final (organizado, com os registros escondidos); o script (lib/contas.ts) espalha e organiza
-// com transform. Sem JS ou com movimento reduzido, fica o resultado final.
+// estudo de caso). No começo, cada conta é uma linha solta de planilha: torta, com campos de larguras diferentes e alguns
+// faltando. Conforme a pessoa rola, a linha se fecha num quadrado, no setor e na licença dela, e no fim só a conta sem
+// setor fica na cor de destaque.
+// O HTML já é o resultado final (organizado, com as linhas escondidas); o script (lib/contas.ts) espalha e organiza com
+// transform. Sem JS ou com movimento reduzido, fica o resultado final.
 interface Props {
   antes: string;
 }
@@ -15,22 +15,16 @@ interface Props {
 const { antes } = Astro.props;
 const { contas: tx, antes: tituloAntes, depois: tituloDepois } = textos[idiomaDe(Astro.url)].projetos;
 
-// O registro bagunçado de uma conta: um dado dela (nome, setor, licença, equipamento ou e-mail), escrito sem padrão
-const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const licencas = {
-  Standard: ['Std.', '365 STANDARD', 'standard', 'M365 Standard', 'Business Std'],
-  Basic: ['basic', 'M365 Basic', 'BASIC', 'Bas.', '365 basico'],
-};
-const baguncar = (r: Rec, nomeSetor: string, i: number) => {
-  if (r.setor === SEM_SETOR) return tx.vazio;
-  const [primeiro, ultimo = ''] = [r.nome.split(' ')[0], r.nome.split(' ').at(-1)];
-  const nome = [`${primeiro} ${ultimo[0]}.`, r.nome.toUpperCase(), semAcento(r.nome).toLowerCase(), `${primeiro[0]}. ${ultimo}`][i % 4];
-  const setor = [nomeSetor.toUpperCase(), `${nomeSetor.slice(0, 4)}.`, semAcento(nomeSetor).toLowerCase(), nomeSetor][Math.floor(i / 2) % 4];
-  const email = `${r.email.split('@')[0]}@…`;
-  return [setor, licencas[r.lic][Math.floor(i / 6) % 5], nome, setor, r.pc || nome, email][i % 6];
-};
+// Os campos de uma linha: nome, setor e equipamento (a licença é o quadrado colorido do fim). A largura muda de linha para
+// linha, e um campo ou outro falta. Na conta sem setor, o campo que falta é o do setor
+let semente = 5;
+const sorteio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+const campos = (erro: boolean) =>
+  [[2.2, 1.8], [1.1, 1.5], [0.8, 1]].map(([min, sobra], i) => ({
+    largura: (min + sorteio() * sobra).toFixed(2),
+    falta: erro ? i === 1 : sorteio() < 0.13,
+  }));
 
-let n = 0;
 const linhas = ordemSetores
   .map((setor) => {
     const erro = setor === SEM_SETOR;
@@ -38,7 +32,7 @@ const linhas = ordemSetores
     const contas = registros
       .filter((r) => r.setor === setor)
       .sort((a, b) => Number(a.lic === 'Basic') - Number(b.lic === 'Basic')) // Standard primeiro, como no gráfico
-      .map((r) => ({ basic: r.lic === 'Basic', registro: baguncar(r, nome, n++) }));
+      .map((r) => ({ basic: r.lic === 'Basic', campos: campos(erro) }));
     return { nome, erro, contas };
   })
   .filter((l) => l.contas.length > 0);
@@ -55,7 +49,10 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
             {l.contas.map((c) => (
               <span class:list={['conta', c.basic && 'basic']} data-conta>
                 <i class="quadrado" />
-                <span class="registro">{c.registro}</span>
+                <span class="registro">
+                  {c.campos.map((f) => <b class:list={[f.falta && 'falta']} style={`width:${f.largura}em`} />)}
+                  <b class="licenca" />
+                </span>
               </span>
             ))}
           </div>
@@ -129,17 +126,40 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
     height: var(--lado);
   }
 
-  /* o dado solto, centralizado no lugar do quadrado; o tamanho e o peso variam (lib/contas.ts) */
+  /* a linha solta, centralizada no lugar do quadrado; o tamanho (em) e a inclinação variam (lib/contas.ts) */
   .registro {
     position: absolute;
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    font-family: var(--font-display);
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--color-heading);
+    display: flex;
+    gap: 0.22em;
     opacity: 0;
+  }
+
+  .registro b {
+    flex: none;
+    height: 0.72em;
+    background: var(--color-conta);
+  }
+
+  .registro b:first-child {
+    background: var(--color-fg);
+  }
+
+  .registro .falta {
+    outline: 1px dashed var(--color-muted);
+    outline-offset: -1px;
+    background: none;
+  }
+
+  .registro .licenca {
+    width: 0.72em;
+    background: var(--color-conta-std);
+  }
+
+  .basic .licenca {
+    background: var(--color-conta-basic);
   }
 
   .quadrado {
@@ -162,8 +182,8 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
   }
 
   /* o registro com erro já chega marcado: é o ponto desviado na limpeza do "Sobre mim" */
-  .erro .registro {
-    color: var(--color-latao);
+  .erro .registro .falta {
+    outline: 1.5px solid var(--color-latao);
   }
 
   .erro .quadrado {
