@@ -154,40 +154,38 @@ body {
   color: var(--color-fg);
 }
 
-/* Títulos do texto numerados como o resto do site: "( 01 )" em mono dourado em cima e o título em Tektur
-   estreita, caixa alta, com uma linha separando as seções */
-.prose-case {
-  counter-reset: secao;
-}
-
 .prose-case h2 {
   scroll-margin-top: 5rem; /* a barra de cima */
-  counter-increment: secao;
-  margin: 4rem 0 1.25rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--color-line);
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  line-height: 1.05;
+  margin: 4.5rem 0 1rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
   font-weight: 400;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--color-heading);
 }
 
-.prose-case h2::before {
-  content: "( " counter(secao, decimal-leading-zero) " )";
-  display: block;
-  margin-bottom: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.15em;
-  color: var(--color-muted);
-}
+/* Computador: o título de cada parte à esquerda e o texto à direita, como no "Em andamento" */
+@media (min-width: 56rem) {
+  .prose-case {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.6fr);
+    align-items: baseline;
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
 
-/* O primeiro título vem logo depois da nota: sem linha nem espaço grande em cima */
-.prose-case blockquote + h2,
-.prose-case > h2:first-child {
-  margin-top: 2.5rem;
+  .prose-case > * {
+    grid-column: 2;
+    max-width: 44rem;
+  }
+
+  .prose-case > h2 {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
+  .prose-case > h2 + p {
+    margin-top: 4.5rem;
+  }
 }
 
 .prose-case h3 {
@@ -307,18 +305,24 @@ body {
 .corpo {
   position: relative;
   z-index: 1;
-  border-radius: 2.5rem 2.5rem 0 0;
   background: var(--color-bg);
 }
 
-/* Uma folha: cada parte do site sobe por cima da anterior, com os cantos de cima arredondados */
+/* Uma folha: cada parte do site chega por cima da anterior. A borda de cima é feita de células (lib/bordas.ts) */
 .folha {
   position: relative;
-  margin-top: -2.5rem;
-  padding-bottom: calc(2.5rem + clamp(4rem, 11vh, 8rem));
-  border-radius: 2.5rem 2.5rem 0 0;
+  padding-bottom: calc(6rem + clamp(4rem, 11vh, 8rem)); /* a borda da próxima parte ocupa o fim desta */
   background: var(--color-bg);
   color: var(--color-fg);
+}
+
+.borda {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  pointer-events: none;
 }
 
 .secao {

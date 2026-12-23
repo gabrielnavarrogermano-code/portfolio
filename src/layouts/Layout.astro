@@ -64,12 +64,14 @@ const image = new URL(`/previa-${idioma}.jpg`, Astro.site);
     <script>
       import '../lib/smooth-scroll';
       import { initScrollEffects } from '../lib/reveal';
+      import { iniciarBordas } from '../lib/bordas';
       import { iniciarContas } from '../lib/contas';
       import { iniciarPontos } from '../lib/pontos';
       import { iniciarEntrega } from '../lib/entrega';
 
       document.addEventListener('astro:page-load', () => {
         initScrollEffects();
+        iniciarBordas(); // a borda de cima de cada parte, feita de células
         iniciarContas(); // Projetos: as contas espalhadas que se organizam
         iniciarEntrega(); // "Em andamento" e contato: o fim da pipeline, que termina no ponto do e-mail
         iniciarPontos(); // "Sobre mim": o campo de pontos, que termina nas contas (por isso vem depois delas)

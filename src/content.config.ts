@@ -21,9 +21,8 @@ const esquema = ({ image }: SchemaContext) =>
     // Os prints da home (imagens em src/assets): o que abre e o segundo, trocado pelo botão embaixo
     cover: image().optional(),
     coverHover: image().optional(),
-    // Ficha do cabeçalho do estudo de caso: onde foi feito e o que foi entregue
+    // Ficha do cabeçalho do estudo de caso: onde foi feito
     context: z.string().optional(),
-    deliverable: z.string().optional(),
     // Números em destaque logo depois da simulação (tirados do próprio texto do estudo)
     stats: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
   });

@@ -276,6 +276,8 @@ const idiomas = [
 </style>
 
 <script>
+  import { comeco } from '../lib/bordas';
+
   // Mostra o progresso de leitura da página e destaca, no menu, a seção visível
   let bar: HTMLElement | null = null;
   let observer: IntersectionObserver | undefined;
@@ -294,11 +296,11 @@ const idiomas = [
     ticking = false;
     if (barra && corpo) {
       const meio = barra.offsetHeight / 2;
-      barra.classList.toggle('sobre-capa', corpo.getBoundingClientRect().top > meio);
+      barra.classList.toggle('sobre-capa', comeco(corpo.getBoundingClientRect().top) > meio);
       // sobre uma parte clara, a barra também fica clara
       const noClaro = [...corpo.querySelectorAll('.claro')].some((c) => {
         const r = c.getBoundingClientRect();
-        return r.top <= meio && r.bottom - 40 > meio;
+        return comeco(r.top) <= meio && comeco(r.bottom) > meio;
       });
       barra.classList.toggle('claro', noClaro);
     }

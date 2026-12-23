@@ -1,5 +1,5 @@
 // O fim da pipeline (components/Fluxo.astro): do "Em andamento" até o contato.
-// - As células, já limpas, descem ao lado dos conceitos. Cada conceito em desenvolvimento é um ponto do cano; o próximo
+// - As células, já limpas, descem ao lado dos três passos. O que já uso e o que estudo são pontos do cano; o próximo
 //   passo é um ramal tracejado, ainda em construção.
 // - Depois, o cano vira na direção do e-mail e termina no ponto dele: é a entrega. O ponto pulsa quando uma célula chega.
 // O caminho é medido na tela a cada quadro, então acompanha a rolagem e qualquer tamanho de janela. Só roda com uma das
@@ -41,6 +41,7 @@ export function iniciarEntrega() {
     cores.atualizar();
     const largo = innerWidth >= 896;
     const nos = titulos.map((t) => t.getBoundingClientRect());
+    const linha = titulos.map((t) => parseFloat(getComputedStyle(t).fontSize) * 0.55); // o meio da primeira linha de cada frase
     const fim = ponto.getBoundingClientRect(), xFim = fim.left + fim.width / 2;
     const x = nos[0].left - (largo ? 38 : 13), comeco = estudos.getBoundingClientRect().top + 40;
     const vira = titulo.getBoundingClientRect().top - (largo ? 40 : 26);
@@ -66,9 +67,9 @@ export function iniciarEntrega() {
     g.lineTo(xFim, fim.top);
     g.stroke();
 
-    // os conceitos: um ponto cheio para o que está em desenvolvimento; o próximo passo, um ramal tracejado e vazio
+    // os passos: um ponto cheio para o que já uso e o que estudo; o próximo passo, um ramal tracejado e vazio
     nos.forEach((r, i) => {
-      const y = r.top + r.height / 2, proximo = titulos[i].dataset.conceito === 'proximo', lado = largo ? 9 : 7;
+      const y = r.top + linha[i], proximo = titulos[i].dataset.conceito === 'proximo', lado = largo ? 9 : 7;
       g.globalAlpha = 1;
       const T = cores.em(y);
       g.fillStyle = T.dado[i];

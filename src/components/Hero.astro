@@ -15,8 +15,7 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     <div class="capa-texto">
     <h1 class="nome">
         <span class="sr-only">{tx.nomeSr}</span>
-        <span class="ola" aria-hidden="true">{tx.ola}</span>
-        <span class="gigante" aria-hidden="true">Gabriel</span>
+        <span class="gigante" aria-hidden="true">Gabriel<br />Navarro</span>
       </h1>
       <div class="capa-info">
       <p class="papel">{tx.papel}</p>
@@ -60,16 +59,8 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     color: var(--color-heading);
   }
 
-  .ola {
-    display: block;
-    font-size: clamp(1.3rem, 2vw, 1.8rem);
-    font-weight: 300;
-    line-height: 1.2;
-    color: var(--color-fg);
-  }
-
   .gigante {
-    --tamanho: 24vw;
+    --tamanho: 23vw;
     display: block;
     margin-left: -0.05em;
     font-size: var(--tamanho);
@@ -192,8 +183,8 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     }
 
     .gigante {
-      --tamanho: min(11vw, 23svh);
-      line-height: 1.05;
+      --tamanho: min(9.8vw, 19svh);
+      line-height: 0.95;
     }
 
     .capa-info {

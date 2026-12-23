@@ -14,23 +14,24 @@ context: IT internship · Hebe's Life Science
 
 ## The problem
 
-The IT team had no single view of Microsoft 365 accounts and devices. Finding out each person's license and whether their computer was secure meant checking 365 Admin one by one. Antivirus, LAPS and cost per department were not recorded.
+To find out someone's license and whether their computer was secure, you had to open 365 Admin and look people up one by one. Antivirus, LAPS and cost per department were not recorded anywhere.
 
-## What I delivered
+## What I did
 
-- **An Excel base** extracted from Microsoft 365, with license and device model prices on a sheet of their own: changing a price means changing one cell.
-- **A Power BI dashboard** in five tabs: **Licenses** (quantities), **Costs** (R$ per year, month, account and department), **Devices** (fleet value by model and department, memory and stock), **Security** (what each device is missing) and **Evolution** (how accounts, cost and security changed month by month).
-- **Monthly history:** on the 1st, a Power Automate flow saves a snapshot of the spreadsheet and emails me a reminder. From these snapshots, the dashboard builds the evolution tab and a report that explains in sentences what changed, which I export to PDF.
+I extracted the Microsoft 365 base into Excel. License and device prices live on a sheet of their own, so a price change is one cell.
 
-The report itself is in Portuguese, so the names in the dashboard are in Portuguese too.
+In Power BI, I built five tabs: licenses, costs, devices, security and evolution.
 
-### Decisions that make a difference
+On the 1st of every month, a Power Automate flow saves a snapshot of the spreadsheet and emails me. Those snapshots are how the dashboard shows what changed from one month to the next. I export the summary to PDF.
 
-- **Each account is counted once** (by email) and so is each device (by PC name). The antivirus, bought on a 3-year contract, enters the annual cost at full value.
-- **No number repeats across tabs.** Licenses shows only quantities and Costs only amounts in reais.
-- **Errors show up instead of passing silently:** a deleted column stops the refresh, a month without the data shows as "no data", and the dashboard flags repeated asset tags, accounts without a department and device models with no price yet.
-- **Every change is checked:** I compare all measures before and after changing a rule.
+## Care taken
 
-## Result
+Each account is counted only once, by email, and so is each device, by PC name.
 
-Finding an employee became a filter, knowing how much a department costs became a chart, and what changed in the month is recorded without anyone building a spreadsheet.
+When data is missing, the dashboard says so: the month shows as "no data", and accounts without a department or models without a price are flagged.
+
+Before changing a rule, I note down every measure and compare them afterwards.
+
+## How it turned out
+
+Now you can find an employee with the filter and see how much each department costs. The month's history saves itself.

@@ -1,6 +1,8 @@
 // As cores da pipeline (lib/pontos.ts e lib/entrega.ts). Cada fonte de dados tem a sua, e ela acompanha a célula até o fim.
 // O site alterna partes escuras e claras (.claro, no global.css), e uma célula pode estar em cima de qualquer uma: a cor
 // certa depende da altura dela na tela.
+import { comeco } from './bordas';
+
 type Tinta = { dado: string[]; destaque: string; apoio: string; titulo: string };
 
 const ler = (el: Element): Tinta => {
@@ -11,13 +13,13 @@ const ler = (el: Element): Tinta => {
 export function lerCores() {
   const claros = [...document.querySelectorAll('.claro')];
   const escura = ler(document.documentElement), clara = claros[0] ? ler(claros[0]) : escura;
-  let faixas: [number, number][] = [];
+  let faixas: [number, number][] = []; // as partes claras, contando as bordas de células
   return {
     // onde as partes claras estão agora: uma vez por quadro
     atualizar() {
       faixas = claros.map((c) => {
         const r = c.getBoundingClientRect();
-        return [r.top, r.bottom - 40]; // a parte seguinte sobe 40px por cima
+        return [comeco(r.top), comeco(r.bottom)];
       });
     },
     em: (y: number) => (faixas.some(([a, b]) => y > a && y < b) ? clara : escura),

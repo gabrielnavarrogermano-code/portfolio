@@ -72,6 +72,12 @@ export function iniciarPontos() {
   const g = canvas?.getContext('2d');
   if (!canvas || !cena || !g) return;
   const falas = [...document.querySelectorAll<HTMLElement>('[data-fala]')];
+  // Os textos por onde as células passam entre o gráfico e o projeto: medidos pelas letras, não pela caixa
+  const leituras = [...document.querySelectorAll('.fatos h3, .fatos p, #projetos .secao-titulo, #projetos .secao-sub, #projetos .pj-ficha')].map((el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return r;
+  });
   const palco = document.querySelector<HTMLElement>('[data-palco]');
   const corpo = document.querySelector<HTMLElement>('[data-corpo]');
   const lista = document.querySelector<HTMLElement>('[data-etapas-capa]');
@@ -313,6 +319,7 @@ export function iniciarPontos() {
     const t1 = entre(p, 0.2, 0.46), t2 = entre(p, 0.62, 0.9), s = tempo / 1000;
     const alvos = b > 0 && contas ? ponte.alvos() : [];
     const chegada = entre(b, 0.92, 1);
+    const textos = b > 0 ? leituras.map((r) => r.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < A) : [];
 
     for (const q of pontos) {
       const e1 = curva(entre(t1, q.vez * 0.45, 0.55 + q.vez * 0.45));
@@ -362,9 +369,8 @@ export function iniciarPontos() {
           y += (Math.min(alvoConta.y, espera) - y) * e;
           r += (alvoConta.lado / 4.1 - r) * curva(entre(b, 0.6, 0.86)) + (3.2 - r) * e * (1 - entre(b, 0.6, 0.86)); // chega no tamanho da célula
           limpo = Math.min(limpo, 1 - entre(b, 0.55, 0.8)); // e volta a ser o que era antes do painel: quebrada
-          // enquanto passa por cima dos textos do caminho, fica fraco; acende perto de virar o registro
-          const fraco = largo ? 0.55 : 0.2;
-          opaco += (fraco + (1 - fraco) * entre(b, 0.68, 0.84) - opaco) * e;
+          // no caminho, fica mais fraco; acende perto de virar o registro
+          opaco += (0.55 + 0.45 * entre(b, 0.68, 0.84) - opaco) * e;
           opaco *= 1 - chegada;
           if (e > 0.3) acesa = alvoConta.erro;
           if (alvoConta.erro) [r, opaco] = [r + 1.4 * e, (1 - chegada) * Math.max(opaco, 0.9 * e)];
@@ -378,6 +384,9 @@ export function iniciarPontos() {
 
       y += oy;
       if (y < oy) continue;
+      // some ao chegar perto de um texto e volta do outro lado
+      for (const t of textos) opaco *= entre(Math.hypot(Math.max(t.left - x, 0, x - t.right), Math.max(t.top - y, 0, y - t.bottom)), r + 4, r + 34);
+      if (opaco < 0.01) continue;
       const T = cores.em(y);
       g.globalAlpha = opaco;
       g.fillStyle = g.strokeStyle = acesa ? T.destaque : T.dado[q.forma]; // a cor da fonte vai com o dado até o fim

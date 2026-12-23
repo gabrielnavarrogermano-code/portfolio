@@ -147,7 +147,6 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
 
 <div data-sheet class="nb">
   <div class="nb-janela">
-    <span></span><span></span><span></span>
     <span class="nb-arquivo">usuarios-office365.pbix</span>
     <span class="ml-auto">Power BI</span>
   </div>
@@ -663,7 +662,6 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   <!-- A planilha que alimenta o painel: as últimas linhas, onde entram os colaboradores novos -->
   <div class="nb-planilha">
     <div class="nb-janela">
-      <span></span><span></span><span></span>
       <span class="nb-arquivo">usuarios_office365.xlsx</span>
       <span class="ml-auto">fonte de dados</span>
     </div>
@@ -742,13 +740,6 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
     border-bottom: 1px solid var(--nb-linha);
     font-size: 0.75rem;
     color: var(--nb-apagado);
-  }
-
-  .nb-janela > span:nth-child(-n + 3) {
-    width: 0.625rem;
-    height: 0.625rem;
-    border: 1px solid var(--nb-linha);
-    border-radius: 9999px;
   }
 
   .nb-arquivo {
@@ -1669,10 +1660,6 @@ const primeiraLinha = inicial.length - exemplos.length + 2; // + 1 do cabeçalho
   .nb-planilha .nb-janela {
     border-color: var(--color-line);
     color: var(--color-muted);
-  }
-
-  .nb-planilha .nb-janela > span:nth-child(-n + 3) {
-    border-color: var(--color-line);
   }
 
   .nb-th,

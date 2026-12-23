@@ -19,14 +19,15 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
   1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda; as ferramentas por etapa do trabalho no meio; e a foto do ensaio à direita, com o fundo em cinza e preto. No celular, a foto vem logo abaixo do nome.
   2. **Sobre mim:** três frases passam por uma pipeline de dados em tela inteira, que extrai, limpa, junta e forma um gráfico. A pessoa filtra o gráfico com o mouse ou o toque. Embaixo, a experiência e a formação.
   3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
-  4. **Em andamento:** os conceitos em desenvolvimento, com as ferramentas, onde já são aplicados, a regra de negócio e o próximo passo.
+  4. **Em andamento:** três passos em três frases: o que já uso no trabalho, o que estou estudando e o que vem depois.
   5. **Fale comigo:** o e-mail (clicar copia), o LinkedIn, o GitHub e o currículo.
 - **A pipeline:** atravessa o site inteiro, e quem rola acompanha o dado. A peça é sempre a mesma, uma célula de planilha:
   - **Capa:** as células chegam quebradas (vazias, pela metade, partidas ou no formato errado) e passam pelas ferramentas; cada uma faz o que o nome diz.
   - **Sobre mim:** quatro correntes são limpas, juntam-se e se encaixam numa base única. As com erro são desviadas, em verde-água.
   - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
-  - **Em andamento:** cada conceito é um ponto do cano; o próximo passo é um ramal tracejado.
+  - **Em andamento:** o que já uso e o que estudo são pontos do cano; o próximo passo é um ramal tracejado.
   - **Contato:** o cano termina no ponto do e-mail.
+- **Bordas:** a troca entre uma parte escura e uma clara é feita de células que se encaixam conforme a pessoa rola (`src/lib/bordas.ts`).
 - **Estudo de caso:** cada projeto tem a sua página. A do painel do Microsoft 365 traz uma simulação interativa do dashboard, com **dados fictícios**. A simulação fica em português nos dois idiomas.
 - **Idiomas:** português em `/` e inglês em `/en/`. O seletor PT e EN, ao lado do Menu, leva para a mesma página no outro idioma.
 - **Movimento reduzido:** quem pede menos animação no sistema vê o gráfico e as contas já prontos, sem as passagens.
@@ -44,7 +45,7 @@ Neutra e limpa: grafite e quase branco se alternam entre as partes do site, os d
 | Verde-água | `#8FC0B6` | `#2F716A` | destaque: os dados com erro, a coluna escolhida, os pontos do logo e do e-mail |
 | Dados | `#D3D7D9` a `#646D71` | `#454C50` a `#ADB4B6` | um tom de cinza por fonte (`--dado-0` a `3`) |
 
-Tudo fica em `src/styles/global.css`: a classe `.claro` troca as mesmas variáveis nas partes claras, e `.folha` faz cada parte subir sobre a anterior com os cantos arredondados. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o texto dos botões, `latao` é o verde-água e `sunset` é o branco dos títulos.
+Tudo fica em `src/styles/global.css`: a classe `.claro` troca as mesmas variáveis nas partes claras, e `.folha` marca cada parte que recebe a borda de células. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o texto dos botões, `latao` é o verde-água e `sunset` é o branco dos títulos.
 
 - **Títulos e textos grandes:** Sentient, da Fontshare.
 - **Texto:** Atkinson Hyperlegible Next. A versão mono (Atkinson Hyperlegible Mono) aparece só em números e fórmulas.
@@ -69,7 +70,7 @@ src/
 │   ├── Fluxo.astro              # Os dois <canvas> da pipeline: da capa ao projeto e do Em andamento ao e-mail
 │   ├── Projects.astro           # Uma seção por projeto: resumo, antes e depois, prints e o link do estudo de caso
 │   ├── Contas.astro             # A animação das contas, no projeto do Microsoft 365
-│   ├── Estudos.astro            # "Em andamento": os conceitos em desenvolvimento e o próximo passo
+│   ├── Estudos.astro            # "Em andamento": o que já uso, o que estudo e o que vem depois
 │   ├── Contact.astro            # "Fale comigo": o e-mail (clicar copia) e os outros canais
 │   ├── Footer.astro             # Rodapé
 │   ├── EstudoDeCaso.astro       # A página de um estudo de caso, nos dois idiomas
@@ -82,6 +83,7 @@ src/
 ├── i18n.ts                      # Os textos do site nos dois idiomas e os endereços de cada página
 ├── layouts/Layout.astro         # Estrutura base das páginas (fontes, idioma, prévia do link, analytics)
 ├── lib/
+│   ├── bordas.ts                # As bordas de células entre as partes do site
 │   ├── cores.ts                 # As cores dos dados sobre as partes escuras e claras
 │   ├── pontos.ts                # A pipeline, da capa até as contas do projeto
 │   ├── entrega.ts               # O fim da pipeline: Em andamento e o ponto do e-mail

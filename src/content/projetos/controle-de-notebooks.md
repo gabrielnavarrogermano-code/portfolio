@@ -14,21 +14,24 @@ context: Estágio de TI · Hebe's Life Science
 
 ## O problema
 
-A equipe de TI não tinha uma visão única das contas Microsoft 365 e dos equipamentos. Saber a licença de cada pessoa e se o computador dela estava seguro exigia consultar o 365 Admin um por um. Antivírus, LAPS e custo por setor não eram registrados.
+Para saber a licença de uma pessoa e se o computador dela estava seguro, era preciso abrir o 365 Admin e consultar um por um. Antivírus, LAPS e custo por setor não eram registrados em lugar nenhum.
 
-## O que eu entreguei
+## O que eu fiz
 
-- **Base em Excel** extraída do Microsoft 365, com os preços das licenças e dos modelos de equipamento numa aba própria: reajustar um preço é trocar uma célula.
-- **Painel no Power BI** em cinco abas: **Licenças** (quantidades), **Custos** (R$ por ano, mês, conta e setor), **Equipamentos** (valor do parque por modelo e por setor, memória e estoque), **Segurança** (o que falta em cada equipamento) e **Evolução** (como contas, custo e segurança mudaram mês a mês).
-- **Histórico mensal:** no dia 1, um fluxo do Power Automate guarda uma foto da planilha e me avisa por e-mail. Com essas fotos, o painel monta a evolução e um relatório que explica em frases o que mudou, que eu exporto em PDF.
+Extraí a base do Microsoft 365 para o Excel. Os preços das licenças e dos equipamentos ficam numa aba própria, então um reajuste é uma célula.
 
-### Decisões que fazem diferença
+No Power BI, montei cinco abas: licenças, custos, equipamentos, segurança e evolução.
 
-- **Cada conta é contada uma vez** (por e-mail) e cada equipamento também (pelo nome do PC). O antivírus, contratado por 3 anos, entra no custo anual pelo valor cheio.
-- **Nenhum número se repete entre as abas.** Licenças mostra só quantidades e Custos só reais.
-- **Erros aparecem em vez de passarem em silêncio:** coluna apagada trava a atualização, mês sem o dado aparece como "sem dado" e o painel aponta patrimônio repetido, conta sem setor e modelo de equipamento ainda sem preço.
-- **Toda mudança é conferida:** comparo todas as medidas antes e depois de mexer numa regra.
+No dia 1 de cada mês, um fluxo do Power Automate guarda uma foto da planilha e me avisa por e-mail. É com essas fotos que o painel mostra o que mudou de um mês para o outro. O resumo eu exporto em PDF.
 
-## Resultado
+## Cuidados
 
-Localizar um colaborador virou um filtro, saber quanto um setor custa virou um gráfico, e o que mudou no mês fica registrado sem ninguém montar planilha.
+Cada conta é contada uma vez só, pelo e-mail, e cada equipamento também, pelo nome do PC.
+
+Quando falta um dado, o painel avisa: o mês aparece como "sem dado", e a conta sem setor ou o modelo sem preço ficam apontados.
+
+Antes de mudar uma regra, anoto todas as medidas e comparo depois.
+
+## Como ficou
+
+Hoje dá para achar um colaborador pelo filtro e ver quanto cada setor custa. O histórico do mês se guarda sozinho.

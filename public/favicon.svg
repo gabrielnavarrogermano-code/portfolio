@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- "g." no estilo da Tektur (letra quadrada) com o ponto em lima, como o logo "gabriel.dados" do menu -->
-  <rect width="64" height="64" rx="14" fill="#0a0a0b" />
-  <path fill="#ffffff" fill-rule="evenodd" d="M12 14H42V54H12V47H35V40H12ZM19 21H35V33H19Z" />
-  <rect x="46" y="47" width="7" height="7" fill="#c8ff3a" />
+  <!-- Um gráfico de colunas, como o do site: uma coluna escolhida, em verde-água.
+       Tudo em múltiplos de 4, para as colunas ficarem nítidas também em 16px -->
+  <rect width="64" height="64" rx="14" fill="#17191b" />
+  <rect x="12" y="32" width="8" height="20" fill="#f2f3f3" />
+  <rect x="28" y="12" width="8" height="40" fill="#8fc0b6" />
+  <rect x="44" y="24" width="8" height="28" fill="#f2f3f3" />
 </svg>
