@@ -121,7 +121,7 @@ export const textos = {
       // O primeiro passo é o maior; o último é o próximo
       passos: [
         {
-          frase: 'Já uso Excel, Power Query, Power BI e Power Automate no trabalho.',
+          frase: 'Já uso Power Query, Power BI e Power Automate no trabalho.',
           texto: "Na Hebe's, a base do Microsoft 365 tem uma linha por conta, e cada licença entra no custo do setor de quem usa.",
         },
         {
@@ -245,7 +245,7 @@ export const textos = {
       quando: 'December 2026',
       passos: [
         {
-          frase: 'I already use Excel, Power Query, Power BI and Power Automate at work.',
+          frase: 'I already use Power Query, Power BI and Power Automate at work.',
           texto: "At Hebe's, the Microsoft 365 base has one row per account, and each license is charged to its user's department.",
         },
         {
