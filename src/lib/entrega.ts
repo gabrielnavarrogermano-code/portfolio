@@ -21,6 +21,8 @@ export function iniciarEntrega() {
   const titulos = [...(estudos?.querySelectorAll<HTMLElement>('[data-conceito]') ?? [])];
   const titulo = contato?.querySelector<HTMLElement>('h2');
   const ponto = contato?.querySelector<HTMLElement>('.ponto');
+  // no celular, a linha é parada e faz parte da página (Estudos.astro)
+  if (!matchMedia('(min-width: 56rem)').matches) return;
   if (!canvas || !g || !estudos || !contato || !titulo || !ponto || !titulos.length) return;
   const cores = lerCores();
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,11 +43,10 @@ export function iniciarEntrega() {
   const desenhar = (s: number, passou: number) => {
     g.clearRect(0, 0, L, A);
     cores.atualizar();
-    const largo = innerWidth >= 896;
     const nos = titulos.map((t) => t.getBoundingClientRect());
     const fim = ponto.getBoundingClientRect(), xFim = fim.left + fim.width / 2;
-    const x = nos[0].left - (largo ? 38 : 13), comeco = estudos.getBoundingClientRect().top + 40;
-    const vira = titulo.getBoundingClientRect().top - (largo ? 40 : 26);
+    const x = nos[0].left - 38, comeco = estudos.getBoundingClientRect().top + 40;
+    const vira = titulo.getBoundingClientRect().top - 40;
     // desce ao lado da lista, vira para o lado do e-mail e cai no ponto
     const trechos: [number, number][] = [[x, comeco], [x, vira], [xFim, vira], [xFim, fim.top]];
     const tamanhos = [vira - comeco, xFim - x, fim.top - vira];
@@ -70,7 +71,7 @@ export function iniciarEntrega() {
 
     // os passos: um ponto cheio para o que já uso e o que estudo; o próximo passo, um ramal tracejado e vazio
     nos.forEach((r, i) => {
-      const y = r.top + linha[i], proximo = titulos[i].dataset.conceito === 'proximo', lado = largo ? 9 : 7;
+      const y = r.top + linha[i], proximo = titulos[i].dataset.conceito === 'proximo', lado = 9;
       g.globalAlpha = 1;
       const T = cores.em(y);
       g.fillStyle = T.dado[i];
@@ -79,7 +80,7 @@ export function iniciarEntrega() {
         g.fillRect(x - lado / 2, y - lado / 2, lado, lado);
         return;
       }
-      const xn = x + (largo ? 23 : 0), vazio = lado + 2;
+      const xn = x + 23, vazio = lado + 2;
       g.setLineDash([3, 3]);
       g.beginPath();
       g.moveTo(x, y);
@@ -92,7 +93,7 @@ export function iniciarEntrega() {
     });
 
     // as células, já consertadas
-    const n = Math.floor(total / VAO), andou = s * RITMO, r = largo ? 2.6 : 2;
+    const n = Math.floor(total / VAO), andou = s * RITMO, r = 2.6;
     for (let i = 0; i < n; i++) {
       const d = (i * VAO + Math.sin(i * 7.3) * 9 + andou) % (n * VAO), [a, b, c] = [em(Math.max(0, d - 9)), em(d), em(d + 9)];
       const px = (a[0] + b[0] + c[0]) / 3, py = (a[1] + b[1] + c[1]) / 3;

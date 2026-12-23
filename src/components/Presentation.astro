@@ -4,6 +4,7 @@ import { idiomaDe, textos } from '../i18n';
 
 // Sobre mim: uma cena de tela inteira em que os dados se movem conforme a pessoa rola (lib/pontos.ts) e três frases
 // passam por dentro dela. O <canvas> fica nas páginas (Fluxo.astro), porque os pontos continuam até o projeto.
+// No celular, a pipeline e o gráfico são dois desenhos menores, entre as frases (lib/celular.ts).
 // Embaixo, a experiência e a formação. Textos em src/i18n.ts (prazer).
 const tx = textos[idiomaDe(Astro.url)].prazer;
 const tools = ['Microsoft 365 Admin', 'Entra ID', 'SharePoint', 'Kanban'];
@@ -18,6 +19,7 @@ const { semestre, total } = site.curso;
       <h2>{tx.titulo}</h2>
       <p data-fala>{tx.falas[0]}</p>
     </div>
+    <canvas class="mini" data-mini="pipeline" data-etapas={tx.etapasFluxo.join('|')} role="img" aria-label={tx.desenhoPipeline}></canvas>
     <div class="fala">
       <p data-fala>{tx.falas[1]}</p>
     </div>
@@ -25,6 +27,9 @@ const { semestre, total } = site.curso;
 
   <!-- a parte clara chega quando os dados já estão limpos -->
   <div class="folha claro">
+    <div class="secao-largura">
+      <canvas class="mini" data-mini="grafico" data-rotulo={tx.rotulo} role="img" aria-label={tx.desenhoGrafico}></canvas>
+    </div>
     <div class="secao-largura fala" data-cena>
       <p data-fala>{tx.falas[2]}</p>
     </div>
@@ -47,9 +52,35 @@ const { semestre, total } = site.curso;
   .fala {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    min-height: 110svh;
-    padding-bottom: 17svh;
+  }
+
+  /* Celular e tablet: tudo na ordem da página, sem depender da rolagem */
+  @media (max-width: 55.99rem) {
+    #apresentacao {
+      padding-top: 5.5rem;
+    }
+
+    .mini {
+      display: block;
+      width: 100%;
+      height: 21rem;
+      margin-block: 3rem 2.4rem;
+    }
+
+    .mini[data-mini='grafico'] {
+      height: 17rem;
+      margin-top: 0;
+      touch-action: pan-y;
+    }
+
+    .folha {
+      margin-top: 9rem; /* o lugar da borda de células */
+      padding-top: 3rem;
+    }
+
+    .fatos {
+      padding-top: 4.5rem;
+    }
   }
 
   .fala h2 {
@@ -74,7 +105,6 @@ const { semestre, total } = site.curso;
   .fatos {
     display: grid;
     gap: 2rem;
-    padding-top: 3rem;
   }
 
   .fatos h3 {
@@ -99,10 +129,13 @@ const { semestre, total } = site.curso;
 
   /* Computador: as frases passam à esquerda, no meio da altura, e os dados se movem à direita */
   @media (min-width: 56rem) {
+    .mini {
+      display: none;
+    }
+
     .fala {
       justify-content: center;
       min-height: 115svh;
-      padding-bottom: 0;
     }
 
     .fala p {
@@ -118,7 +151,7 @@ const { semestre, total } = site.curso;
   }
 
   /* Sem a animação, as frases não precisam de uma tela para cada uma */
-  @media (prefers-reduced-motion: reduce) {
+  @media (min-width: 56rem) and (prefers-reduced-motion: reduce) {
     .fala {
       min-height: 60svh;
     }

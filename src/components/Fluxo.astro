@@ -16,7 +16,13 @@ const tx = textos[idiomaDe(Astro.url)].prazer;
     inset: 0;
     width: 100%;
     height: 100%;
-    height: 100lvh; /* a altura maior: não muda quando a barra do navegador encolhe */
     pointer-events: none;
+  }
+
+  /* o celular tem os próprios desenhos, dentro da página (lib/celular.ts) */
+  @media (max-width: 55.99rem) {
+    canvas {
+      display: none;
+    }
   }
 </style>

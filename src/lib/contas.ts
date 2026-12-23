@@ -9,6 +9,7 @@
 // Com movimento reduzido, nada roda: fica o resultado final que já está no HTML.
 
 const SUAVE = 110; // em ms: o tempo para andar uns dois terços do que falta (maior = mais lento)
+const SUAVE_CELULAR = 380;
 
 const entre = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const curva = (t: number) => t * t * (3 - 2 * t);
@@ -144,8 +145,10 @@ export function iniciarContas() {
   vigia.observe(palco);
 
   const alvo = () => {
-    const linha = innerHeight * (innerWidth >= 896 ? 0.42 : 0.6);
+    const largo = innerWidth >= 896, linha = document.documentElement.clientHeight * (largo ? 0.42 : 0.72);
     const [a, b, c] = passos.map((e) => e.getBoundingClientRect().top - linha);
+    // no celular, a rolagem só diz em que passo a pessoa está; a organização anda sozinha até ele
+    if (!largo) return c <= 0 ? 1 : b <= 0 ? 0.55 : 0;
     if (a > 0) return 0;
     if (b > 0) return 0.05 + 0.5 * entre(-a, 0, b - a);
     return 0.55 + 0.45 * entre(-b, 0, c - b);
@@ -157,7 +160,7 @@ export function iniciarContas() {
     const passou = antes ? agora - antes : 16;
     const falta = alvo() - p;
     const chegou = Math.abs(falta) < 0.0005;
-    p += chegou ? falta : falta * (1 - Math.exp(-passou / SUAVE));
+    p += chegou ? falta : falta * (1 - Math.exp(-Math.min(passou, 50) / (innerWidth >= 896 ? SUAVE : SUAVE_CELULAR)));
     pintar();
     antes = chegou ? 0 : agora;
     quadro = chegou ? 0 : requestAnimationFrame(andar);

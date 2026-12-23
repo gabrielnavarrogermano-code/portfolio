@@ -27,7 +27,7 @@ let parar: (() => void) | undefined;
 export function iniciarBordas() {
   parar?.();
   parar = undefined;
-  const partes = [...document.querySelectorAll<HTMLElement>('[data-corpo], .folha')].map((el) => {
+  const partes = [...document.querySelectorAll<HTMLElement>(matchMedia('(min-width: 56rem)').matches ? '[data-corpo], .folha' : '.folha')].map((el) => {
     const tela = document.createElement('canvas');
     tela.className = 'borda';
     tela.setAttribute('aria-hidden', 'true');

@@ -77,6 +77,42 @@ const tx = textos[idiomaDe(Astro.url)].estudos;
     color: var(--color-muted);
   }
 
+  /* Celular e tablet: a linha dos dados, parada, com um ponto em cada passo */
+  @media (max-width: 55.99rem) {
+    .passos {
+      position: relative;
+    }
+
+    .passos::before {
+      content: '';
+      position: absolute;
+      top: 1.2rem;
+      bottom: 0;
+      left: -13px;
+      width: 1px;
+      background: var(--color-line);
+    }
+
+    .passos h3 {
+      position: relative;
+    }
+
+    .passos h3::before {
+      content: '';
+      position: absolute;
+      top: calc(0.55em - 4px);
+      left: -16.5px;
+      width: 8px;
+      height: 8px;
+      background: var(--dado-0);
+    }
+
+    .passos .p2 h3::before {
+      border: 1.5px solid var(--dado-1);
+      background: var(--color-bg);
+    }
+  }
+
   @media (min-width: 56rem) {
     .estudos {
       grid-template-columns: minmax(12rem, 1fr) 2.6fr;

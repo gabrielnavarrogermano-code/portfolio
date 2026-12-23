@@ -66,16 +66,24 @@ const image = new URL(`/previa-${idioma}.jpg`, Astro.site);
       import '../lib/smooth-scroll';
       import { initScrollEffects } from '../lib/reveal';
       import { iniciarBordas } from '../lib/bordas';
+      import { iniciarCelular } from '../lib/celular';
       import { iniciarContas } from '../lib/contas';
       import { iniciarPontos } from '../lib/pontos';
       import { iniciarEntrega } from '../lib/entrega';
 
-      document.addEventListener('astro:page-load', () => {
-        initScrollEffects();
+      const iniciarDados = () => {
         iniciarBordas(); // a borda de cima de cada parte, feita de células
         iniciarContas(); // Projetos: as contas espalhadas que se organizam
         iniciarEntrega(); // "Em andamento" e contato: o fim da pipeline, que termina no ponto do e-mail
         iniciarPontos(); // "Sobre mim": o campo de pontos, que termina nas contas (por isso vem depois delas)
+        iniciarCelular(); // "Sobre mim" no celular: a pipeline e o gráfico, dentro da página
+      };
+      // girou o tablet ou mudou muito a janela: troca entre os desenhos do computador e os do celular
+      matchMedia('(min-width: 56rem)').addEventListener('change', iniciarDados);
+
+      document.addEventListener('astro:page-load', () => {
+        initScrollEffects();
+        iniciarDados();
 
         // Desenha uma seção adiada por vez quando o navegador está ocioso, para não travar ao chegar nela rolando
         const later = [...document.querySelectorAll('.render-later')];

@@ -150,20 +150,18 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     color: var(--color-heading);
   }
 
-  /* Celular e tablet: a capa inteira na primeira tela. O nome em cima; a especialidade ao lado da foto; os botões, os
-     links e as ferramentas embaixo */
+  /* Celular e tablet: só o essencial. O nome, a especialidade ao lado da foto e os botões. Os links ficam no contato, e as
+     ferramentas, no "Em andamento" */
   @media (max-width: 55.99rem) {
     .capa-dentro {
-      grid-template-columns: minmax(0, 1fr) min(41%, 17rem);
+      grid-template-columns: minmax(0, 1fr) min(46%, 19rem);
       grid-template-areas:
         'nome nome'
         'papel foto'
         'resumo foto'
-        'acoes acoes'
-        'redes redes'
-        'etapas etapas';
-      gap: clamp(0.75rem, 2.1svh, 1.5rem) 1.1rem;
-      padding-block: 4.6rem 1rem;
+        'acoes acoes';
+      gap: 0.9rem 1.2rem;
+      padding-block: 5rem 2.5rem;
     }
 
     .capa-texto,
@@ -171,12 +169,18 @@ const tx = textos[idiomaDe(Astro.url)].capa;
       display: contents;
     }
 
+    .redes,
+    .etapas {
+      display: none;
+    }
+
     .nome {
       grid-area: nome;
+      margin-bottom: 1.4rem;
     }
 
     .gigante {
-      --tamanho: min(21.5vw, 13svh);
+      --tamanho: min(24vw, 15svh);
       line-height: 0.93;
     }
 
@@ -196,37 +200,14 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     .capa-foto {
       grid-area: foto;
       height: auto;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 5 / 7;
       object-fit: cover;
       object-position: top;
     }
 
     .acoes {
       grid-area: acoes;
-      margin: 0;
-    }
-
-    .redes {
-      grid-area: redes;
-      margin: 0;
-    }
-
-    .etapas {
-      grid-area: etapas;
-      grid-template-columns: auto auto auto;
-      justify-content: space-between;
-      gap: 0.6rem 0.4rem;
-      margin-top: 1.5rem;
-    }
-
-    .etapas dt {
-      font-size: min(0.95rem, 3.45vw);
-    }
-
-    .etapas dd {
-      font-size: min(1.05rem, 3.7vw);
-      line-height: 1.25;
-      white-space: nowrap;
+      margin: 1.4rem 0 0;
     }
   }
 
