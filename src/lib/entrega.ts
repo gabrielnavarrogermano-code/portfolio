@@ -26,6 +26,7 @@ export function iniciarEntrega() {
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let L = 0, A = 0;
+  let linha: number[] = []; // o meio da primeira linha de cada frase
   const medir = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
     L = canvas.clientWidth;
@@ -33,6 +34,7 @@ export function iniciarEntrega() {
     canvas.width = L * d;
     canvas.height = A * d;
     g.setTransform(d, 0, 0, d, 0, 0);
+    linha = titulos.map((t) => parseFloat(getComputedStyle(t).fontSize) * 0.55);
   };
 
   let pulso = 0, passadas = 0;
@@ -41,7 +43,6 @@ export function iniciarEntrega() {
     cores.atualizar();
     const largo = innerWidth >= 896;
     const nos = titulos.map((t) => t.getBoundingClientRect());
-    const linha = titulos.map((t) => parseFloat(getComputedStyle(t).fontSize) * 0.55); // o meio da primeira linha de cada frase
     const fim = ponto.getBoundingClientRect(), xFim = fim.left + fim.width / 2;
     const x = nos[0].left - (largo ? 38 : 13), comeco = estudos.getBoundingClientRect().top + 40;
     const vira = titulo.getBoundingClientRect().top - (largo ? 40 : 26);
@@ -119,15 +120,19 @@ export function iniciarEntrega() {
     quadro = visiveis.size ? requestAnimationFrame(andar) : 0;
     if (!quadro) {
       g.clearRect(0, 0, L, A);
+      canvas.style.visibility = 'hidden'; // fora de uso, não pesa na rolagem
       antes = 0;
     }
   };
   const io = new IntersectionObserver((entradas) => {
     entradas.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
-    if (visiveis.size) quadro ||= requestAnimationFrame(andar);
+    if (!visiveis.size || quadro) return;
+    canvas.style.visibility = '';
+    quadro = requestAnimationFrame(andar);
   });
   const ro = new ResizeObserver(medir);
   medir();
+  canvas.style.visibility = 'hidden';
   ro.observe(canvas);
   io.observe(estudos);
   io.observe(contato);

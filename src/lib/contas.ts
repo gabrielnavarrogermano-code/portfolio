@@ -50,7 +50,7 @@ export function iniciarContas() {
       registro: el.querySelector<HTMLElement>('.registro')!,
       erro: l.classList.contains('erro'),
       cor: el.classList.contains('basic') ? BASIC : STD,
-      sorte: 0, tremX: 0, tremY: 0, tamanho: 0, lado: 0, giro: 0, brilho: 0, dx: 0, dy: 0,
+      sorte: 0, tremX: 0, tremY: 0, tamanho: 0, lado: 0, giro: 0, brilho: 0, dx: 0, dy: 0, visto: [-1, -1, -1],
     })),
   );
 
@@ -90,6 +90,7 @@ export function iniciarContas() {
       // a célula nunca passa das bordas; as colunas alternam a altura para não formar fileiras
       const x = Math.min(largura - meio, Math.max(meio, (coluna + 0.5 + c.tremX * tremor) * cw));
       const y = (Math.floor(c.sorte / colunas) + 0.5 + c.tremY * 0.45 + (coluna % 2 ? 0.22 : -0.22)) * ch;
+      c.visto = [-1, -1, -1];
       c.dx = x0 + x - lado / 2 - c.el.offsetLeft;
       c.dy = y0 + y - lado / 2 - c.el.offsetTop;
     }
@@ -101,6 +102,9 @@ export function iniciarContas() {
     for (const c of contas) {
       const inicio = 0.07 + c.linha * 0.011;
       const t = curva(entre(p, inicio, inicio + 0.3 + c.coluna * 0.005));
+      // nada mudou nesta conta desde o último quadro
+      if (c.visto[0] === t && c.visto[1] === foco && c.visto[2] === ponte.chegada) continue;
+      c.visto = [t, foco, ponte.chegada];
       const some = curva(entre(t, 0.12, 0.5)), nasce = entre(t, 0.42, 1);
       c.el.style.transform = t === 1 ? '' : `translate(${c.dx * (1 - t)}px, ${c.dy * (1 - t)}px)`;
       c.registro.style.opacity = String(c.brilho * (1 - some) * ponte.chegada);

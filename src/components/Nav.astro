@@ -292,6 +292,16 @@ const idiomas = [
     max = document.documentElement.scrollHeight - window.innerHeight;
   };
 
+  // A faixa do relógio e da bateria, no celular: a mesma cor da barra. O Safari usa o fundo da página ou o theme-color
+  let estado = '';
+  const pintarTopo = (forcar = false) => {
+    if (!barra || (!forcar && barra.className === estado)) return;
+    estado = barra.className;
+    const cor = getComputedStyle(barra).backgroundColor;
+    document.documentElement.style.backgroundColor = cor;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cor);
+  };
+
   const updateProgress = () => {
     ticking = false;
     if (barra && corpo) {
@@ -304,6 +314,7 @@ const idiomas = [
       });
       barra.classList.toggle('claro', noClaro);
     }
+    pintarTopo();
     if (!bar) return;
     bar.style.setProperty('--progress', String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
   };
@@ -332,6 +343,7 @@ const idiomas = [
     corpo = document.querySelector('[data-corpo]');
     measure();
     updateProgress();
+    pintarTopo(true);
 
     // Menu em tela cheia: abre no botão; fecha no "Fechar", no Esc ou ao escolher um link
     menuController?.abort();

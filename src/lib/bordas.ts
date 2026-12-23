@@ -13,7 +13,11 @@ const celula = () => {
   const largura = document.documentElement.clientWidth;
   return largura / Math.round(largura / (innerWidth >= 896 ? 24 : 17));
 };
-const avanco = (topo: number) => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : entre(innerHeight - topo, 0, innerHeight * 0.62));
+const parado = matchMedia('(prefers-reduced-motion: reduce)');
+const avanco = (topo: number) => {
+  const alto = document.documentElement.clientHeight; // não muda quando a barra do navegador do celular encolhe
+  return parado.matches ? 1 : entre(alto - topo, 0, alto * 0.62);
+};
 
 // Onde a cor de uma parte já começa, contando as células da borda dela (usado pela barra e pelas cores dos dados)
 export const comeco = (topo: number) => topo - LINHAS * celula() * avanco(topo);

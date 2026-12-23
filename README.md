@@ -16,7 +16,7 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 
 - **Navegação:** o site desce de forma contínua, alternando partes escuras e claras. No computador, a capa (um grafite mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
 - **Seções da página inicial:**
-  1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda; as ferramentas por etapa do trabalho no meio; e a foto do ensaio à direita, com o fundo em cinza e preto. No celular, a foto vem logo abaixo do nome.
+  1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda; as ferramentas por etapa do trabalho no meio; e a foto do ensaio à direita, com o fundo em cinza e preto. No celular, tudo isso cabe na primeira tela, com a foto ao lado do texto.
   2. **Sobre mim:** três frases passam por uma pipeline de dados em tela inteira, que extrai, limpa, junta e forma um gráfico. A pessoa filtra o gráfico com o mouse ou o toque. Embaixo, a experiência e a formação.
   3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
   4. **Em andamento:** três passos em três frases: o que já uso no trabalho, o que estou estudando e o que vem depois.
@@ -27,6 +27,7 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
   - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
   - **Em andamento:** o que já uso e o que estudo são pontos do cano; o próximo passo é um ramal tracejado.
   - **Contato:** o cano termina no ponto do e-mail.
+- **No celular:** a pipeline usa menos células (900 em vez de 1.900) e as desenha em lotes, para a rolagem ficar leve.
 - **Bordas:** a troca entre uma parte escura e uma clara é feita de células que se encaixam conforme a pessoa rola (`src/lib/bordas.ts`).
 - **Estudo de caso:** cada projeto tem a sua página. A do painel do Microsoft 365 traz uma simulação interativa do dashboard, com **dados fictícios**. A simulação fica em português nos dois idiomas.
 - **Idiomas:** português em `/` e inglês em `/en/`. O seletor PT e EN, ao lado do Menu, leva para a mesma página no outro idioma.
