@@ -27,7 +27,7 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
   - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
   - **Em andamento:** o que já uso e o que estudo são pontos do cano; o próximo passo é um ramal tracejado.
   - **Contato:** o cano termina no ponto do e-mail.
-- **No celular:** nada fica preso à rolagem, para ela correr livre. A pipeline e o gráfico são dois desenhos pequenos, dentro da página, que se movem pelo tempo (`src/lib/celular.ts`).
+- **No celular:** nada fica preso à rolagem, para ela correr livre. A pipeline acontece num palco parado no alto da tela: cada frase que chega leva as mesmas células à próxima fase, pelo tempo (`src/lib/celular.ts`).
 - **Bordas:** a troca entre uma parte escura e uma clara é feita de células que se encaixam conforme a pessoa rola (`src/lib/bordas.ts`).
 - **Estudo de caso:** cada projeto tem a sua página. A do painel do Microsoft 365 traz uma simulação interativa do dashboard, com **dados fictícios**. A simulação fica em português nos dois idiomas.
 - **Idiomas:** português em `/` e inglês em `/en/`. O seletor PT e EN, ao lado do Menu, leva para a mesma página no outro idioma.
@@ -85,7 +85,7 @@ src/
 ├── layouts/Layout.astro         # Estrutura base das páginas (fontes, idioma, prévia do link, analytics)
 ├── lib/
 │   ├── bordas.ts                # As bordas de células entre as partes do site
-│   ├── celular.ts               # A pipeline e o gráfico do celular
+│   ├── celular.ts               # A pipeline do celular, num palco parado
 │   ├── cores.ts                 # As cores dos dados sobre as partes escuras e claras
 │   ├── pontos.ts                # A pipeline, da capa até as contas do projeto
 │   ├── entrega.ts               # O fim da pipeline: Em andamento e o ponto do e-mail

@@ -76,7 +76,7 @@ const image = new URL(`/previa-${idioma}.jpg`, Astro.site);
         iniciarContas(); // Projetos: as contas espalhadas que se organizam
         iniciarEntrega(); // "Em andamento" e contato: o fim da pipeline, que termina no ponto do e-mail
         iniciarPontos(); // "Sobre mim": o campo de pontos, que termina nas contas (por isso vem depois delas)
-        iniciarCelular(); // "Sobre mim" no celular: a pipeline e o gráfico, dentro da página
+        iniciarCelular(); // "Sobre mim" no celular: a mesma pipeline, num palco parado
       };
       // girou o tablet ou mudou muito a janela: troca entre os desenhos do computador e os do celular
       matchMedia('(min-width: 56rem)').addEventListener('change', iniciarDados);
