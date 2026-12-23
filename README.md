@@ -17,12 +17,16 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 - **Navegação:** o site desce de forma contínua, sobre um azul liso só. No computador, a capa (um azul mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
 - **Seções da página inicial:**
   1. **Capa:** "Olá, eu sou o Gabriel.", os botões para o contato e os projetos, as ferramentas por etapa do trabalho e, à direita, a foto do ensaio num tamanho menor, com o nome embaixo. No celular, a foto vira um retrato pequeno ao lado do nome.
-  2. **Sobre mim:** uma cena de tela inteira em que três frases passam por um campo de pontos. Os pontos chegam soltos e de formas diferentes, juntam-se num fluxo e formam um gráfico, que a pessoa filtra com o mouse ou o toque. Embaixo, a experiência e a formação.
+  2. **Sobre mim:** três frases passam por uma pipeline de dados em tela inteira, que extrai, limpa, junta e forma um gráfico. A pessoa filtra o gráfico com o mouse ou o toque. Embaixo, a experiência e a formação.
   3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
   4. **Em andamento:** os conceitos em desenvolvimento, com as ferramentas, onde já são aplicados, a regra de negócio e o próximo passo.
   5. **Fale comigo:** o e-mail (clicar copia), o LinkedIn, o GitHub e o currículo.
-- **Do "Sobre mim" ao projeto:** o gráfico de pontos se desfaz, e 65 pontos continuam até virar os registros da animação das contas.
-- **A animação das contas:** 65 registros, um por conta fictícia da simulação, começam soltos e escritos sem padrão ("VENDAS", "Vend.", "(vazio)"). Conforme a pessoa rola, cada um se condensa num quadrado, organizado por setor e licença. No fim, só a conta sem setor fica na cor de destaque. Os dados vêm de `src/lib/notebooks.ts`, os mesmos do estudo de caso.
+- **A pipeline:** atravessa o site inteiro, e quem rola acompanha o dado. A peça é sempre a mesma, uma célula de planilha:
+  - **Capa:** as células chegam quebradas (vazias, pela metade, partidas ou no formato errado) e passam pelas ferramentas; cada uma faz o que o nome diz.
+  - **Sobre mim:** quatro correntes são limpas, juntam-se e se encaixam numa base única. As com erro são desviadas, em neon.
+  - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
+  - **Em andamento:** cada conceito é um ponto do cano; o próximo passo é um ramal tracejado.
+  - **Contato:** o cano termina no ponto do e-mail.
 - **Estudo de caso:** cada projeto tem a sua página. A do painel do Microsoft 365 traz uma simulação interativa do dashboard, com **dados fictícios**. A simulação fica em português nos dois idiomas.
 - **Idiomas:** português em `/` e inglês em `/en/`. O seletor PT e EN, ao lado do Menu, leva para a mesma página no outro idioma.
 - **Movimento reduzido:** quem pede menos animação no sistema vê o gráfico e as contas já prontos, sem as passagens.
@@ -62,7 +66,7 @@ src/
 │   ├── Hero.astro               # A capa
 │   ├── Secao.astro              # O molde de uma seção: largura, título e frase de apoio
 │   ├── Presentation.astro       # "Sobre mim": as frases, a experiência e a formação
-│   ├── Fluxo.astro              # O <canvas> dos pontos, que liga "Sobre mim" e Projetos
+│   ├── Fluxo.astro              # Os dois <canvas> da pipeline: da capa ao projeto e do Em andamento ao e-mail
 │   ├── Projects.astro           # Uma seção por projeto: resumo, antes e depois, prints e o link do estudo de caso
 │   ├── Contas.astro             # A animação das contas, no projeto do Microsoft 365
 │   ├── Estudos.astro            # "Em andamento": os conceitos em desenvolvimento e o próximo passo
@@ -78,8 +82,9 @@ src/
 ├── i18n.ts                      # Os textos do site nos dois idiomas e os endereços de cada página
 ├── layouts/Layout.astro         # Estrutura base das páginas (fontes, idioma, prévia do link, analytics)
 ├── lib/
-│   ├── pontos.ts                # O campo de pontos: solto, fluxo, gráfico e a passagem para o projeto
-│   ├── contas.ts                # A animação das contas, ligada à rolagem
+│   ├── pontos.ts                # A pipeline, da capa até as contas do projeto
+│   ├── entrega.ts               # O fim da pipeline: Em andamento e o ponto do e-mail
+│   ├── contas.ts                # As contas do projeto: a consulta uma a uma e o gráfico
 │   ├── reveal.ts                # Hover no toque e números que contam ao aparecer
 │   ├── smooth-scroll.ts         # Links que deslizam até a seção
 │   ├── notebooks.ts             # Dados fictícios e cálculos da simulação do dashboard
