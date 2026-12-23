@@ -27,8 +27,6 @@ const { semestre, total } = site.curso;
   <div class="folha claro">
     <div class="secao-largura fala" data-cena>
       <p data-fala>{tx.falas[2]}</p>
-      <small class="com-mouse">{tx.dicaMouse}</small>
-      <small class="com-toque">{tx.dicaToque}</small>
     </div>
 
     <div class="secao-largura fatos">
@@ -71,26 +69,6 @@ const { semestre, total } = site.curso;
     letter-spacing: -0.018em;
     text-wrap: balance;
     color: var(--color-heading);
-  }
-
-  .fala small {
-    margin-top: 1.2rem;
-    font-size: 1rem;
-    color: var(--color-muted);
-  }
-
-  .com-toque {
-    display: none;
-  }
-
-  @media (hover: none) {
-    .com-mouse {
-      display: none;
-    }
-
-    .com-toque {
-      display: block;
-    }
   }
 
   .fatos {

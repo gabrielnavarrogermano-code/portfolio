@@ -82,8 +82,6 @@ export const textos = {
         'No fim, viram painéis que os gestores conseguem filtrar sozinhos para tomar decisões.',
       ],
       desenho: 'Células de planilha quebradas que passam por uma pipeline, são limpas, juntam-se numa base e formam um gráfico ilustrativo por semana',
-      dicaMouse: 'Passe o mouse no gráfico para filtrar uma semana.',
-      dicaToque: 'Toque no gráfico para filtrar uma semana.',
       rotulo: 'semana {s}: {n} registros', // {s} = a semana, {n} = quantos registros
       // As etapas escritas ao lado da pipeline, no computador e no celular
       etapasFluxo: ['extrair', 'limpar', 'juntar', 'base única', 'com erro'],
@@ -209,8 +207,6 @@ export const textos = {
         'In the end, it becomes dashboards that managers can filter on their own to make decisions.',
       ],
       desenho: 'Broken spreadsheet cells that go through a pipeline, get cleaned, join into a single base and form an illustrative chart by week',
-      dicaMouse: 'Hover over the chart to filter one week.',
-      dicaToque: 'Tap the chart to filter one week.',
       rotulo: 'week {s}: {n} records', // {s} = a semana, {n} = quantos registros
       etapasFluxo: ['extract', 'clean', 'join', 'single base', 'with errors'],
       experiencia: 'Experience',
