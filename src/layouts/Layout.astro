@@ -66,10 +66,12 @@ const image = new URL(`/previa-${idioma}.jpg`, Astro.site);
       import { initScrollEffects } from '../lib/reveal';
       import { iniciarContas } from '../lib/contas';
       import { iniciarPontos } from '../lib/pontos';
+      import { iniciarEntrega } from '../lib/entrega';
 
       document.addEventListener('astro:page-load', () => {
         initScrollEffects();
         iniciarContas(); // Projetos: as contas espalhadas que se organizam
+        iniciarEntrega(); // "Em andamento" e contato: o fim da pipeline, que termina no ponto do e-mail
         iniciarPontos(); // "Sobre mim": o campo de pontos, que termina nas contas (por isso vem depois delas)
 
         // Desenha uma seção adiada por vez quando o navegador está ocioso, para não travar ao chegar nela rolando

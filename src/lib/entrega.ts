@@ -1,0 +1,132 @@
+// O fim da pipeline (components/Fluxo.astro): do "Em andamento" até o contato.
+// - As células, já limpas, descem ao lado dos conceitos. Cada conceito em desenvolvimento é um ponto do cano; o próximo
+//   passo é um ramal tracejado, ainda em construção.
+// - Depois, o cano vira na direção do e-mail e termina no ponto dele: é a entrega. O ponto pulsa quando uma célula chega.
+// O caminho é medido na tela a cada quadro, então acompanha a rolagem e qualquer tamanho de janela. Só roda com uma das
+// duas seções à vista. Com movimento reduzido, fica o desenho parado.
+const COR = '#9db0da';
+const VAO = 30; // a distância entre uma célula e outra, em px
+const RITMO = 62; // px por segundo
+
+let parar: (() => void) | undefined;
+
+export function iniciarEntrega() {
+  parar?.();
+  parar = undefined;
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-entrega]');
+  const estudos = document.querySelector<HTMLElement>('#estudos');
+  const contato = document.querySelector<HTMLElement>('#contato');
+  const g = canvas?.getContext('2d');
+  const titulos = [...(estudos?.querySelectorAll<HTMLElement>('[data-conceito]') ?? [])];
+  const titulo = contato?.querySelector<HTMLElement>('h2');
+  const ponto = contato?.querySelector<HTMLElement>('.ponto');
+  if (!canvas || !g || !estudos || !contato || !titulo || !ponto || !titulos.length) return;
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let L = 0, A = 0;
+  const medir = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    L = canvas.clientWidth;
+    A = canvas.clientHeight;
+    canvas.width = L * d;
+    canvas.height = A * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  };
+
+  let pulso = 0, passadas = 0;
+  const desenhar = (s: number, passou: number) => {
+    g.clearRect(0, 0, L, A);
+    const largo = innerWidth >= 896;
+    const nos = titulos.map((t) => t.getBoundingClientRect());
+    const fim = ponto.getBoundingClientRect(), xFim = fim.left + fim.width / 2;
+    const x = nos[0].left - (largo ? 38 : 13), comeco = estudos.getBoundingClientRect().top + 40;
+    const vira = titulo.getBoundingClientRect().top - (largo ? 40 : 26);
+    // desce ao lado da lista, vira para o lado do e-mail e cai no ponto
+    const trechos: [number, number][] = [[x, comeco], [x, vira], [xFim, vira], [xFim, fim.top]];
+    const tamanhos = [vira - comeco, xFim - x, fim.top - vira];
+    const total = tamanhos.reduce((a, b) => a + b);
+    const em = (d: number): [number, number] => {
+      let i = 0;
+      while (i < 2 && d > tamanhos[i]) d -= tamanhos[i++];
+      const k = Math.min(1, Math.max(0, d / tamanhos[i])), [a, b] = [trechos[i], trechos[i + 1]];
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+
+    // o cano
+    g.strokeStyle = g.fillStyle = COR;
+    g.lineWidth = 1;
+    g.globalAlpha = 0.22;
+    g.beginPath();
+    g.moveTo(x, comeco);
+    g.arcTo(x, vira, x + 16, vira, 16);
+    g.arcTo(xFim, vira, xFim, vira + 16, 16);
+    g.lineTo(xFim, fim.top);
+    g.stroke();
+
+    // os conceitos: um ponto cheio para o que está em desenvolvimento; o próximo passo, um ramal tracejado e vazio
+    nos.forEach((r, i) => {
+      const y = r.top + r.height / 2, proximo = titulos[i].dataset.conceito === 'proximo', lado = largo ? 9 : 7;
+      g.globalAlpha = 0.9;
+      if (!proximo) {
+        g.fillRect(x - lado / 2, y - lado / 2, lado, lado);
+        return;
+      }
+      const xn = x + (largo ? 23 : 0), vazio = lado + 2;
+      g.setLineDash([3, 3]);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(xn - vazio / 2, y);
+      g.stroke();
+      g.setLineDash([]);
+      g.clearRect(xn - vazio / 2, y - vazio / 2, vazio, vazio);
+      g.lineWidth = 1.5;
+      g.strokeRect(xn - vazio / 2, y - vazio / 2, vazio, vazio);
+    });
+
+    // as células, já consertadas
+    const n = Math.floor(total / VAO), andou = s * RITMO, r = largo ? 1.7 : 1.4;
+    for (let i = 0; i < n; i++) {
+      const d = (i * VAO + Math.sin(i * 7.3) * 9 + andou) % (n * VAO), [a, b, c] = [em(Math.max(0, d - 9)), em(d), em(d + 9)];
+      const px = (a[0] + b[0] + c[0]) / 3, py = (a[1] + b[1] + c[1]) / 3;
+      if (py < -5 || py > A + 5) continue;
+      const desvio = Math.sin(i * 12.9) * 2.2;
+      g.globalAlpha = 0.85 * Math.min(1, d / 60);
+      g.fillRect(px + desvio - r, py + desvio - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+
+    // a chegada: o ponto do e-mail pulsa a cada célula
+    const chegaram = Math.floor(andou / VAO);
+    if (chegaram !== passadas) [passadas, pulso] = [chegaram, 1];
+    pulso *= Math.exp(-passou / 160);
+    if (!parado && fim.top < A && fim.bottom > 0) ponto.style.transform = `scale(${1 + 0.22 * pulso})`;
+  };
+
+  let quadro = 0, antes = 0;
+  const visiveis = new Set<Element>();
+  const andar = (agora: number) => {
+    const passou = antes ? Math.min(60, agora - antes) : 16;
+    antes = agora;
+    desenhar(parado ? 0 : agora / 1000, passou);
+    quadro = visiveis.size ? requestAnimationFrame(andar) : 0;
+    if (!quadro) {
+      g.clearRect(0, 0, L, A);
+      antes = 0;
+    }
+  };
+  const io = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
+    if (visiveis.size) quadro ||= requestAnimationFrame(andar);
+  });
+  const ro = new ResizeObserver(medir);
+  medir();
+  ro.observe(canvas);
+  io.observe(estudos);
+  io.observe(contato);
+
+  parar = () => {
+    io.disconnect();
+    ro.disconnect();
+    cancelAnimationFrame(quadro);
+  };
+}

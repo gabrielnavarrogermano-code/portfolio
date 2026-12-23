@@ -22,7 +22,7 @@ const itens = [
         itens.map((it) => (
           <li class:list={['conceito', it.proximo && 'proximo']}>
             <div>
-              <h3>{it.titulo}</h3>
+              <h3 data-conceito={it.proximo ? 'proximo' : 'agora'}>{it.titulo}</h3>
               {it.proximo && <p class="quando">{tx.proximo}</p>}
             </div>
             <div>

@@ -1,11 +1,13 @@
 ---
 import { idiomaDe, textos } from '../i18n';
 
-// A pipeline que atravessa o site: um <canvas> parado na tela, da capa até os registros do projeto (lib/pontos.ts).
+// A pipeline que atravessa o site, em dois <canvas> parados na tela: da capa até as contas do projeto (lib/pontos.ts) e do
+// "Em andamento" até o ponto do e-mail, no contato (lib/entrega.ts).
 const tx = textos[idiomaDe(Astro.url)].prazer;
 ---
 
 <canvas data-pontos data-rotulo={tx.rotulo} data-etapas={tx.etapasFluxo.join('|')} role="img" aria-label={tx.desenho}></canvas>
+<canvas data-entrega aria-hidden="true"></canvas>
 
 <style>
   canvas {
