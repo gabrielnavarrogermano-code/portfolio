@@ -77,7 +77,7 @@ export const textos = {
       titulo: 'Sobre mim',
       // As três frases que passam pelo campo de pontos (lib/pontos.ts)
       falas: [
-        'O que me motivou foi entender como organizar dados que chegam de formas diferentes.',
+        'Busco explicar o que acontece na empresa por meio dos dados, modelados com as regras do negócio, para apoiar decisões.',
         'Extraio, limpo e junto tudo numa base só. É a etapa que quero aprofundar, com engenharia de dados.',
         'No fim, viram painéis que os gestores conseguem filtrar sozinhos para tomar decisões.',
       ],
@@ -202,7 +202,7 @@ export const textos = {
       titulo: 'About me',
       // As três frases que passam pelo campo de pontos (lib/pontos.ts)
       falas: [
-        'What drew me in was figuring out how to organize data that comes in different shapes.',
+        'I aim to explain what is happening in the company through data, modeled with the business rules, to support decisions.',
         'I extract, clean and bring it all into a single base. This is the stage I want to go deeper into, with data engineering.',
         'In the end, it becomes dashboards that managers can filter on their own to make decisions.',
       ],
