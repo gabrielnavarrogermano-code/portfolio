@@ -13,7 +13,7 @@ const tx = textos[idioma].projetos;
 const projetos = (await getCollection(idioma === 'en' ? 'projetosEn' : 'projetos')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<div id="projetos">
+<div id="projetos" class="folha">
   {
     projetos.map((p) => {
       const link = caminho(idioma, `projeto:${p.id}`);

@@ -292,7 +292,16 @@ const idiomas = [
 
   const updateProgress = () => {
     ticking = false;
-    if (barra && corpo) barra.classList.toggle('sobre-capa', corpo.getBoundingClientRect().top > barra.offsetHeight / 2);
+    if (barra && corpo) {
+      const meio = barra.offsetHeight / 2;
+      barra.classList.toggle('sobre-capa', corpo.getBoundingClientRect().top > meio);
+      // sobre uma parte clara, a barra também fica clara
+      const noClaro = [...corpo.querySelectorAll('.claro')].some((c) => {
+        const r = c.getBoundingClientRect();
+        return r.top <= meio && r.bottom - 40 > meio;
+      });
+      barra.classList.toggle('claro', noClaro);
+    }
     if (!bar) return;
     bar.style.setProperty('--progress', String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
   };

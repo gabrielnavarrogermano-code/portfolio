@@ -4,9 +4,10 @@
 // - Depois, o cano vira na direção do e-mail e termina no ponto dele: é a entrega. O ponto pulsa quando uma célula chega.
 // O caminho é medido na tela a cada quadro, então acompanha a rolagem e qualquer tamanho de janela. Só roda com uma das
 // duas seções à vista. Com movimento reduzido, fica o desenho parado.
-const COR = '#9db0da';
 const VAO = 30; // a distância entre uma célula e outra, em px
 const RITMO = 62; // px por segundo
+
+import { lerCores } from './cores';
 
 let parar: (() => void) | undefined;
 
@@ -21,6 +22,7 @@ export function iniciarEntrega() {
   const titulo = contato?.querySelector<HTMLElement>('h2');
   const ponto = contato?.querySelector<HTMLElement>('.ponto');
   if (!canvas || !g || !estudos || !contato || !titulo || !ponto || !titulos.length) return;
+  const cores = lerCores();
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let L = 0, A = 0;
@@ -36,6 +38,7 @@ export function iniciarEntrega() {
   let pulso = 0, passadas = 0;
   const desenhar = (s: number, passou: number) => {
     g.clearRect(0, 0, L, A);
+    cores.atualizar();
     const largo = innerWidth >= 896;
     const nos = titulos.map((t) => t.getBoundingClientRect());
     const fim = ponto.getBoundingClientRect(), xFim = fim.left + fim.width / 2;
@@ -53,9 +56,9 @@ export function iniciarEntrega() {
     };
 
     // o cano
-    g.strokeStyle = g.fillStyle = COR;
+    g.strokeStyle = '#8b938d'; // o mesmo cinza passa pelas partes claras e escuras
     g.lineWidth = 1;
-    g.globalAlpha = 0.22;
+    g.globalAlpha = 0.6;
     g.beginPath();
     g.moveTo(x, comeco);
     g.arcTo(x, vira, x + 16, vira, 16);
@@ -66,7 +69,10 @@ export function iniciarEntrega() {
     // os conceitos: um ponto cheio para o que está em desenvolvimento; o próximo passo, um ramal tracejado e vazio
     nos.forEach((r, i) => {
       const y = r.top + r.height / 2, proximo = titulos[i].dataset.conceito === 'proximo', lado = largo ? 9 : 7;
-      g.globalAlpha = 0.9;
+      g.globalAlpha = 1;
+      const T = cores.em(y);
+      g.fillStyle = T.dado[i];
+      g.strokeStyle = T.dado[i];
       if (!proximo) {
         g.fillRect(x - lado / 2, y - lado / 2, lado, lado);
         return;
@@ -84,13 +90,14 @@ export function iniciarEntrega() {
     });
 
     // as células, já consertadas
-    const n = Math.floor(total / VAO), andou = s * RITMO, r = largo ? 1.7 : 1.4;
+    const n = Math.floor(total / VAO), andou = s * RITMO, r = largo ? 2.6 : 2;
     for (let i = 0; i < n; i++) {
       const d = (i * VAO + Math.sin(i * 7.3) * 9 + andou) % (n * VAO), [a, b, c] = [em(Math.max(0, d - 9)), em(d), em(d + 9)];
       const px = (a[0] + b[0] + c[0]) / 3, py = (a[1] + b[1] + c[1]) / 3;
       if (py < -5 || py > A + 5) continue;
       const desvio = Math.sin(i * 12.9) * 2.2;
-      g.globalAlpha = 0.85 * Math.min(1, d / 60);
+      g.globalAlpha = Math.min(1, d / 60);
+      g.fillStyle = cores.em(py).dado[i % 4];
       g.fillRect(px + desvio - r, py + desvio - r, r * 2, r * 2);
     }
     g.globalAlpha = 1;

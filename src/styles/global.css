@@ -6,33 +6,30 @@
   --font-display: var(--ff-titulo), ui-serif, Georgia, serif; /* títulos: Sentient */
   --font-mono: var(--ff-mono), ui-monospace, SFMono-Regular, monospace;
 
-  /* A paleta (22/12/2026): um azul liso só e uma cor de destaque, o neon da foto da capa.
-     - fundo: azul-noite (#131B31); superfícies (menu, cartões) um azul um pouco mais claro;
-     - texto: branco suave nos títulos, azul claro no texto corrido e no de apoio;
-     - destaque: o neon (#FFAE70), só em pontos pequenos: botões, o ponto do logo e do e-mail, sublinhados, foco
-       e a conta sem setor da animação.
-     Os nomes antigos continuam (navy, latao, sunset) para os componentes não mudarem: navy = o azul do fundo,
-     latao = o neon, sunset = o branco suave. */
-  --color-sunset: #f1f3f8;
-  --color-nebulosity: #131b31;
-  --color-navy: #131b31;
-  --color-latao: #ffae70;
+  /* A paleta (23/12/2026): neutra e limpa.
+     - grafite e quase branco se alternam entre as seções (.claro troca as mesmas variáveis);
+     - os dados são tons de cinza, um por fonte (--dado-0 a 3);
+     - uma cor só, um verde-água fechado (latao), e apenas no que importa: o erro, a coluna escolhida, o foco e os pontos.
+     Os nomes antigos continuam (navy, latao, sunset): navy = o texto dos botões, latao = o verde-água. */
+  --color-sunset: #f2f3f3;
+  --color-nebulosity: #17191b;
+  --color-navy: #17191b;
+  --color-latao: #8fc0b6;
 
-  --color-bg: #131b31;
-  --color-ink: #131b31;
-  --color-capa: #0c1222; /* só a capa: mais escuro que o fundo */
-  --color-heading: #f1f3f8;
-  --color-line: #2e3a5c;
-  --color-fg: #c9d0e0;
-  --color-muted: #98a3bd;
-  --color-card: #1a2440;
-  --color-accent: #ffae70;
-  --color-link: #f1f3f8;
+  --color-bg: #17191b;
+  --color-ink: #17191b;
+  --color-capa: #111315; /* só a capa: um pouco mais escuro */
+  --color-heading: #f2f3f3;
+  --color-line: #303437;
+  --color-fg: #c8cccd;
+  --color-muted: #969da0;
+  --color-card: #212427;
+  --color-accent: #8fc0b6;
+  --color-link: #f2f3f3;
   --color-link-strong: #ffffff;
-  /* Os quadrados do projeto (uma conta cada): soltos, com licença Standard e com licença Basic */
-  --color-conta: #6c7ba3;
-  --color-conta-std: #8fa3cf;
-  --color-conta-basic: #4c5f92;
+  /* As contas do projeto: com licença Standard e com licença Basic */
+  --color-conta-std: #cdd2d4;
+  --color-conta-basic: #6f787c;
 
   /* Cores do dashboard de notebooks (só nele; o site continua preto e branco).
      viz-1/viz-2: dados normais, duas séries (validadas para daltonismo no fundo escuro).
@@ -45,10 +42,38 @@
   --color-crit: #d03b3b;
 }
 
+/* As cores das fontes de dados. Fora do @theme, porque o Tailwind descarta de lá os nomes que não conhece. */
+:root {
+  --dado-0: #d3d7d9;
+  --dado-1: #a8afb2;
+  --dado-2: #828b8f;
+  --dado-3: #646d71;
+}
+
 /* Superfície um pouco mais clara que o fundo: o menu em tela cheia */
 .on-navy {
-  --color-bg: #1a2440;
-  --color-ink: #1a2440;
+  --color-bg: #212427;
+  --color-ink: #212427;
+}
+
+/* As partes claras: as mesmas variáveis, com os tons escurecidos para o papel */
+.claro {
+  --color-bg: #f1f2f2;
+  --color-ink: #f1f2f2;
+  --color-navy: #ffffff;
+  --color-heading: #17191b;
+  --color-sunset: #17191b;
+  --color-link: #17191b;
+  --color-fg: #454a4d;
+  --color-muted: #62696c;
+  --color-line: #d3d6d7;
+  --color-card: #ffffff;
+  --color-latao: #2f716a;
+  --color-accent: #2f716a;
+  --dado-0: #454c50;
+  --dado-1: #687175;
+  --dado-2: #8b9397;
+  --dado-3: #adb4b6;
 }
 
 /* Títulos em Sentient: peso 400 nos grandes, 500 nos pequenos; os textos grandes usam 300 */
@@ -273,16 +298,27 @@ body {
 
 /* ======================================================================
    As seções
-   O site desce de forma contínua, sobre um azul liso só: o ritmo vem do tamanho e da forma de cada seção, não do
+   O site desce de forma contínua, alternando partes escuras e claras: o ritmo vem do tamanho e da forma de cada seção, não do
    fundo.
    Movimento: os dados. Os pontos do "Sobre mim" (lib/pontos.ts) viram os registros do projeto (lib/contas.ts), que
    viram o gráfico. O resto só responde à pessoa (hover, clique).
    ====================================================================== */
-/* No computador, a capa fica presa e o .corpo sobe por cima dela. A capa é um azul mais escuro para a borda aparecer */
+/* No computador, a capa fica presa e o .corpo sobe por cima dela. A capa é um grafite mais escuro para a borda aparecer */
 .corpo {
   position: relative;
   z-index: 1;
+  border-radius: 2.5rem 2.5rem 0 0;
   background: var(--color-bg);
+}
+
+/* Uma folha: cada parte do site sobe por cima da anterior, com os cantos de cima arredondados */
+.folha {
+  position: relative;
+  margin-top: -2.5rem;
+  padding-bottom: calc(2.5rem + clamp(4rem, 11vh, 8rem));
+  border-radius: 2.5rem 2.5rem 0 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
 }
 
 .secao {
@@ -321,7 +357,7 @@ body {
   min-height: 3.25rem;
   padding: 0 1.75rem;
   border-radius: 999px;
-  background: var(--color-latao);
+  background: var(--color-heading);
   color: var(--color-navy);
   font-size: 1.0625rem;
   font-weight: 700;
@@ -330,14 +366,14 @@ body {
 }
 
 .btn:hover {
-  background: #ffffff;
+  background: var(--color-latao);
 }
 
 .elo {
   font-weight: 700;
   color: var(--color-heading);
   text-decoration: underline;
-  text-decoration-color: rgb(241 243 248 / 0.4);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.35em;
   transition: text-decoration-color 0.2s ease;

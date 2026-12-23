@@ -11,10 +11,10 @@
 // O avanço segue a posição das frases, então a rolagem é sempre a do navegador. Os números do gráfico são ilustrativos.
 // Com movimento reduzido, só o gráfico pronto aparece, parado.
 import { ponte } from './contas';
+import { lerCores } from './cores';
 
 const COLUNAS = 48;
 const PONTOS = 1900;
-const FUNDO = '#9db0da';
 
 const entre = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const curva = (t: number) => t * t * (3 - 2 * t);
@@ -38,7 +38,8 @@ const pico = contagem.indexOf(topo);
 const NUVENS = [[0.52, 0.3], [0.86, 0.24], [0.62, 0.74], [0.92, 0.66]];
 const pontos = contagem.flatMap((n, coluna) =>
   Array.from({ length: n }, (_, altura) => {
-    const fonte = Math.floor(sorteio() * NUVENS.length);
+    const parte = altura / n, onda = 0.07 * Math.sin(coluna * 0.42), cortes = [0.36 + onda, 0.63 + onda * 0.6, 0.84 - onda * 0.5];
+    const fonte = cortes.filter((c) => parte >= c).length; // as fontes empilhadas em cada coluna do gráfico
     const [cx, cy] = NUVENS[fonte];
     return {
       coluna, altura,
@@ -55,7 +56,7 @@ const pontos = contagem.flatMap((n, coluna) =>
 // Os pontos da capa, que descem pelas ferramentas
 const daCapa = Array.from({ length: 150 }, () => ({
   inicio: sorteio(), forma: Math.floor(sorteio() * 4), giro: sorteio() * 3.14, lado: sorteio() * 2 - 1, longe: sorteio(),
-  ritmo: 0.85 + sorteio() * 0.3, neon: sorteio() < 0.04,
+  ritmo: 0.85 + sorteio() * 0.3, acesa: sorteio() < 0.04,
 }));
 
 // A altura de cada etapa na pipeline, de 0 (em cima) a 1
@@ -70,7 +71,7 @@ export function iniciarPontos() {
   const cena = document.querySelector<HTMLElement>('[data-cena]');
   const g = canvas?.getContext('2d');
   if (!canvas || !cena || !g) return;
-  const falas = [...cena.querySelectorAll<HTMLElement>('[data-fala]')];
+  const falas = [...document.querySelectorAll<HTMLElement>('[data-fala]')];
   const palco = document.querySelector<HTMLElement>('[data-palco]');
   const corpo = document.querySelector<HTMLElement>('[data-corpo]');
   const lista = document.querySelector<HTMLElement>('[data-etapas-capa]');
@@ -78,9 +79,8 @@ export function iniciarPontos() {
   const rotulo = canvas.dataset.rotulo ?? '';
   const nomes = (canvas.dataset.etapas ?? '').split('|');
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NEON = getComputedStyle(document.documentElement).getPropertyValue('--color-latao').trim();
+  const cores = lerCores();
   const fonte = getComputedStyle(document.body).fontFamily;
-  const APOIO = getComputedStyle(document.documentElement).getPropertyValue('--color-muted').trim();
 
   // Um ponto para cada conta do projeto, tirados de todo o gráfico
   const destinos = parado ? [] : ponte.alvos();
@@ -191,23 +191,23 @@ export function iniciarPontos() {
     g.beginPath();
     g.rect(0, 0, L, ate);
     g.clip();
-    const { x: X, r, t } = c;
+    const { x: X, r, t } = c, T = cores.em(-1);
     if (!c.coluna) {
       // em linha: entram bagunçados pela esquerda e saem alinhados pela direita
       const Y = r.top - 17;
       for (const q of daCapa) {
         const u = (q.inicio + s * 0.045 * q.ritmo) % 1, solto = 1 - curva(entre(u, 0, 0.4));
         g.globalAlpha = 0.8 * entre(u, 0, 0.06) * (1 - entre(u, 0.92, 1));
-        g.fillStyle = g.strokeStyle = q.neon ? NEON : FUNDO;
+        g.fillStyle = g.strokeStyle = q.acesa ? T.destaque : T.dado[q.forma];
         marca(r.left + u * r.width, Y + q.lado * (2.5 + solto * 9), 1.4, q.forma, q.giro, entre(u, 0.3, 0.45));
       }
       g.restore();
       return;
     }
-    const inicio = t[0] - 170, fim = A + 20;
-    g.strokeStyle = FUNDO;
+    const inicio = t[0] - 64, fim = A + 20;
+    g.strokeStyle = T.apoio;
     g.lineWidth = 1;
-    g.globalAlpha = 0.22;
+    g.globalAlpha = 0.4;
     g.beginPath();
     g.moveTo(X, t[0]);
     g.lineTo(X, t[4] - 12);
@@ -219,9 +219,9 @@ export function iniciarPontos() {
     g.stroke();
     g.setLineDash([]);
     // Painéis: as colunas de um gráfico que sobem e descem com o que passa
-    g.fillStyle = FUNDO;
-    g.globalAlpha = 0.75;
+    g.globalAlpha = 0.9;
     for (let i = 0; i < 4; i++) {
+      g.fillStyle = T.dado[i];
       const h = 5 + 13 * (0.5 + 0.5 * Math.sin(s * 0.9 + i * 1.7));
       g.fillRect(X - 17 - i * 6, t[2] + 8 - h, 4, h);
     }
@@ -236,7 +236,7 @@ export function iniciarPontos() {
         y -= 11 * Math.sin(volta * 6.283);
       }
       g.globalAlpha = 0.9 * entre(u, 0, 0.1) * (y > t[4] - 10 && Math.floor(y / 7) % 2 ? 0.2 : 1);
-      g.fillStyle = g.strokeStyle = q.neon ? NEON : FUNDO;
+      g.fillStyle = g.strokeStyle = q.acesa ? T.destaque : T.dado[q.forma];
       marca(x, y, 1.7, q.forma, q.giro, entre(y, t[1] - 8, t[1] + 14)); // Tratamento: todas viram o mesmo ponto
     }
     g.restore();
@@ -299,6 +299,7 @@ export function iniciarPontos() {
 
   const desenhar = (tempo: number, saiu: number, b: number) => {
     g.clearRect(0, 0, L, A);
+    cores.atualizar();
     const oy = Math.max(0, corpo?.getBoundingClientRect().top ?? 0); // o quanto a seção ainda não subiu
     if (oy > 0 && !parado) desenharCapa(tempo / 1000, oy);
     if (oy >= A) return;
@@ -342,7 +343,7 @@ export function iniciarPontos() {
       y += (gy - y) * e2;
 
       const destaque = q.coluna === (escolhida >= 0 ? escolhida : pico);
-      let cor = (e2 > 0.6 && destaque) || (q.erro && limpo > 0.3 && e2 < 0.6) ? NEON : FUNDO;
+      let acesa = (e2 > 0.6 && destaque) || (q.erro && limpo > 0.3 && e2 < 0.6); // a coluna escolhida e os com erro
       let opaco = q.brilho * (1 - e1) + e1 * (0.45 + 0.55 * q.brilho);
       opaco += (1 - opaco) * e2 * 0.92;
       opaco *= surge;
@@ -365,7 +366,7 @@ export function iniciarPontos() {
           const fraco = largo ? 0.55 : 0.2;
           opaco += (fraco + (1 - fraco) * entre(b, 0.68, 0.84) - opaco) * e;
           opaco *= 1 - chegada;
-          if (e > 0.3) cor = alvoConta.erro ? NEON : FUNDO;
+          if (e > 0.3) acesa = alvoConta.erro;
           if (alvoConta.erro) [r, opaco] = [r + 1.4 * e, (1 - chegada) * Math.max(opaco, 0.9 * e)];
         } else {
           const cai = entre(saiu, q.vez * A * 0.14, A * (0.28 + q.vez * 0.14));
@@ -375,10 +376,11 @@ export function iniciarPontos() {
         }
       }
 
-      g.globalAlpha = opaco;
-      g.fillStyle = g.strokeStyle = cor;
       y += oy;
       if (y < oy) continue;
+      const T = cores.em(y);
+      g.globalAlpha = opaco;
+      g.fillStyle = g.strokeStyle = acesa ? T.destaque : T.dado[q.forma]; // a cor da fonte vai com o dado até o fim
       // na pipeline, um rastro mostra de onde o ponto veio
       if (corre > 0.3 && u > 0.02) {
         const a = naPipeline(q, u - 0.011, pipe);
@@ -400,13 +402,15 @@ export function iniciarPontos() {
       g.globalAlpha = nomeado;
       g.font = `600 ${largo ? 15 : 13}px ${fonte}`;
       g.textAlign = 'left';
-      g.fillStyle = APOIO;
-      [0.15, LIMPAR, JUNTAR - 0.03, BASE + 0.1].forEach((f, i) => g.fillText(nomes[i], pipe.x0, em(f) + 5));
-      g.fillStyle = NEON;
+      [0.15, LIMPAR, JUNTAR - 0.03, BASE + 0.1].forEach((f, i) => {
+        g.fillStyle = cores.em(em(f)).apoio;
+        g.fillText(nomes[i], pipe.x0, em(f) + 5);
+      });
+      g.fillStyle = cores.em(em(LIMPAR + 0.23)).destaque;
       g.textAlign = 'right';
       g.fillText(nomes[4], pipe.xErro, em(LIMPAR + 0.23));
       // a peneira da limpeza: um traço embaixo de cada corrente
-      g.strokeStyle = APOIO;
+      g.strokeStyle = cores.em(em(LIMPAR)).apoio;
       g.globalAlpha = nomeado * 0.5;
       g.lineWidth = 1;
       g.beginPath();
@@ -422,13 +426,13 @@ export function iniciarPontos() {
     if (pronto > 0) {
       const k = escolhida >= 0 ? escolhida : pico;
       g.globalAlpha = pronto;
-      g.strokeStyle = '#4c5f92';
+      g.strokeStyle = cores.em(y1).apoio;
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(x0, y1 + 6);
       g.lineTo(x1, y1 + 6);
       g.stroke();
-      g.fillStyle = NEON;
+      g.fillStyle = cores.em(y0).titulo;
       g.font = `600 15px ${fonte}`;
       g.textAlign = k > COLUNAS * 0.85 ? 'right' : k < COLUNAS * 0.12 ? 'left' : 'center';
       g.fillText(rotulo.replace('{s}', String(k + 1)).replace('{n}', String(contagem[k])), x0 + (k + 0.5) * largura, y1 - contagem[k] * passo - 14);

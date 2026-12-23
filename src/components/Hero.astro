@@ -1,68 +1,51 @@
 ---
 import { Image } from 'astro:assets';
-// A foto de estúdio inteira, com as cores e a luz originais
-import foto from '../assets/gabriel-neon.jpg';
+// A foto de estúdio inteira, com o fundo em cinza e preto e a luz dos tubos branca (scripts/fundo-cinza.py)
+import foto from '../assets/gabriel-cinza.jpg';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
 
+// A capa: o nome e a especialidade à esquerda, as ferramentas no meio, por onde passa a pipeline (lib/pontos.ts), e a
+// foto à direita. No computador, a capa fica presa e o resto do site (.corpo) sobe por cima.
 const tx = textos[idiomaDe(Astro.url)].capa;
 ---
 
-<!-- A capa, parada: o texto à esquerda, as ferramentas por etapa no meio e a foto menor à direita, com o nome embaixo.
-     No computador, ela fica presa no topo e o resto do site (.corpo) sobe por cima. No celular, a foto vira um retrato
-     pequeno do rosto ao lado do nome, e o texto vem depois. -->
 <section id="inicio" class="capa">
   <div class="secao-largura capa-dentro">
-  <div class="capa-texto">
-    <h1 class="capa-titulo">
-      <span class="sr-only">{tx.nomeSr}</span>
-      <span aria-hidden="true">
-        <span class="titulo-ola">{tx.ola}</span>
-        <span class="titulo-papel">{tx.papel}</span>
-      </span>
-    </h1>
-    <p class="capa-resumo">{tx.resumo}</p>
-    <div class="capa-acoes">
-      <a href="#contato" class="btn">{tx.contato}</a>
-      <a href="#projetos" class="elo">{tx.verProjetos}</a>
-    </div>
-  </div>
-
-  <dl class="etapas" data-etapas-capa aria-label={tx.ferramentas}>
-    {
-      tx.etapas.map(([etapa, itens]) => (
-        <div data-etapa>
-          <dt>{etapa}</dt>
-          <dd>{itens}</dd>
-        </div>
-      ))
-    }
-  </dl>
-
-  <figure class="capa-retrato">
-    <div class="moldura">
-      <Image
-        src={foto}
-        alt={tx.foto}
-        widths={[320, 480, 640, 960]}
-        sizes="(min-width: 56rem) 20rem, 16rem"
-        format="webp"
-        quality={88}
-        loading="eager"
-        fetchpriority="high"
-        class="capa-foto"
-      />
-    </div>
-    <figcaption>
-      <strong>{site.name}</strong>
-      <span>{tx.local}</span>
-      <span class="redes">
+    <div class="capa-texto">
+    <h1 class="nome">
+        <span class="sr-only">{tx.nomeSr}</span>
+        <span class="ola" aria-hidden="true">{tx.ola}</span>
+        <span class="gigante" aria-hidden="true">Gabriel</span>
+      </h1>
+      <div class="capa-info">
+      <p class="papel">{tx.papel}</p>
+      <p class="resumo">{tx.resumo}</p>
+      <div class="acoes">
+        <a href="#contato" class="btn">{tx.contato}</a>
+        <a href="#projetos" class="elo">{tx.verProjetos}</a>
+      </div>
+      <p class="redes">
+        <span>{tx.local}</span>
         <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
         <a href={site.github} target="_blank" rel="noopener">GitHub</a>
         <a href={`mailto:${site.email}`}>{tx.email}</a>
-      </span>
-    </figcaption>
-  </figure>
+      </p>
+      </div>
+    </div>
+
+    <dl class="etapas" data-etapas-capa aria-label={tx.ferramentas}>
+      {
+        tx.etapas.map(([etapa, itens]) => (
+          <div data-etapa>
+            <dt>{etapa}</dt>
+            <dd>{itens}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <Image src={foto} alt={tx.foto} widths={[320, 480, 640, 960]} sizes="(min-width: 56rem) 20rem, 90vw" format="webp" quality={90} loading="eager" fetchpriority="high" class="capa-foto" />
   </div>
 </section>
 
@@ -71,48 +54,87 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     background: var(--color-capa);
   }
 
-  .capa-dentro {
-    display: grid;
-    align-content: center;
-    gap: 2.2rem;
-    min-height: 100svh;
-    padding-block: 6rem 3rem;
-  }
-
-  .capa-titulo {
+  .nome {
+    position: relative;
     font-weight: 400;
-    line-height: 1.03;
-    letter-spacing: -0.02em;
-  }
-
-  .titulo-ola {
-    display: block;
-    font-size: clamp(1.4rem, 2.2vw, 2rem);
-    font-weight: 300;
-    color: var(--color-fg);
-  }
-
-  .titulo-papel {
-    display: block;
-    margin-top: 1rem;
-    font-size: clamp(2.75rem, 6.9vw, 6.4rem);
-    text-wrap: balance;
     color: var(--color-heading);
   }
 
-  .capa-resumo {
-    max-width: 32rem;
-    margin-top: 1.9rem;
-    font-size: 1.125rem;
-    line-height: 1.6;
+  .ola {
+    display: block;
+    font-size: clamp(1.3rem, 2vw, 1.8rem);
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--color-fg);
   }
 
-  .capa-acoes {
+  .gigante {
+    --tamanho: 24vw;
+    display: block;
+    margin-left: -0.05em;
+    font-size: var(--tamanho);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+  }
+
+  .capa-foto {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  /* ---------- Os textos ---------- */
+  .capa-dentro {
+    display: grid;
+    align-content: center;
+    gap: 1.8rem;
+    min-height: 100svh;
+    padding-block: 5.4rem 4rem;
+  }
+
+  .papel {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 2.4vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .resumo {
+    max-width: 25rem;
+    margin-top: 0.9rem;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  .acoes {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 1.75rem;
-    margin-top: 2.25rem;
+    margin-top: 1.6rem;
+  }
+
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    margin-top: 1.6rem;
+    font-size: 1rem;
+    color: var(--color-muted);
+  }
+
+  .redes a {
+    font-weight: 600;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.3em;
+  }
+
+  .redes a:hover {
+    text-decoration-color: var(--color-latao);
   }
 
   /* ---------- As ferramentas por etapa ---------- */
@@ -137,76 +159,27 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     color: var(--color-heading);
   }
 
-  /* ---------- O retrato ---------- */
-  .moldura {
-    overflow: hidden;
-    border-radius: 6px;
-  }
-
-  .capa-foto {
-    display: block;
-    max-width: none;
-  }
-
-  figcaption {
-    font-size: 1rem;
-    line-height: 1.5;
-    color: var(--color-muted);
-  }
-
-  figcaption strong,
-  figcaption span {
-    display: block;
-  }
-
-  figcaption strong {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 500;
-    line-height: 1.3;
-    color: var(--color-heading);
-  }
-
-  figcaption .redes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 1.1rem;
-    margin-top: 0.35rem;
-  }
-
-  .redes a {
-    font-weight: 600;
-    color: var(--color-fg);
-    text-decoration: underline;
-    text-decoration-color: rgb(241 243 248 / 0.35);
-    text-underline-offset: 0.3em;
-    transition: text-decoration-color 0.2s ease;
-  }
-
-  .redes a:hover {
-    text-decoration-color: var(--color-latao);
-  }
-
-  /* Celular: só o rosto, num quadrado. O recorte pega 470px da foto original (1207px de largura), a partir de 330 × 30 */
+  /* Celular e tablet: o nome, a foto (da cabeça ao peito) e só depois os textos */
   @media (max-width: 55.99rem) {
-    .capa-retrato {
-      --lado: 6.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-      order: -1;
-    }
-
-    .moldura {
-      flex: none;
-      width: var(--lado);
-      height: var(--lado);
+    .capa-texto {
+      display: contents;
     }
 
     .capa-foto {
-      width: calc(var(--lado) * 1207 / 470);
+      order: 1;
+      max-width: 26rem;
       height: auto;
-      margin: calc(var(--lado) * -30 / 470) 0 0 calc(var(--lado) * -330 / 470);
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .capa-info {
+      order: 2;
+    }
+
+    .etapas {
+      order: 3;
     }
   }
 
@@ -214,7 +187,21 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     .capa-dentro {
       grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem);
       align-items: end;
-      column-gap: clamp(3rem, 7vw, 7rem);
+      gap: 2.2rem clamp(3rem, 5vw, 5.5rem);
+      padding-block: 6rem 3rem;
+    }
+
+    .gigante {
+      --tamanho: min(11vw, 23svh);
+      line-height: 1.05;
+    }
+
+    .capa-info {
+      margin-top: 1.4rem;
+    }
+
+    .capa-foto {
+      height: auto;
     }
 
     /* embaixo do texto e da foto, numa linha só */
@@ -223,24 +210,13 @@ const tx = textos[idiomaDe(Astro.url)].capa;
       grid-column: 1 / -1;
       grid-template-columns: repeat(5, auto);
       justify-content: space-between;
-      margin-top: 1.8rem;
-    }
-
-    .capa-foto {
-      width: 100%;
-      height: auto;
-    }
-
-    figcaption {
-      margin-top: 1rem;
     }
   }
 
   /* Telas largas: as ferramentas numa coluna entre o texto e a foto */
   @media (min-width: 78rem) {
     .capa-dentro {
-      grid-template-columns: minmax(0, 1fr) auto clamp(15rem, 21vw, 20rem);
-      column-gap: clamp(3rem, 5vw, 5.5rem);
+      grid-template-columns: minmax(0, 1fr) auto clamp(15rem, 23vw, 22rem);
     }
 
     .etapas {

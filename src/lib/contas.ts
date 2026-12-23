@@ -38,7 +38,7 @@ export function iniciarContas() {
     const n = parseInt(estilo.getPropertyValue(nome).trim().slice(1), 16);
     return [n >> 16, (n >> 8) & 255, n & 255];
   };
-  const SOLTA = cor('--color-conta'), STD = cor('--color-conta-std'), BASIC = cor('--color-conta-basic'), DESTAQUE = cor('--color-latao');
+  const SOLTAS = [0, 1, 2, 3].map((i) => cor(`--dado-${i}`)), STD = cor('--color-conta-std'), BASIC = cor('--color-conta-basic'), DESTAQUE = cor('--color-latao');
 
   const passos = [...raiz.querySelectorAll<HTMLElement>('[data-passo]')];
   const linhas = [...palco.querySelectorAll<HTMLElement>('.linha')];
@@ -107,7 +107,7 @@ export function iniciarContas() {
       c.registro.style.transform = `rotate(${c.giro * (1 - some)}deg)`;
       c.quadrado.style.transform = `scale(${0.3 + 0.7 * curva(nasce)})`;
       c.quadrado.style.opacity = String(entre(t, 0.42, 0.75) * (c.erro ? 1 : 1 - 0.45 * foco));
-      const base = mistura(SOLTA, c.cor, t);
+      const base = mistura(SOLTAS[Number(c.registro.dataset.defeito)], c.cor, t);
       c.quadrado.style.backgroundColor = rgb(c.erro ? mistura(base, DESTAQUE, foco) : base);
     }
     if (p >= 0.12 && consulta.style.opacity !== '0') consulta.style.opacity = '0';

@@ -13,7 +13,7 @@ const { semestre, total } = site.curso;
 ---
 
 <section id="apresentacao">
-  <div class="secao-largura falas" data-cena>
+  <div class="secao-largura">
     <div class="fala">
       <h2>{tx.titulo}</h2>
       <p data-fala>{tx.falas[0]}</p>
@@ -21,14 +21,17 @@ const { semestre, total } = site.curso;
     <div class="fala">
       <p data-fala>{tx.falas[1]}</p>
     </div>
-    <div class="fala">
+  </div>
+
+  <!-- a parte clara chega quando os dados já estão limpos -->
+  <div class="folha claro">
+    <div class="secao-largura fala" data-cena>
       <p data-fala>{tx.falas[2]}</p>
       <small class="com-mouse">{tx.dicaMouse}</small>
       <small class="com-toque">{tx.dicaToque}</small>
     </div>
-  </div>
 
-  <div class="secao-largura fatos">
+    <div class="secao-largura fatos">
     <div>
       <h3>{tx.cargo}</h3>
       <p>{tx.empresa}</p>
@@ -37,6 +40,7 @@ const { semestre, total } = site.curso;
     <div>
       <h3>{tx.curso}</h3>
       <p>{tx.semestreCurto(semestre, total)}</p>
+    </div>
     </div>
   </div>
 </section>

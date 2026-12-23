@@ -42,7 +42,7 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
             {l.contas.map((c) => (
               <span class:list={['conta', c.basic && 'basic']} data-conta>
                 <i class="quadrado" />
-                <span class="registro" data-defeito={c.defeito}><b /><b /></span>
+                <span class="registro" data-defeito={c.defeito} style={`--c:var(--dado-${c.defeito})`}><b /><b /></span>
               </span>
             ))}
           </div>
@@ -126,7 +126,7 @@ const maior = Math.max(...linhas.map((l) => l.contas.length));
     display: flex;
     width: 1em;
     height: 1em;
-    color: var(--color-conta);
+    color: var(--c);
     opacity: 0;
     transition: color 1.6s ease; /* apaga devagar depois da consulta */
   }

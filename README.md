@@ -14,16 +14,16 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 
 ## Como o site funciona
 
-- **Navegação:** o site desce de forma contínua, sobre um azul liso só. No computador, a capa (um azul mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
+- **Navegação:** o site desce de forma contínua, alternando partes escuras e claras. No computador, a capa (um grafite mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
 - **Seções da página inicial:**
-  1. **Capa:** "Olá, eu sou o Gabriel.", os botões para o contato e os projetos, as ferramentas por etapa do trabalho e, à direita, a foto do ensaio num tamanho menor, com o nome embaixo. No celular, a foto vira um retrato pequeno ao lado do nome.
+  1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda; as ferramentas por etapa do trabalho no meio; e a foto do ensaio à direita, com o fundo em cinza e preto. No celular, a foto vem logo abaixo do nome.
   2. **Sobre mim:** três frases passam por uma pipeline de dados em tela inteira, que extrai, limpa, junta e forma um gráfico. A pessoa filtra o gráfico com o mouse ou o toque. Embaixo, a experiência e a formação.
   3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
   4. **Em andamento:** os conceitos em desenvolvimento, com as ferramentas, onde já são aplicados, a regra de negócio e o próximo passo.
   5. **Fale comigo:** o e-mail (clicar copia), o LinkedIn, o GitHub e o currículo.
 - **A pipeline:** atravessa o site inteiro, e quem rola acompanha o dado. A peça é sempre a mesma, uma célula de planilha:
   - **Capa:** as células chegam quebradas (vazias, pela metade, partidas ou no formato errado) e passam pelas ferramentas; cada uma faz o que o nome diz.
-  - **Sobre mim:** quatro correntes são limpas, juntam-se e se encaixam numa base única. As com erro são desviadas, em neon.
+  - **Sobre mim:** quatro correntes são limpas, juntam-se e se encaixam numa base única. As com erro são desviadas, em verde-água.
   - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
   - **Em andamento:** cada conceito é um ponto do cano; o próximo passo é um ramal tracejado.
   - **Contato:** o cano termina no ponto do e-mail.
@@ -33,19 +33,18 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 
 ### Paleta e fontes
 
-Um azul liso no site todo e uma cor de destaque, tirada do neon da foto da capa e usada só em pontos pequenos.
+Neutra e limpa: grafite e quase branco se alternam entre as partes do site, os dados são tons de cinza e há uma única cor, um verde-água fechado, usada só no que importa.
 
-| Cor | Hex | Papel |
-| --- | --- | --- |
-| Azul-noite | `#131B31` | fundo |
-| Azul-noite escuro | `#0C1222` | só a capa |
-| Azul-noite claro | `#1A2440` | menu e superfícies |
-| Branco suave | `#F1F3F8` | títulos e links |
-| Azul-claro | `#C9D0E0` | texto corrido |
-| Azul-acinzentado | `#98A3BD` | texto de apoio |
-| Neon | `#FFAE70` | destaque: botões, o ponto do logo e do e-mail, sublinhados e a conta sem setor |
+| Cor | Partes escuras | Partes claras | Papel |
+|---|---|---|---|
+| Fundo | `#17191B` (na capa, `#111315`) | `#F1F2F2` | fundo |
+| Títulos e links | `#F2F3F3` | `#17191B` | títulos, links e botões |
+| Texto corrido | `#C8CCCD` | `#454A4D` | texto |
+| Texto de apoio | `#969DA0` | `#62696C` | legendas |
+| Verde-água | `#8FC0B6` | `#2F716A` | destaque: os dados com erro, a coluna escolhida, os pontos do logo e do e-mail |
+| Dados | `#D3D7D9` a `#646D71` | `#454C50` a `#ADB4B6` | um tom de cinza por fonte (`--dado-0` a `3`) |
 
-Tudo fica em `src/styles/global.css`. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o azul do fundo, `latao` é o neon e `sunset` é o branco suave.
+Tudo fica em `src/styles/global.css`: a classe `.claro` troca as mesmas variáveis nas partes claras, e `.folha` faz cada parte subir sobre a anterior com os cantos arredondados. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o texto dos botões, `latao` é o verde-água e `sunset` é o branco dos títulos.
 
 - **Títulos e textos grandes:** Sentient, da Fontshare.
 - **Texto:** Atkinson Hyperlegible Next. A versão mono (Atkinson Hyperlegible Mono) aparece só em números e fórmulas.
@@ -57,7 +56,8 @@ As fontes são baixadas no build e servidas pelo próprio site (configuradas em 
 ```text
 public/                          # Arquivos servidos como estão: currículo (PDF), favicon e as prévias do link (previa-pt.jpg e previa-en.jpg)
 scripts/
-├── estender-foto.cjs            # Gera a foto larga (usada nas prévias do link) a partir da original, sem tocar na pessoa
+├── estender-foto.cjs            # Gera uma versão larga da foto original (não está em uso)
+├── fundo-cinza.py               # Deixa o fundo da foto em cinza e preto, com luz branca (usa mascara-gabriel.png)
 └── gerar-previa.cjs             # Gera as prévias do link (rode depois do build se a capa, a letra ou a cor mudarem)
 src/
 ├── assets/                      # Imagens otimizadas pelo Astro: a foto da capa e os prints dos projetos
@@ -82,6 +82,7 @@ src/
 ├── i18n.ts                      # Os textos do site nos dois idiomas e os endereços de cada página
 ├── layouts/Layout.astro         # Estrutura base das páginas (fontes, idioma, prévia do link, analytics)
 ├── lib/
+│   ├── cores.ts                 # As cores dos dados sobre as partes escuras e claras
 │   ├── pontos.ts                # A pipeline, da capa até as contas do projeto
 │   ├── entrega.ts               # O fim da pipeline: Em andamento e o ponto do e-mail
 │   ├── contas.ts                # As contas do projeto: a consulta uma a uma e o gráfico
