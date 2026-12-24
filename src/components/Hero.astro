@@ -1,21 +1,26 @@
 ---
-import { Image } from 'astro:assets';
+import { Font, Image } from 'astro:assets';
 // A foto de estúdio inteira, com o fundo em cinza e preto e a luz dos tubos branca (scripts/fundo-cinza.py)
 import foto from '../assets/gabriel-cinza.jpg';
 import { site } from '../data/site';
 import { idiomaDe, textos } from '../i18n';
+import FundoCapa from './FundoCapa.astro';
 
-// A capa: o nome e a especialidade à esquerda, as ferramentas no meio, por onde passa a pipeline (lib/pontos.ts), e a
-// foto à direita. No computador, a capa fica presa e o resto do site (.corpo) sobe por cima.
+// A capa: o nome, a especialidade e os contatos à esquerda, sobre as colunas do fundo (FundoCapa), e a foto à direita.
+// Gabriel, Navarro e Germano têm sete letras cada: o nome é uma tabela de 3 linhas por 7 colunas. No computador, a capa
+// fica presa e o resto do site (.corpo) sobe por cima.
 const tx = textos[idiomaDe(Astro.url)].capa;
+const letras = site.name.toUpperCase().split(' ').flatMap((p) => [...p]);
 ---
 
+<Font cssVariable="--ff-nome" preload />
 <section id="inicio" class="capa">
+  <FundoCapa />
   <div class="secao-largura capa-dentro">
     <div class="capa-texto">
-    <h1 class="nome">
+      <h1 class="nome">
         <span class="sr-only">{tx.nomeSr}</span>
-        <span class="gigante" aria-hidden="true">Gabriel<br />Navarro</span>
+        <span class="tabela" aria-hidden="true">{letras.map((l) => <span>{l}</span>)}</span>
       </h1>
       <div class="capa-info">
       <p class="papel">{tx.papel}</p>
@@ -33,23 +38,14 @@ const tx = textos[idiomaDe(Astro.url)].capa;
       </div>
     </div>
 
-    <dl class="etapas" data-etapas-capa aria-label={tx.ferramentas}>
-      {
-        tx.etapas.map(([etapa, itens]) => (
-          <div data-etapa>
-            <dt>{etapa}</dt>
-            <dd>{itens}</dd>
-          </div>
-        ))
-      }
-    </dl>
-
-    <Image src={foto} alt={tx.foto} widths={[320, 480, 640, 960]} sizes="(min-width: 56rem) 20rem, 90vw" format="webp" quality={90} loading="eager" fetchpriority="high" class="capa-foto" />
+    <Image src={foto} alt={tx.foto} widths={[320, 480, 640, 960]} sizes="(min-width: 56rem) 26rem, 46vw" format="webp" quality={90} loading="eager" fetchpriority="high" class="capa-foto" />
   </div>
 </section>
 
 <style>
   .capa {
+    position: relative;
+    isolation: isolate; /* o fundo (FundoCapa) fica atrás dos textos */
     background: var(--color-capa);
   }
 
@@ -59,14 +55,17 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     color: var(--color-heading);
   }
 
-  .gigante {
-    --tamanho: 23vw;
-    display: block;
-    margin-left: -0.05em;
-    font-size: var(--tamanho);
-    line-height: 0.98;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
+  .tabela {
+    --col: min((100vw - 2 * clamp(1.4rem, 5vw, 4rem)) / 6.86, 11svh); /* termina alinhado com a foto */
+    display: grid;
+    grid-template-columns: repeat(7, var(--col));
+    justify-items: center;
+    width: max-content;
+    margin-left: calc(var(--col) * -0.07); /* a haste do N encosta na margem do texto */
+    font-family: var(--ff-nome);
+    font-size: calc(var(--col) * 1.24);
+    font-weight: 700;
+    line-height: calc(var(--col) * 1.1);
   }
 
   .capa-foto {
@@ -128,30 +127,7 @@ const tx = textos[idiomaDe(Astro.url)].capa;
     text-decoration-color: var(--color-latao);
   }
 
-  /* ---------- As ferramentas por etapa ---------- */
-  .etapas {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-    gap: 1.1rem 1.5rem;
-    margin-top: 1.4rem; /* a pipeline passa por cima da lista (lib/pontos.ts) */
-  }
-
-  .etapas dt {
-    font-size: 1rem;
-    line-height: 1.4;
-    color: var(--color-muted);
-  }
-
-  .etapas dd {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--color-heading);
-  }
-
-  /* Celular e tablet: só o essencial. O nome, a especialidade ao lado da foto e os botões. Os links ficam no contato, e as
-     ferramentas, no "Em andamento" */
+  /* Celular e tablet: só o essencial. O nome, a especialidade ao lado da foto e os botões. Os links ficam no contato */
   @media (max-width: 55.99rem) {
     .capa-dentro {
       grid-template-columns: minmax(0, 1fr) min(46%, 19rem);
@@ -169,19 +145,13 @@ const tx = textos[idiomaDe(Astro.url)].capa;
       display: contents;
     }
 
-    .redes,
-    .etapas {
+    .redes {
       display: none;
     }
 
     .nome {
       grid-area: nome;
       margin-bottom: 1.4rem;
-    }
-
-    .gigante {
-      --tamanho: min(24vw, 15svh);
-      line-height: 0.93;
     }
 
     .papel {
@@ -213,47 +183,24 @@ const tx = textos[idiomaDe(Astro.url)].capa;
 
   @media (min-width: 56rem) {
     .capa-dentro {
-      grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 20rem);
+      grid-template-columns: minmax(0, 1fr) min(27vw, 26rem, 58svh);
       align-items: end;
-      gap: 2.2rem clamp(3rem, 5vw, 5.5rem);
+      gap: 2rem;
       padding-block: 6rem 3rem;
     }
 
-    .gigante {
-      --tamanho: min(9.8vw, 19svh);
-      line-height: 0.95;
+    .tabela {
+      --col: min(6vw, 7.1rem, (100svh - 27.1rem) / 3.3); /* cabe na largura e na altura que sobra dos textos */
     }
 
     .capa-info {
-      margin-top: 1.4rem;
+      margin-top: 2rem;
     }
 
     .capa-foto {
       height: auto;
     }
 
-    /* embaixo do texto e da foto, numa linha só */
-    .etapas {
-      grid-row: 2;
-      grid-column: 1 / -1;
-      grid-template-columns: repeat(5, auto);
-      justify-content: space-between;
-    }
-  }
-
-  /* Telas largas: as ferramentas numa coluna entre o texto e a foto */
-  @media (min-width: 78rem) {
-    .capa-dentro {
-      grid-template-columns: minmax(0, 1fr) auto clamp(15rem, 23vw, 22rem);
-    }
-
-    .etapas {
-      grid-row: auto;
-      grid-column: auto;
-      grid-template-columns: auto;
-      gap: 1.05rem;
-      margin: 0;
-    }
   }
 
   /* A capa só fica presa quando cabe inteira na tela; senão, o pé dela seria coberto antes de a pessoa ver */

@@ -1,5 +1,5 @@
 // A pipeline que atravessa o site (components/Fluxo.astro), ligada à rolagem. A pessoa acompanha o dado:
-// 0. Capa: os dados entram pelas ferramentas (Coleta, Tratamento, Painéis, Automação, Estudando) e descem.
+// 0. Capa: nada passa por ela; os dados caem das colunas do fundo (components/FundoCapa.astro).
 // 1. "Chegam de formas diferentes": despejam na seção e se espalham; cada fonte tem a sua forma.
 // 2. "Extraio, limpo e junto": quatro correntes descem separadas; na limpeza viram o mesmo ponto, as repetidas somem e
 //    as com erro são desviadas; depois se juntam e se encaixam numa base só, em linhas e colunas.
@@ -54,12 +54,6 @@ const pontos = contagem.flatMap((n, coluna) =>
   }),
 );
 
-// Os pontos da capa, que descem pelas ferramentas
-const daCapa = Array.from({ length: 150 }, () => ({
-  inicio: sorteio(), forma: Math.floor(sorteio() * 4), giro: sorteio() * 3.14, lado: sorteio() * 2 - 1, longe: sorteio(),
-  ritmo: 0.85 + sorteio() * 0.3, acesa: sorteio() < 0.04,
-}));
-
 // A altura de cada etapa na pipeline, de 0 (em cima) a 1
 const LIMPAR = 0.35, JUNTAR = 0.6, BASE = 0.7;
 
@@ -81,8 +75,6 @@ export function iniciarPontos() {
   });
   const palco = document.querySelector<HTMLElement>('[data-palco]');
   const corpo = document.querySelector<HTMLElement>('[data-corpo]');
-  const lista = document.querySelector<HTMLElement>('[data-etapas-capa]');
-  const itens = [...document.querySelectorAll<HTMLElement>('[data-etapa]')];
   const rotulo = canvas.dataset.rotulo ?? '';
   const nomes = (canvas.dataset.etapas ?? '').split('|');
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -180,72 +172,6 @@ export function iniciarPontos() {
     }
   };
 
-  // O cano da capa passa ao lado das ferramentas (na coluna) ou por cima delas (quando ficam em linha)
-  const cano = () => {
-    if (!lista || itens.length < 5) return null;
-    const r = lista.getBoundingClientRect(), t = itens.map((i) => i.getBoundingClientRect().top + 13);
-    return { coluna: t[4] - t[3] > 20 && t[1] - t[0] > 20, x: r.left - 30, r, t };
-  };
-
-  // 0. Na capa, cada ferramenta faz com o dado o que o nome dela diz
-  const desenharCapa = (s: number, ate: number) => {
-    const c = cano();
-    if (!c || ate <= 0) return;
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, L, ate);
-    g.clip();
-    const { x: X, r, t } = c, T = cores.em(-1);
-    if (!c.coluna) {
-      // em linha: entram bagunçados pela esquerda e saem alinhados pela direita
-      const Y = r.top - 17;
-      for (const q of daCapa) {
-        const u = (q.inicio + s * 0.045 * q.ritmo) % 1, solto = 1 - curva(entre(u, 0, 0.4));
-        g.globalAlpha = 0.8 * entre(u, 0, 0.06) * (1 - entre(u, 0.92, 1));
-        g.fillStyle = g.strokeStyle = q.acesa ? T.destaque : T.dado[q.forma];
-        marca(r.left + u * r.width, Y + q.lado * (2.5 + solto * 9), 1.4, q.forma, q.giro, entre(u, 0.3, 0.45));
-      }
-      g.restore();
-      return;
-    }
-    const inicio = t[0] - 64, fim = A + 20;
-    g.strokeStyle = T.apoio;
-    g.lineWidth = 1;
-    g.globalAlpha = 0.4;
-    g.beginPath();
-    g.moveTo(X, t[0]);
-    g.lineTo(X, t[4] - 12);
-    g.stroke();
-    g.setLineDash([4, 6]); // de "Estudando" em diante, o trecho em construção
-    g.beginPath();
-    g.moveTo(X, t[4] - 12);
-    g.lineTo(X, fim);
-    g.stroke();
-    g.setLineDash([]);
-    // Painéis: as colunas de um gráfico que sobem e descem com o que passa
-    g.globalAlpha = 0.9;
-    for (let i = 0; i < 4; i++) {
-      g.fillStyle = T.dado[i];
-      const h = 5 + 13 * (0.5 + 0.5 * Math.sin(s * 0.9 + i * 1.7));
-      g.fillRect(X - 17 - i * 6, t[2] + 8 - h, 4, h);
-    }
-    for (const q of daCapa) {
-      const u = (q.inicio + s * 0.04 * q.ritmo) % 1;
-      let y = inicio + u * (fim - inicio);
-      const solto = 1 - curva(entre(y, inicio, t[0] + 6)); // Coleta: vêm de longe e entram no cano
-      let x = X + q.lado * (solto * (30 + q.longe * 80) + 4.5 - 3 * entre(y, t[1] - 10, t[1] + 12));
-      const volta = entre(y, t[3] - 15, t[3] + 15); // Automação: dão uma volta, como a rotina que se repete
-      if (volta > 0 && volta < 1) {
-        x += 11 * (Math.cos(volta * 6.283) - 1);
-        y -= 11 * Math.sin(volta * 6.283);
-      }
-      g.globalAlpha = 0.9 * entre(u, 0, 0.1) * (y > t[4] - 10 && Math.floor(y / 7) % 2 ? 0.2 : 1);
-      g.fillStyle = g.strokeStyle = q.acesa ? T.destaque : T.dado[q.forma];
-      marca(x, y, 1.7, q.forma, q.giro, entre(y, t[1] - 8, t[1] + 14)); // Tratamento: todas viram o mesmo ponto
-    }
-    g.restore();
-  };
-
   // O caminho de um ponto, em trechos retos, como uma tubulação: desce pela corrente da fonte dele, vira para o meio,
   // desce junto com as outras e se distribui pela base, da coluna certa para a linha certa. O com erro vira antes.
   const caminho = (q: (typeof pontos)[number], m: ReturnType<typeof medidas>): [number, number][] => {
@@ -303,11 +229,8 @@ export function iniciarPontos() {
     g.clearRect(0, 0, L, A);
     cores.atualizar();
     const oy = Math.max(0, corpo?.getBoundingClientRect().top ?? 0); // o quanto a seção ainda não subiu
-    if (oy > 0 && !parado) desenharCapa(tempo / 1000, oy);
     if (oy >= A) return;
     const entrada = parado ? 1 : 1 - oy / A;
-    const boca = oy > 0 ? cano() : null; // por onde os dados da capa caem na seção
-    const xBoca = boca ? (boca.coluna ? boca.x : boca.r.right) : L / 2;
     const pipe = medidas();
     const { x0, x1, y0, y1 } = area();
     const largura = (x1 - x0) / COLUNAS, passo = Math.min((y1 - y0) / topo, largura * 0.95);
@@ -334,8 +257,8 @@ export function iniciarPontos() {
         corre = n.corre * entre(e1, 0.93, 1) * (1 - entre(e2, 0, 0.06)); // só com a pipeline já formada
         surge = 1 - (1 - n.opaco) * e1 * (1 - e2);
         if (entrada < 1) {
-          // o que saiu da capa despeja pela mesma boca e se espalha
-          const e = curva(entre(entrada, q.vez * 0.5, 0.5 + q.vez * 0.5));
+          // cada dado cai de uma coluna do fundo da capa e se espalha
+          const e = curva(entre(entrada, q.vez * 0.5, 0.5 + q.vez * 0.5)), xBoca = ((q.coluna + 0.5) / COLUNAS) * L * 0.6;
           x = xBoca + (x - xBoca) * e;
           y *= e;
           surge *= entre(e, 0, 0.12);

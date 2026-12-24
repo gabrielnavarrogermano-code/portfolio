@@ -20,6 +20,15 @@ export default defineConfig({
       styles: ['normal'],
       fallbacks: ['serif'],
     },
+    // Só o nome na capa: Technor, larga e geométrica, com letras de larguras parecidas, que se alinham em colunas
+    {
+      provider: fontProviders.fontshare(),
+      name: 'Technor',
+      cssVariable: '--ff-nome',
+      weights: [700],
+      styles: ['normal'],
+      fallbacks: ['sans-serif'],
+    },
     // O texto do site inteiro: desenhada pelo Braille Institute para ser lida com facilidade por qualquer pessoa
     {
       provider: fontProviders.google(),

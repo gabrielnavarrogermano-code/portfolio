@@ -62,15 +62,6 @@ export const textos = {
       verProjetos: 'Ver projetos',
       local: 'Maringá (PR)',
       resumo: 'Estudante de Engenharia de Software e estagiário de TI. Procuro estágio ou vaga júnior.',
-      // As ferramentas por etapa do trabalho, sem barras de porcentagem. "Estudando" é o que ainda não domino
-      ferramentas: 'Ferramentas por etapa',
-      etapas: [
-        ['Coleta', 'Microsoft 365'],
-        ['Tratamento', 'Excel, Power Query'],
-        ['Painéis', 'Power BI'],
-        ['Automação', 'Power Automate'],
-        ['Estudando', 'SQL, DAX'],
-      ],
       email: 'E-mail',
       redes: 'Redes',    },
     prazer: {
@@ -188,14 +179,6 @@ export const textos = {
       verProjetos: 'See projects',
       local: 'Maringá, Brazil',
       resumo: "Software Engineering student and IT intern. I'm looking for an internship or junior role.",
-      ferramentas: 'Tools by stage',
-      etapas: [
-        ['Collection', 'Microsoft 365'],
-        ['Preparation', 'Excel, Power Query'],
-        ['Dashboards', 'Power BI'],
-        ['Automation', 'Power Automate'],
-        ['Studying', 'SQL, DAX'],
-      ],
       email: 'Email',
       redes: 'Social links',    },
     prazer: {

@@ -16,13 +16,13 @@ Hospedado na [Vercel](https://vercel.com): todo push na branch `main` é publica
 
 - **Navegação:** o site desce de forma contínua, alternando partes escuras e claras. No computador, a capa (um grafite mais escuro) fica presa no topo e o resto do site sobe por cima dela. A barra de cima mostra as seções; em telas menores que 64rem (1024 px), elas ficam no menu em tela cheia.
 - **Seções da página inicial:**
-  1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda; as ferramentas por etapa do trabalho no meio; e a foto do ensaio à direita, com o fundo em cinza e preto. No celular, ficam só o nome, a especialidade, a foto e os botões.
+  1. **Capa:** o nome grande, a especialidade, os botões e os links à esquerda, sobre as colunas de um gráfico, e a foto do ensaio à direita, com o fundo em cinza e preto. O mouse destaca uma coluna. No celular, ficam só o nome, a especialidade, a foto e os botões.
   2. **Sobre mim:** três frases passam por uma pipeline de dados em tela inteira, que extrai, limpa, junta e forma um gráfico. A pessoa filtra o gráfico com o mouse ou o toque. Embaixo, a experiência e a formação.
   3. **Projetos:** o resumo, a animação das contas, os prints do painel (com um botão para cada página) e o link do estudo de caso.
   4. **Em andamento:** três passos em três frases: o que já uso no trabalho, o que estou estudando e o que vem depois.
   5. **Fale comigo:** o e-mail (clicar copia), o LinkedIn, o GitHub e o currículo.
 - **A pipeline:** atravessa o site inteiro, e quem rola acompanha o dado. A peça é sempre a mesma, uma célula de planilha:
-  - **Capa:** as células chegam quebradas (vazias, pela metade, partidas ou no formato errado) e passam pelas ferramentas; cada uma faz o que o nome diz.
+  - **Capa:** ao rolar, as células caem das colunas do fundo, quebradas (vazias, pela metade, partidas ou no formato errado).
   - **Sobre mim:** quatro correntes são limpas, juntam-se e se encaixam numa base única. As com erro são desviadas, em verde-água.
   - **Projeto:** 65 células viram as contas fictícias da simulação (`src/lib/notebooks.ts`). No "Antes", uma consulta acende uma por vez; no "Depois", elas se organizam por setor e licença. A desviada na limpeza é a que termina sem setor.
   - **Em andamento:** o que já uso e o que estudo são pontos do cano; o próximo passo é um ramal tracejado.
@@ -48,7 +48,7 @@ Neutra e limpa: grafite e quase branco se alternam entre as partes do site, os d
 
 Tudo fica em `src/styles/global.css`: a classe `.claro` troca as mesmas variáveis nas partes claras, e `.folha` marca cada parte que recebe a borda de células. Alguns nomes de variáveis vêm de paletas antigas: `navy` é o texto dos botões, `latao` é o verde-água e `sunset` é o branco dos títulos.
 
-- **Títulos e textos grandes:** Sentient, da Fontshare.
+- **Títulos e textos grandes:** Sentient, da Fontshare. O nome na capa usa a Technor, também da Fontshare.
 - **Texto:** Atkinson Hyperlegible Next. A versão mono (Atkinson Hyperlegible Mono) aparece só em números e fórmulas.
 
 As fontes são baixadas no build e servidas pelo próprio site (configuradas em `astro.config.mjs`).
